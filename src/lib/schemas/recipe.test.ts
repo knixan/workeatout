@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  MEALS,
+  MEAL_LABELS,
+  nutritionSchema,
+  recipeSchema,
+} from "@/lib/schemas/recipe";
+
+const kanelgrot = {
+  title: "Kanelgröt med kvarg och bär",
+  slug: "kanelgrot-med-kvarg-och-bar",
+  meal: "frukost",
+  prepTimeMinutes: "10",
+  instructions: "Koka gröten och toppa med kvarg och bär.",
+  kcal: "280",
+  protein: "22",
+  carbs: "39",
+  fat: "4",
+  ingredients: [
+    { ingredientId: "havregryn", amount: "1" },
+    { ingredientId: "kanel", amount: "" },
+  ],
+};
+
+describe("måltider", () => {
+  it("har måltiderna i dagens ordning med etiketter som i v1", () => {
+    expect(MEALS).toEqual([
+      "frukost",
+      "mellanmal",
+      "lunch_middag",
+      "kvallsmat",
+    ]);
+    expect(MEALS.map((meal) => MEAL_LABELS[meal])).toEqual([
+      "Frukost",
+      "Mellanmål",
+      "Lunch/Middag",
+      "Kvällsmat",
+    ]);
+  });
+});
+
+describe("nutritionSchema", () => {
+  it("gör om formulärets text till heltal", () => {
+    expect(
+      nutritionSchema.parse({ kcal: "380", protein: "29", carbs: 40, fat: 9 }),
+    ).toEqual({ kcal: 380, protein: 29, carbs: 40, fat: 9 });
+  });
+
+  it("underkänner ett tomt fält i stället för att spara 0", () => {
+    const result = nutritionSchema.safeParse({
+      kcal: "",
+      protein: "29",
+      carbs: "40",
+      fat: "9",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it.each(["380,5", "-1", "3001"])("underkänner kcal %j", (kcal) => {
+    const result = nutritionSchema.safeParse({
+      kcal,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("recipeSchema", () => {
+  it("godkänner ett recept och sätter opublicerat som standard", () => {
+    const result = recipeSchema.parse(kanelgrot);
+    expect(result).toMatchObject({
+      meal: "frukost",
+      prepTimeMinutes: 10,
+      kcal: 280,
+      published: false,
+      ingredients: [
+        { ingredientId: "havregryn", amount: "1", note: null },
+        { ingredientId: "kanel", amount: null, note: null },
+      ],
+    });
+  });
+
+  it("underkänner en adress med versaler eller å, ä, ö", () => {
+    expect(
+      recipeSchema.safeParse({ ...kanelgrot, slug: "Kanelgröt" }).success,
+    ).toBe(false);
+  });
+
+  it("underkänner ett recept utan ingredienser", () => {
+    expect(
+      recipeSchema.safeParse({ ...kanelgrot, ingredients: [] }).success,
+    ).toBe(false);
+  });
+
+  it("underkänner samma ingrediens två gånger", () => {
+    const result = recipeSchema.safeParse({
+      ...kanelgrot,
+      ingredients: [
+        { ingredientId: "vatten", amount: "2" },
+        { ingredientId: "vatten", amount: "1" },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("underkänner en måltid som inte finns", () => {
+    expect(
+      recipeSchema.safeParse({ ...kanelgrot, meal: "brunch" }).success,
+    ).toBe(false);
+  });
+});

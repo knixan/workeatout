@@ -1,0 +1,97 @@
+// Recept: måltider, näringsvärden och validering.
+// Måltiderna kommer från enum-typen `Meal` i prisma/schema.prisma.
+import { z } from "zod";
+
+import { Meal } from "@/generated/prisma/enums";
+import { recipeIngredientSchema } from "@/lib/schemas/ingredient";
+
+export { Meal };
+
+/** Måltiderna i den ordning de visas (som dagen går). */
+export const MEALS = Object.values(Meal);
+
+export const MEAL_LABELS: Record<Meal, string> = {
+  frukost: "Frukost",
+  mellanmal: "Mellanmål",
+  lunch_middag: "Lunch/Middag",
+  kvallsmat: "Kvällsmat",
+};
+
+export const RECIPE_TITLE_MAX = 120;
+export const RECIPE_INSTRUCTIONS_MAX = 5000;
+export const PREP_TIME_MAX_MINUTES = 600;
+/** Rimliga övre gränser per portion – fångar skrivfel som 3800 i stället för 380. */
+export const KCAL_MAX = 3000;
+export const MACRO_MAX_GRAMS = 300;
+
+/** Gemener, siffror och bindestreck, t.ex. "kanelgrot-med-kvarg-och-bar". */
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * Ett heltal från ett formulär (sträng) eller från kod (tal). Ett tomt fält
+ * blir ett fel – inte 0, som `z.coerce.number()` annars gör av "".
+ */
+function wholeNumber(min: number, max: number, unit: string) {
+  return z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.coerce
+      .number("Skriv ett tal")
+      .int("Skriv ett heltal")
+      .min(min, `Minst ${min} ${unit}`)
+      .max(max, `Högst ${max} ${unit}`),
+  );
+}
+
+/**
+ * Näringsvärden per portion. De är uppskattningar: ett ca-värde per fält
+ * (ett intervall i v1 sparas som mittvärdet) och visas alltid som "ca …".
+ */
+export const nutritionSchema = z.object({
+  kcal: wholeNumber(0, KCAL_MAX, "kcal"),
+  protein: wholeNumber(0, MACRO_MAX_GRAMS, "g"),
+  carbs: wholeNumber(0, MACRO_MAX_GRAMS, "g"),
+  fat: wholeNumber(0, MACRO_MAX_GRAMS, "g"),
+});
+
+export const recipeSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(2, "Skriv en titel")
+      .max(
+        RECIPE_TITLE_MAX,
+        `Titeln får vara högst ${RECIPE_TITLE_MAX} tecken`,
+      ),
+    slug: z
+      .string()
+      .trim()
+      .max(
+        RECIPE_TITLE_MAX,
+        `Adressen får vara högst ${RECIPE_TITLE_MAX} tecken`,
+      )
+      .regex(SLUG_PATTERN, "Bara a–z, siffror och bindestreck"),
+    meal: z.enum(Meal, "Välj en måltid"),
+    prepTimeMinutes: wholeNumber(1, PREP_TIME_MAX_MINUTES, "minuter"),
+    instructions: z
+      .string()
+      .trim()
+      .min(1, "Skriv hur man gör")
+      .max(
+        RECIPE_INSTRUCTIONS_MAX,
+        `Instruktionerna får vara högst ${RECIPE_INSTRUCTIONS_MAX} tecken`,
+      ),
+    published: z.boolean().default(false),
+    ingredients: z
+      .array(recipeIngredientSchema)
+      .min(1, "Lägg till minst en ingrediens")
+      .refine(
+        (rows) =>
+          new Set(rows.map((row) => row.ingredientId)).size === rows.length,
+        "Samma ingrediens finns flera gånger – slå ihop raderna",
+      ),
+  })
+  .extend(nutritionSchema.shape);
+
+export type RecipeInput = z.infer<typeof recipeSchema>;

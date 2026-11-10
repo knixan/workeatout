@@ -10,3 +10,108 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─── Innehåll: recept och ingredienser (bara admin ändrar) ───────────────────
+//
+// Enum-värdena är data (sparas i databasen och kan synas i URL:er), därför på
+// svenska. Etiketter, ordning och zod-scheman finns i src/lib/schemas/recipe.ts.
+
+/// Måltid som receptet passar till. Ordningen här är ordningen i UI:t.
+enum Meal {
+  frukost
+  mellanmal
+  lunch_middag
+  kvallsmat
+}
+
+/// Ingrediensens fasta enhet. Alla recept anger ingrediensen i den här enheten,
+/// så inköpslistan kan summera utan omräkning. `efter_smak` har ingen mängd.
+enum Unit {
+  g
+  dl
+  st
+  msk
+  tsk
+  efter_smak
+}
+
+/// Avdelning i inköpslistan. Ordningen här är ordningen i listan (som en runda i affären).
+enum IngredientCategory {
+  frukt_gront
+  brod
+  kott_fisk
+  mejeri_agg
+  frys
+  skafferi
+  kryddor
+  proteinpulver
+  ovrigt
+}
+
+model Ingredient {
+  id       String             @id @default(cuid())
+  /// Normaliserat namn: trimmat, gemener, ett mellanslag (normalizeIngredientName).
+  name     String             @unique
+  /// Får inte ändras när ingrediensen används i ett recept.
+  unit     Unit
+  category IngredientCategory
+  /// Basvara (t.ex. vatten) – kommer inte med i inköpslistan.
+  isStaple Boolean            @default(false)
+
+  recipes RecipeIngredient[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Recipe {
+  id              String  @id @default(cuid())
+  title           String
+  slug            String  @unique
+  meal            Meal
+  /// Tillagningstid i minuter.
+  prepTimeMinutes Int
+  /// Sätts först när bilden är registrerad i databasen (UploadThing, #25).
+  imageUrl        String?
+  instructions    String
+
+  // Näringsvärden per portion, ungefärliga (ca-värden). Ett intervall i v1
+  // sparas som mittvärdet. Visas alltid som "ca …" i UI:t.
+  kcal    Int
+  /// Gram per portion.
+  protein Int
+  /// Gram per portion.
+  carbs   Int
+  /// Gram per portion.
+  fat     Int
+
+  /// Recept som används raderas inte – de avpubliceras.
+  published Boolean @default(false)
+
+  ingredients RecipeIngredient[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, meal])
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredientId String
+  /// En ingrediens som används i ett recept kan inte raderas.
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  /// I ingrediensens enhet, t.ex. 1,5 (dl). Tom när enheten är `efter_smak`.
+  amount   Decimal? @db.Decimal(7, 2)
+  /// Visas efter ingrediensen, t.ex. "eller hallon" eller "rå vikt".
+  note     String?
+  /// Ordningen i receptet, från 0.
+  position Int
+
+  // En rad per ingrediens och recept – då blir summeringen till inköpslistan entydig.
+  @@unique([recipeId, ingredientId])
+  @@index([ingredientId])
+}
