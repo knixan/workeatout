@@ -83,7 +83,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Innehåll och användardata hålls isär.** Recept, ingredienser och träningspass är gemensamt innehåll som bara admin kan ändra. Användarens val (veckomeny, avbockningar) ligger i egna tabeller.
 - **`role`** (när admin införs) får aldrig kunna sättas av klienten: `input: false` i better-auths `additionalFields`.
 - **Fel läcker aldrig ut.** Svara med ett allmänt fel (`"Något gick fel"`). Skicka aldrig `err.message` från Prisma eller liknande till klienten.
-- **Hemligheter** ligger bara i `.env` (gitignore). Nya miljövariabler läggs till i `src/lib/env.ts` (zod), i `.env.example` och i README. Bara variabler med `NEXT_PUBLIC_` når klienten – lägg aldrig hemligheter där.
+- **Hemligheter** ligger bara i `.env` (gitignore). Nya miljövariabler läggs till i `src/lib/env.ts` (zod), i `.env.example` och i README. Koden läser dem via `env` från `@/lib/env`, aldrig direkt från `process.env` (undantag: `prisma.config.ts`, som körs utanför Next). `src/instrumentation.ts` importerar `env.ts` när servern startar, så att fel stoppar servern direkt. Bara variabler med `NEXT_PUBLIC_` når klienten – lägg aldrig hemligheter där.
 
 ## Dokumentation – gissa inte
 
