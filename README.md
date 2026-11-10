@@ -15,10 +15,12 @@ pnpm dev                # http://localhost:3000
 
 ## Miljövariabler
 
-| Variabel       | Vad                                                      |
-| -------------- | -------------------------------------------------------- |
-| `DATABASE_URL` | Neon, pooled-anslutning (`-pooler` i värdnamnet) – appen |
-| `DIRECT_URL`   | Neon, direkt anslutning – Prisma CLI (migreringar)       |
+| Variabel             | Vad                                                                          |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`       | Neon, pooled-anslutning (`-pooler` i värdnamnet) – appen                     |
+| `DIRECT_URL`         | Neon, direkt anslutning – Prisma CLI (migreringar)                           |
+| `BETTER_AUTH_SECRET` | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö |
+| `BETTER_AUTH_URL`    | better-auth: appens adress, t.ex. `http://localhost:3000`                    |
 
 Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
 

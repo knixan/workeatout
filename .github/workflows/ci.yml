@@ -26,6 +26,8 @@ jobs:
     # Ny variabel i env.ts → lägg till en platshållare här.
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      BETTER_AUTH_SECRET: ci-platshallare-inte-en-riktig-hemlighet-0000
+      BETTER_AUTH_URL: http://localhost:3000
       NEXT_TELEMETRY_DISABLED: 1
 
     steps:
