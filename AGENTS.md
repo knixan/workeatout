@@ -171,7 +171,7 @@ Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – 
 
 ## Databas
 
-- Ett schema: `prisma/schema.prisma`. Prisma 7: klienten genereras till `src/generated/prisma` (gitignore, `postinstall` genererar) och importeras från `@/generated/prisma/client` – aldrig från `@prisma/client`.
+- Ett schema: `prisma/schema.prisma`. Prisma 7: klienten genereras till `src/generated/prisma` (gitignore, `postinstall` och `build` genererar – Vercel återställer `node_modules` från cachen och hoppar då över `postinstall`) och importeras från `@/generated/prisma/client` – aldrig från `@prisma/client`.
 - **Två URL:er (Neon):** appen använder `DATABASE_URL` (pooled), Prisma CLI använder `DIRECT_URL` (direkt) via `prisma.config.ts`. Configen läser `process.env` i stället för `env()`, så att `prisma generate` fungerar utan databas.
 - `src/lib/prisma.ts`: en `pg`-pool med `PrismaPg`, `attachDatabasePool` (Vercel Fluid) och en felhanterare på poolen. Instansen sparas på `globalThis` i dev, så att hot reload inte öppnar nya anslutningar. Filen och `env.ts` har `server-only` – skript utanför Next (t.ex. `prisma/seed.ts`) skapar en egen klient.
 - Better Auth-modellerna (`user`, `session`, `account`, `verification`) genereras med better-auths CLI (paketet `auth`, samma version som better-auth). Extrafält läggs i både schemat och `user.additionalFields` i `src/lib/auth.ts`.
