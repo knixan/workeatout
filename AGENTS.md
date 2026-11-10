@@ -32,7 +32,7 @@ En SaaS-app för kost och träning. Användaren blir medlem, väljer recept till
 
 UploadThing och Serwist installeras när respektive kort påbörjas.
 
-v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (52 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
+v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (47 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
 
 ### Struktur
 

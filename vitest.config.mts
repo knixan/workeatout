@@ -6,7 +6,8 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    // prisma/: kontrollen av seed-datan mot appens scheman.
+    include: ["src/**/*.test.ts", "prisma/**/*.test.ts"],
     environment: "node",
   },
 });
