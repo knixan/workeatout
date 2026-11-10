@@ -1,0 +1,117 @@
+import "server-only";
+import { cache } from "react";
+
+import { prisma } from "@/lib/prisma";
+import type { Unit } from "@/lib/schemas/ingredient";
+import { MEALS, SLUG_PATTERN, type Meal } from "@/lib/schemas/recipe";
+
+// Recepten för besökare och medlemmar. Recept är gemensamt innehåll, inte
+// användardata – därför tar funktionerna inget userId. Bara publicerade recept
+// visas: ett avpublicerat recept finns inte här, inte heller via sin adress.
+
+/** Det receptkortet visar. */
+export type RecipeSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  meal: Meal;
+  prepTimeMinutes: number;
+  imageUrl: string | null;
+  kcal: number;
+};
+
+export type RecipeIngredientRow = {
+  name: string;
+  unit: Unit;
+  /** Med punkt ("1.5"), så att inga decimaler tappas. Null för efter smak. */
+  amount: string | null;
+  note: string | null;
+};
+
+/** Det receptsidan visar. */
+export type RecipeDetail = RecipeSummary & {
+  instructions: string;
+  protein: number;
+  carbs: number;
+  fat: number;
+  ingredients: RecipeIngredientRow[];
+};
+
+const summarySelect = {
+  id: true,
+  slug: true,
+  title: true,
+  meal: true,
+  prepTimeMinutes: true,
+  imageUrl: true,
+  kcal: true,
+} as const;
+
+/** Svensk ordning, så att Å, Ä och Ö hamnar sist – databasens sortering kan vara engelsk. */
+const byTitle = new Intl.Collator("sv-SE").compare;
+
+/**
+ * Publicerade recept, i dagens ordning (frukost först) och sedan på titel.
+ * Med `meal` bara recepten för den måltiden.
+ */
+export async function listPublishedRecipes(
+  meal?: Meal,
+): Promise<RecipeSummary[]> {
+  const recipes = await prisma.recipe.findMany({
+    where: { published: true, meal },
+    select: summarySelect,
+  });
+
+  return recipes.sort(
+    (a, b) =>
+      MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal) ||
+      byTitle(a.title, b.title),
+  );
+}
+
+/**
+ * Ett publicerat recept med ingredienser, eller null. `cache` gör att sidan
+ * och dess metadata bara frågar databasen en gång per anrop.
+ */
+export const getPublishedRecipe = cache(
+  async (slug: string): Promise<RecipeDetail | null> => {
+    // Adressen kommer från URL:en – en ogiltig slug kan inte finnas i databasen.
+    if (!SLUG_PATTERN.test(slug)) {
+      return null;
+    }
+
+    const recipe = await prisma.recipe.findFirst({
+      where: { slug, published: true },
+      select: {
+        ...summarySelect,
+        instructions: true,
+        protein: true,
+        carbs: true,
+        fat: true,
+        ingredients: {
+          orderBy: { position: "asc" },
+          select: {
+            amount: true,
+            note: true,
+            ingredient: { select: { name: true, unit: true } },
+          },
+        },
+      },
+    });
+
+    if (!recipe) {
+      return null;
+    }
+
+    return {
+      ...recipe,
+      // Decimal går inte att skicka till klientkomponenter – en sträng gör det.
+      ingredients: recipe.ingredients.map(({ amount, note, ingredient }) => ({
+        name: ingredient.name,
+        unit: ingredient.unit,
+        amount: amount === null ? null : amount.toString(),
+        note,
+      })),
+    };
+  },
+);

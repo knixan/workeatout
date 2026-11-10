@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MEALS,
   MEAL_LABELS,
+  mealFilterSchema,
   nutritionSchema,
   recipeSchema,
 } from "@/lib/schemas/recipe";
@@ -110,5 +111,26 @@ describe("recipeSchema", () => {
     expect(
       recipeSchema.safeParse({ ...kanelgrot, meal: "brunch" }).success,
     ).toBe(false);
+  });
+});
+
+describe("mealFilterSchema", () => {
+  it("släpper igenom en måltid", () => {
+    expect(mealFilterSchema.parse("frukost")).toBe("frukost");
+    expect(mealFilterSchema.parse("lunch_middag")).toBe("lunch_middag");
+  });
+
+  it("visar alla recept när filtret saknas", () => {
+    expect(mealFilterSchema.parse(undefined)).toBeUndefined();
+  });
+
+  it("visar alla recept för ett okänt värde", () => {
+    expect(mealFilterSchema.parse("middag")).toBeUndefined();
+    expect(mealFilterSchema.parse("FRUKOST")).toBeUndefined();
+    expect(mealFilterSchema.parse("")).toBeUndefined();
+  });
+
+  it("visar alla recept när ?maltid= finns flera gånger", () => {
+    expect(mealFilterSchema.parse(["frukost", "kvallsmat"])).toBeUndefined();
   });
 });

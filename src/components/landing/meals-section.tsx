@@ -3,34 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { SectionHeading } from "@/components/landing/section-heading";
+import { MEAL_IMAGES } from "@/components/recipes/meal-images";
 import { recipesForMeal } from "@/lib/routes";
 import { MEAL_LABELS, MEALS, type Meal } from "@/lib/schemas/recipe";
 
-/** Bild och text per måltid (från v1). Namnen kommer från MEAL_LABELS. */
-const MEAL_CARDS: Record<
-  Meal,
-  { description: string; image: string; imageAlt: string }
-> = {
-  frukost: {
-    description: "Energi för en bra start på dagen.",
-    image: "/maltider/frukost.webp",
-    imageAlt: "Smoothiebowl med kiwi, jordgubbar, banan och pumpafrön",
-  },
-  mellanmal: {
-    description: "Smarta mellanmål som håller dig på topp.",
-    image: "/maltider/mellanmal.webp",
-    imageAlt: "Overnight oats i glasburk toppad med hallon",
-  },
-  lunch_middag: {
-    description: "Mättande och balanserade huvudmåltider.",
-    image: "/maltider/lunch-middag.webp",
-    imageAlt: "Skål med grillad kyckling, quinoa, avokado och gurka",
-  },
-  kvallsmat: {
-    description: "Lätta och näringsrika måltider för en god natts sömn.",
-    image: "/maltider/kvallsmat.webp",
-    imageAlt: "Omelettrullar med kalkon och spenat",
-  },
+/** Text per måltid (från v1). Namnen kommer från MEAL_LABELS, bilderna från MEAL_IMAGES. */
+const MEAL_DESCRIPTIONS: Record<Meal, string> = {
+  frukost: "Energi för en bra start på dagen.",
+  mellanmal: "Smarta mellanmål som håller dig på topp.",
+  lunch_middag: "Mättande och balanserade huvudmåltider.",
+  kvallsmat: "Lätta och näringsrika måltider för en god natts sömn.",
 };
 
 /** "Hälsosamma recept": ett kort per måltid, som leder till recepten. */
@@ -49,7 +31,7 @@ export function MealsSection() {
       />
       <ul className="mx-auto mt-8 grid max-w-5xl gap-6 sm:grid-cols-2 lg:gap-12">
         {MEALS.map((meal) => {
-          const card = MEAL_CARDS[meal];
+          const image = MEAL_IMAGES[meal];
           return (
             <li key={meal}>
               <Link
@@ -57,8 +39,8 @@ export function MealsSection() {
                 className="group relative block aspect-square overflow-hidden rounded-2xl shadow-md transition-shadow hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               >
                 <Image
-                  src={card.image}
-                  alt={card.imageAlt}
+                  src={image.src}
+                  alt={image.alt}
                   fill
                   sizes="(min-width: 1024px) 490px, (min-width: 640px) 50vw, 100vw"
                   // Förstorad lite: bilderna har rundade hörn och en kant.
@@ -69,7 +51,9 @@ export function MealsSection() {
                   <h3 className="font-heading text-3xl font-medium uppercase md:text-4xl">
                     {MEAL_LABELS[meal]}
                   </h3>
-                  <p className="mt-1 text-sm font-medium">{card.description}</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {MEAL_DESCRIPTIONS[meal]}
+                  </p>
                 </div>
               </Link>
             </li>

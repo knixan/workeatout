@@ -37,6 +37,11 @@ export function recipesForMeal(meal: Meal): string {
   return `${ROUTES.recipes}?maltid=${meal}`;
 }
 
+/** Ett recept, t.ex. "/recept/kanelgrot-med-kvarg-och-bar" – går att dela. */
+export function recipePath(slug: string): string {
+  return `${ROUTES.recipes}/${slug}`;
+}
+
 /** Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34). */
 export function trainingForForm(form: TrainingForm): string {
   return `${ROUTES.training}?form=${form}`;

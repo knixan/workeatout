@@ -17,6 +17,12 @@ export const MEAL_LABELS: Record<Meal, string> = {
   kvallsmat: "Kvällsmat",
 };
 
+/**
+ * Filtret på receptsidan, från `?maltid=` (t.ex. från startsidan). Ett okänt
+ * värde, flera värden eller inget alls ger `undefined` = alla recept.
+ */
+export const mealFilterSchema = z.enum(Meal).optional().catch(undefined);
+
 export const RECIPE_TITLE_MAX = 120;
 export const RECIPE_INSTRUCTIONS_MAX = 5000;
 export const PREP_TIME_MAX_MINUTES = 600;

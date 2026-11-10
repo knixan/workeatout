@@ -1,0 +1,52 @@
+import Image from "next/image";
+import Link from "next/link";
+
+import { recipeImageSrc } from "@/components/recipes/meal-images";
+import { RecipeTags } from "@/components/recipes/recipe-tags";
+import { recipePath } from "@/lib/routes";
+import type { RecipeSummary } from "@/lib/services/recipes";
+
+type RecipeCardProps = {
+  recipe: RecipeSummary;
+};
+
+/**
+ * Ett recept i listan. Öppnas i en dialog ovanpå listan (intercepting route),
+ * men adressen blir /recept/<slug> – så att receptet går att dela.
+ */
+export function RecipeCard({ recipe }: RecipeCardProps) {
+  return (
+    <Link
+      href={recipePath(recipe.slug)}
+      // Listan ska ligga kvar där man var när dialogen stängs.
+      scroll={false}
+      // Mobil: liggande kort med liten bild, så att flera recept syns samtidigt.
+      // Från sm: bilden överst.
+      className="group flex h-full overflow-hidden rounded-2xl bg-card text-card-foreground shadow-md transition-shadow hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:flex-col"
+    >
+      <div className="relative w-28 shrink-0 overflow-hidden sm:aspect-4/3 sm:w-full">
+        <Image
+          src={recipeImageSrc(recipe)}
+          // Bilden illustrerar titeln, som står bredvid – ingen alt-text behövs.
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 112px"
+          // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
+          className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
+        <RecipeTags
+          meal={recipe.meal}
+          prepTimeMinutes={recipe.prepTimeMinutes}
+        />
+        <h2 className="font-heading text-base leading-snug font-semibold sm:text-lg">
+          {recipe.title}
+        </h2>
+        <p className="mt-auto font-heading text-sm font-semibold text-highlight">
+          ca {recipe.kcal} kcal
+        </p>
+      </div>
+    </Link>
+  );
+}

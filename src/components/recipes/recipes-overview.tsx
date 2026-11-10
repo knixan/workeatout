@@ -1,0 +1,60 @@
+import { MealFilter } from "@/components/recipes/meal-filter";
+import { RecipeCard } from "@/components/recipes/recipe-card";
+import { RecipeGuide } from "@/components/recipes/recipe-guide";
+import {
+  RECIPE_GUIDES,
+  RECIPE_USAGE_GUIDE,
+} from "@/components/recipes/recipe-guides-content";
+import type { Meal } from "@/lib/schemas/recipe";
+import type { RecipeSummary } from "@/lib/services/recipes";
+
+type RecipesOverviewProps = {
+  recipes: RecipeSummary[];
+  /** Vald måltid i filtret, eller undefined för alla. */
+  meal: Meal | undefined;
+};
+
+/** /recept: guiden, filtret per måltid, receptkorten och fler guider (som v1). */
+export function RecipesOverview({ recipes, meal }: RecipesOverviewProps) {
+  return (
+    <main className="flex-1">
+      {/* Mörk i båda lägena, som v1:s sidhuvud. */}
+      <header className="bg-nav px-4 py-10 text-center text-nav-foreground sm:px-6 lg:py-14">
+        <h1 className="font-heading text-4xl font-semibold md:text-5xl">
+          Recept
+        </h1>
+        <p className="mt-3">Proteinrika recept med kcal, såser och mer smak</p>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        <div className="mx-auto mb-8 max-w-3xl">
+          <RecipeGuide {...RECIPE_USAGE_GUIDE} />
+        </div>
+
+        <MealFilter selected={meal} />
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {recipes.length} recept
+        </p>
+
+        {recipes.length > 0 ? (
+          <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {recipes.map((recipe) => (
+              <li key={recipe.id}>
+                <RecipeCard recipe={recipe} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-8 text-center">Här finns inga recept än.</p>
+        )}
+
+        <div className="mx-auto mt-12 max-w-3xl space-y-4">
+          {RECIPE_GUIDES.map((guide) => (
+            <RecipeGuide key={guide.title} {...guide} />
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
