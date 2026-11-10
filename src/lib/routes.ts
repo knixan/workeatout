@@ -1,6 +1,9 @@
 // Appens adresser som används på fler än ett ställe (sidor, proxy, formulär).
 // Ingen server-only – klientkomponenter behöver dem också.
 
+import type { Meal } from "@/lib/schemas/recipe";
+import type { TrainingForm } from "@/lib/schemas/training";
+
 export const ROUTES = {
   home: "/",
   signIn: "/logga-in",
@@ -23,6 +26,18 @@ export const ROUTES = {
   /** Avsnitt på startsidan (#18). */
   meals: "/#maltider",
   trainingPrograms: "/#traningsprogram",
+  /** Träningssidorna (#34). */
+  training: "/traning",
   terms: "/villkor",
   privacy: "/integritet",
 } as const;
+
+/** Recepten för en måltid, t.ex. "/recept?maltid=frukost" (receptsidan, #22). */
+export function recipesForMeal(meal: Meal): string {
+  return `${ROUTES.recipes}?maltid=${meal}`;
+}
+
+/** Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34). */
+export function trainingForForm(form: TrainingForm): string {
+  return `${ROUTES.training}?form=${form}`;
+}
