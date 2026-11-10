@@ -58,7 +58,8 @@ model Ingredient {
   /// Basvara (t.ex. vatten) – kommer inte med i inköpslistan.
   isStaple Boolean            @default(false)
 
-  recipes RecipeIngredient[]
+  recipes        RecipeIngredient[]
+  shoppingStates ShoppingItemState[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -88,7 +89,8 @@ model Recipe {
   /// Recept som används raderas inte – de avpubliceras.
   published Boolean @default(false)
 
-  ingredients RecipeIngredient[]
+  ingredients     RecipeIngredient[]
+  mealPlanEntries MealPlanEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -116,10 +118,91 @@ model RecipeIngredient {
   @@index([ingredientId])
 }
 
+// ─── Användardata: veckomeny och inköpslistans val ───────────────────────────
+//
+// En meny per användare, ingen historik. Inköpslistan lagras inte – den räknas
+// fram från menyns recept. Bara användarens val per ingrediens sparas.
+// Allt raderas när användaren raderas (Cascade från User).
+// Etiketter, dagar och zod-scheman finns i src/lib/schemas/meal-plan.ts.
+// CHECK-villkor (dag och antal dagar 1–7) ligger i migreringen – Prisma kan
+// inte uttrycka dem i schemat.
+
+/// En plats i dagens meny. Ordningen här är ordningen i UI:t (som dagen går).
+/// Vilka recept som passar på en plats: MEAL_SLOT_RECIPE_MEAL.
+enum MealSlot {
+  frukost
+  mellanmal_1
+  lunch
+  mellanmal_2
+  middag
+  kvallsmat
+}
+
+model MealPlan {
+  id        String   @id @default(cuid())
+  /// Unik: en meny per användare.
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Måndagen i den vecka menyn gäller (getWeekStart). Är den äldre än
+  /// innevarande vecka får användaren börja en ny vecka.
+  weekStart DateTime @db.Date
+  /// Antal dagar i menyn, 1–7, från måndag. 5 = måndag–fredag.
+  dayCount  Int      @default(7)
+
+  entries    MealPlanEntry[]
+  itemStates ShoppingItemState[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MealPlanEntry {
+  id         String   @id @default(cuid())
+  mealPlanId String
+  mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  /// Veckodag 1–7, måndag = 1. Högst menyns dayCount.
+  day        Int
+  slot       MealSlot
+  recipeId   String
+  /// Ett recept på någons meny kan inte raderas – det avpubliceras.
+  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Ett recept per plats och dag. Att byta recept = uppdatera raden.
+  @@unique([mealPlanId, day, slot])
+  @@index([recipeId])
+}
+
+/// Användarens val för en rad i inköpslistan. Saknas raden gäller standard:
+/// inte plockad, inte hemma, beräknad mängd. Raderas när en ny vecka börjar.
+model ShoppingItemState {
+  id           String     @id @default(cuid())
+  mealPlanId   String
+  mealPlan     MealPlan   @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  ingredientId String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  picked       Boolean  @default(false)
+  atHome       Boolean  @default(false)
+  /// Egen mängd i ingrediensens enhet. Tom = mängden som räknas fram ur menyn.
+  customAmount Decimal? @db.Decimal(7, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // En rad per ingrediens – samma som inköpslistan, som har en rad per ingrediens.
+  @@unique([mealPlanId, ingredientId])
+  @@index([ingredientId])
+}
+
 // ─── Konton: better-auth ─────────────────────────────────────────────────────
 //
 // Genererat med `pnpm dlx auth@1.7 generate`. Ändra inte för hand – lägg nya
 // fält både här och i `user.additionalFields` i src/lib/auth.ts.
+// Undantag: relationsfält till appens egna tabeller (mealPlan). De finns bara
+// i Prisma, inte som kolumner, och ska behållas om CLI:t körs igen.
 
 model User {
   id            String    @id
@@ -131,6 +214,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  mealPlan      MealPlan?
 
   @@unique([email])
   @@map("user")
