@@ -6,6 +6,7 @@ import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { admin } from "better-auth/plugins";
 
+import { accountDeletionHooks } from "@/lib/rules/account-deletion";
 import {
   adminPluginOptions,
   DISABLED_AUTH_PATHS,
@@ -23,6 +24,9 @@ export function createTestAuth() {
     verification: [],
   };
 
+  /** Id:n som städningen efter raderade konton har körts för (deleteAccountLeftovers i appen). */
+  const cleanedUp: string[] = [];
+
   const auth = betterAuth({
     secret: "testhemlighet-som-ar-minst-trettiotva-tecken-lang",
     baseURL: "http://localhost:3000",
@@ -30,6 +34,9 @@ export function createTestAuth() {
     emailAndPassword: { enabled: true },
     disabledPaths: DISABLED_AUTH_PATHS,
     user: { deleteUser: { enabled: true } },
+    databaseHooks: accountDeletionHooks(async (userId) => {
+      cleanedUp.push(userId);
+    }),
     rateLimit: { enabled: false },
     logger: { disabled: true },
     telemetry: { enabled: false },
@@ -72,5 +79,5 @@ export function createTestAuth() {
     findUser(email)!.role = "admin";
   }
 
-  return { auth, db, signUp, signIn, findUser, makeAdmin };
+  return { auth, db, cleanedUp, signUp, signIn, findUser, makeAdmin };
 }

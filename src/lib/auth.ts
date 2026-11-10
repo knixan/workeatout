@@ -12,6 +12,7 @@ import {
 } from "@/lib/email";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { accountDeletionHooks } from "@/lib/rules/account-deletion";
 import {
   PASSWORD_RESET_LINK_HOURS,
   VERIFICATION_LINK_HOURS,
@@ -113,13 +114,12 @@ export const auth = betterAuth({
     // Mitt konto: radera kontot (GDPR). Går bara via deleteAccount i
     // src/lib/actions/account.ts, som alltid skickar lösenordet – en upplåst
     // inloggad telefon räcker inte för att radera kontot.
-    deleteUser: {
-      enabled: true,
-      afterDelete: async (user) => {
-        await deleteAccountLeftovers(user.id);
-      },
-    },
+    deleteUser: { enabled: true },
   },
+
+  // Städar efter varje raderat konto – både när användaren raderar sig själv
+  // och när en admin gör det (removeUser). Resten följer med via Cascade.
+  databaseHooks: accountDeletionHooks(deleteAccountLeftovers),
 
   emailVerification: {
     // Skickas utan att svaret väntar på mejlet: annars tar en ny e-post

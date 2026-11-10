@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ACCOUNT_BANNED,
+  BANNED_USER_CODE,
   EMAIL_NOT_VERIFIED,
   INVALID_CREDENTIALS,
   RESET_LINK_INVALID,
@@ -14,6 +16,15 @@ import { GENERIC_ERROR } from "@/lib/schemas/action-result";
 describe("authErrorMessage", () => {
   it("ber en overifierad användare bekräfta e-posten vid inloggning", () => {
     expect(authErrorMessage("sign-in", 403)).toBe(EMAIL_NOT_VERIFIED);
+  });
+
+  it("säger att kontot är spärrat – inte att e-posten är obekräftad", () => {
+    expect(authErrorMessage("sign-in", 403, BANNED_USER_CODE)).toBe(
+      ACCOUNT_BANNED,
+    );
+    expect(authErrorMessage("sign-in", 403, "EMAIL_NOT_VERIFIED")).toBe(
+      EMAIL_NOT_VERIFIED,
+    );
   });
 
   it("säger aldrig något om kontot när man ber om en ny länk", () => {

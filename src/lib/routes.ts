@@ -52,6 +52,28 @@ export function adminRecipePath(id: string): string {
   return `${ROUTES.adminRecipes}/${encodeURIComponent(id)}`;
 }
 
+/**
+ * Medlemslistan med sökning och sida, t.ex. "/admin/medlemmar?sok=anna&sida=2".
+ * Sida 1 och en tom sökning syns inte i adressen.
+ */
+export function adminMembersPath({
+  search,
+  page = 1,
+}: {
+  search?: string;
+  page?: number;
+}): string {
+  const params = new URLSearchParams();
+  if (search) {
+    params.set("sok", search);
+  }
+  if (page > 1) {
+    params.set("sida", String(page));
+  }
+  const query = params.toString();
+  return query ? `${ROUTES.adminMembers}?${query}` : ROUTES.adminMembers;
+}
+
 /** Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34). */
 export function trainingForForm(form: TrainingForm): string {
   return `${ROUTES.training}?form=${form}`;

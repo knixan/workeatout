@@ -38,9 +38,10 @@ async function rateLimited(
 
 /** Fel från better-auth → ett meddelande som inte läcker detaljer. */
 function authFailure(form: AuthForm, error: unknown): ActionResult {
-  return failure(
-    authErrorMessage(form, isAPIError(error) ? error.statusCode : undefined),
-  );
+  if (!isAPIError(error)) {
+    return failure(authErrorMessage(form, undefined));
+  }
+  return failure(authErrorMessage(form, error.statusCode, error.body?.code));
 }
 
 export async function updateName(input: unknown): Promise<ActionResult> {
@@ -127,7 +128,7 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   try {
     // Med lösenordet raderar better-auth direkt: sessioner, inloggningar och
     // användaren. Veckomenyn och inköpslistans val följer med (Cascade), och
-    // afterDelete i auth.ts tar bort resten. Kakan tas bort.
+    // databaseHooks i auth.ts tar bort resten. Kakan tas bort.
     await auth.api.deleteUser({
       body: { password: parsed.data.password },
       headers: await headers(),

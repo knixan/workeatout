@@ -11,7 +11,8 @@ import { prisma } from "@/lib/prisma";
  * Tar bort det som better-auth lämnar kvar efter en raderad användare:
  * oanvända länkar för att återställa lösenordet. De sparar användarens id
  * (`value`) och skulle annars ligga kvar tills någon försöker använda dem.
- * Anropas av better-auth (`user.deleteUser.afterDelete` i src/lib/auth.ts).
+ * Anropas av better-auth efter varje raderat konto – av användaren själv eller
+ * av en admin (`databaseHooks` i src/lib/auth.ts, se accountDeletionHooks).
  */
 export async function deleteAccountLeftovers(userId: string): Promise<void> {
   await prisma.verification.deleteMany({

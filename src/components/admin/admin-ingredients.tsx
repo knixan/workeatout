@@ -1,14 +1,16 @@
 import { Lock } from "lucide-react";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { IngredientFormDialog } from "@/components/admin/ingredient-form-dialog";
-import { IngredientSearch } from "@/components/admin/ingredient-search";
+import { ROUTES } from "@/lib/routes";
 import {
   groupIngredientsByCategory,
   isUnitLocked,
 } from "@/lib/rules/ingredient-list";
 import {
   INGREDIENT_CATEGORY_LABELS,
+  INGREDIENT_NAME_MAX,
   UNIT_LABELS,
 } from "@/lib/schemas/ingredient";
 import type { AdminIngredient } from "@/lib/services/ingredients";
@@ -35,7 +37,13 @@ export function AdminIngredients({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <IngredientSearch search={search} />
+          <AdminSearch
+            action={ROUTES.adminIngredients}
+            search={search}
+            id="ingrediens-sok"
+            label="Sök ingrediens"
+            maxLength={INGREDIENT_NAME_MAX}
+          />
         </div>
         <IngredientFormDialog />
       </div>

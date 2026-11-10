@@ -58,7 +58,8 @@ describe("admin-actions", () => {
       const start = action.search(/\{\r?\n/);
       expect(start, name).toBeGreaterThan(-1);
       const body = action.slice(start + 1).trimStart();
-      expect(body, name).toMatch(/^await requireAdmin\(\);/);
+      // Sessionen får sparas, t.ex. för admins eget id.
+      expect(body, name).toMatch(/^(const \w+ = )?await requireAdmin\(\);/);
     }
   });
 });

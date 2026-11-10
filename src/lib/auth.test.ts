@@ -173,6 +173,15 @@ describe("radera konto", () => {
     expect(t.db.session.every((s) => s.userId === bertil?.id)).toBe(true);
   });
 
+  it("städar efter kontot (deleteAccountLeftovers)", async () => {
+    const headers = await t.signUp("anna@exempel.se");
+    const userId = t.findUser("anna@exempel.se")?.id;
+
+    await t.auth.api.deleteUser({ headers, body: { password: TEST_PASSWORD } });
+
+    expect(t.cleanedUp).toEqual([userId]);
+  });
+
   it("går inte att anropa över HTTP – bara från vår action med lösenord", async () => {
     // En färsk session räcker annars för better-auth: utan lösenord raderas
     // kontot. Därför är vägen avstängd (DISABLED_AUTH_PATHS).
@@ -190,5 +199,99 @@ describe("radera konto", () => {
 
     expect(response.status).toBe(404);
     expect(t.findUser("anna@exempel.se")).toBeDefined();
+  });
+});
+
+describe("admin hanterar medlemmar", () => {
+  /** En admin och medlemmen Anna, inloggad på två enheter. */
+  async function setup() {
+    const adminHeaders = await t.signUp("admin@exempel.se");
+    t.makeAdmin("admin@exempel.se");
+    const phone = await t.signUp("anna@exempel.se");
+    const laptop = await t.signIn("anna@exempel.se");
+    const userId = t.findUser("anna@exempel.se")?.id as string;
+    const adminId = t.findUser("admin@exempel.se")?.id as string;
+    return { adminHeaders, adminId, phone, laptop, userId };
+  }
+
+  it("en vanlig medlem kan inte lista, spärra eller radera andra", async () => {
+    const { userId } = await setup();
+    const bertil = await t.signUp("bertil@exempel.se");
+
+    await expect(
+      t.auth.api.listUsers({ headers: bertil, query: {} }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    await expect(
+      t.auth.api.banUser({ headers: bertil, body: { userId } }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    await expect(
+      t.auth.api.removeUser({ headers: bertil, body: { userId } }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect(t.findUser("anna@exempel.se")?.banned).toBeFalsy();
+  });
+
+  it("spärren loggar ut medlemmen överallt och stoppar inloggningen", async () => {
+    const { adminHeaders, phone, laptop, userId } = await setup();
+
+    await t.auth.api.banUser({ headers: adminHeaders, body: { userId } });
+
+    expect(await t.auth.api.getSession({ headers: phone })).toBeNull();
+    expect(await t.auth.api.getSession({ headers: laptop })).toBeNull();
+    // Koden skiljer spärren från en obekräftad e-post (också 403).
+    await expect(t.signIn("anna@exempel.se")).rejects.toMatchObject({
+      statusCode: 403,
+      body: { code: "BANNED_USER" },
+    });
+  });
+
+  it("efter att spärren hävts kan medlemmen logga in igen", async () => {
+    const { adminHeaders, userId } = await setup();
+    await t.auth.api.banUser({ headers: adminHeaders, body: { userId } });
+
+    await t.auth.api.unbanUser({ headers: adminHeaders, body: { userId } });
+
+    await expect(t.signIn("anna@exempel.se")).resolves.toBeDefined();
+  });
+
+  it("logga ut överallt tar bort alla medlemmens sessioner", async () => {
+    const { adminHeaders, phone, laptop, userId } = await setup();
+
+    await t.auth.api.revokeUserSessions({
+      headers: adminHeaders,
+      body: { userId },
+    });
+
+    expect(await t.auth.api.getSession({ headers: phone })).toBeNull();
+    expect(await t.auth.api.getSession({ headers: laptop })).toBeNull();
+    // Admins egen session finns kvar.
+    expect(
+      await t.auth.api.getSession({ headers: adminHeaders }),
+    ).not.toBeNull();
+  });
+
+  it("admin kan inte spärra eller radera sig själv", async () => {
+    const { adminHeaders, adminId } = await setup();
+
+    await expect(
+      t.auth.api.banUser({ headers: adminHeaders, body: { userId: adminId } }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    await expect(
+      t.auth.api.removeUser({
+        headers: adminHeaders,
+        body: { userId: adminId },
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  it("radering raderar samma saker som när medlemmen gör det själv", async () => {
+    const { adminHeaders, adminId, userId } = await setup();
+
+    await t.auth.api.removeUser({ headers: adminHeaders, body: { userId } });
+
+    expect(t.findUser("anna@exempel.se")).toBeUndefined();
+    expect(t.db.account.every((a) => a.userId === adminId)).toBe(true);
+    expect(t.db.session.every((s) => s.userId === adminId)).toBe(true);
+    // Samma hook som vid deleteUser – inte bara user.deleteUser.afterDelete.
+    expect(t.cleanedUp).toEqual([userId]);
   });
 });

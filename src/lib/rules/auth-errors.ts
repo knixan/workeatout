@@ -14,6 +14,14 @@ export const TOO_MANY_ATTEMPTS =
  */
 export const EMAIL_NOT_VERIFIED =
   "Bekräfta din e-postadress först. Vi har skickat en ny länk till dig.";
+/**
+ * Kontot är spärrat av en admin. better-auth svarar 403 (som för en obekräftad
+ * e-post) först när lösenordet är rätt, så det avslöjar inget om vem som är medlem.
+ */
+export const ACCOUNT_BANNED =
+  "Kontot är spärrat. Hör av dig till oss om du tror att det är fel.";
+/** better-auths felkod för ett spärrat konto (admin-pluginet). */
+export const BANNED_USER_CODE = "BANNED_USER";
 /** better-auth svarar 400 när återställningslänken har gått ut eller redan använts. */
 export const RESET_LINK_INVALID =
   "Länken har gått ut eller redan använts. Be om en ny länk.";
@@ -37,11 +45,13 @@ export type AuthForm =
 
 /**
  * Meddelandet till användaren för en HTTP-status från better-auth
- * (`APIError.statusCode`). `statusCode` är `undefined` för andra fel.
+ * (`APIError.statusCode`) och ev. dess felkod (`APIError.body.code`).
+ * `statusCode` är `undefined` för andra fel.
  */
 export function authErrorMessage(
   form: AuthForm,
   statusCode: number | undefined,
+  code?: string,
 ): string {
   if (statusCode === 429) {
     return TOO_MANY_ATTEMPTS;
@@ -51,7 +61,7 @@ export function authErrorMessage(
     return INVALID_CREDENTIALS;
   }
   if (form === "sign-in" && statusCode === 403) {
-    return EMAIL_NOT_VERIFIED;
+    return code === BANNED_USER_CODE ? ACCOUNT_BANNED : EMAIL_NOT_VERIFIED;
   }
   // Lösenordet har zod redan kontrollerat – då återstår bara länken.
   if (form === "reset-password" && statusCode === 400) {

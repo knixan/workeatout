@@ -53,9 +53,10 @@ async function rateLimited(
 
 /** Fel från better-auth → ett meddelande som inte läcker detaljer. */
 function authFailure(form: AuthForm, error: unknown): ActionResult {
-  return failure(
-    authErrorMessage(form, isAPIError(error) ? error.statusCode : undefined),
-  );
+  if (!isAPIError(error)) {
+    return failure(authErrorMessage(form, undefined));
+  }
+  return failure(authErrorMessage(form, error.statusCode, error.body?.code));
 }
 
 export async function signUp(input: unknown): Promise<ActionResult> {
