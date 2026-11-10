@@ -4,11 +4,10 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { auth } from "@/lib/auth";
+import { ROUTES } from "@/lib/routes";
 
 // Den riktiga inloggningskontrollen. Anropas i varje inloggad sida och i
 // varje server action – proxy.ts ger inget skydd, den omdirigerar bara.
-
-export const SIGN_IN_PATH = "/logga-in";
 
 /**
  * Sessionen för det här anropet, eller null. `cache` gör att flera anrop
@@ -25,7 +24,7 @@ export const getSession = cache(async () => {
 export async function requireUser() {
   const session = await getSession();
   if (!session) {
-    redirect(SIGN_IN_PATH);
+    redirect(ROUTES.signIn);
   }
   return session;
 }

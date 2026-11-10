@@ -27,9 +27,18 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
+    // Ingen automatisk inloggning efter registrering. Då svarar better-auth
+    // likadant (200) oavsett om e-posten redan finns – ingen kan ta reda på
+    // vilka som är medlemmar. Med e-postverifiering (#10) tar
+    // requireEmailVerification över samma skydd.
+    autoSignIn: false,
     // Byter man lösenord ska andra inloggade enheter loggas ut.
     revokeSessionsOnPasswordReset: true,
   },
+
+  // "info" och "debug" skriver ut e-postadresser (t.ex. vid registrering med
+  // en e-post som redan finns). Användardata loggas aldrig – höj inte nivån.
+  logger: { level: "warn" },
 
   telemetry: { enabled: false },
 
