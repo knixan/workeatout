@@ -26,11 +26,11 @@ En SaaS-app för kost och träning. Användaren blir medlem, väljer recept till
 | E-post     | Resend                                                                |
 | Test       | Vitest                                                                |
 | Bilder     | UploadThing (receptbilder, bara admin laddar upp)                     |
-| Notiser    | Sonner (via shadcn)                                                   |
+| Notiser    | Toast (shadcn, bygger på Base UI)                                     |
 | PWA        | Serwist (`@serwist/next`)                                             |
 | Hosting    | Vercel, databas på Neon                                               |
 
-UploadThing, Sonner, Serwist och next-themes installeras när respektive kort påbörjas.
+UploadThing, Serwist och next-themes installeras när respektive kort påbörjas.
 
 v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (52 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
 
@@ -55,7 +55,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 ### Gör så här
 
 - **Affärslogik** → `src/lib/services/` (`createWeekPlan`, `getShoppingList` …). Filen börjar med `import "server-only"`. Varje funktion tar `userId` som första argument och filtrerar på det i frågan (`where: { id, userId }`). Sidor, server actions och eventuella `/api`-routes anropar services – de pratar aldrig med Prisma själva. Då kan en framtida app återanvända allt via API:t.
-- **Server actions** (`src/lib/actions/`) gör alltid detta, i ordning: 1) hämta sessionen och kräv inloggning, 2) validera indata med zod (`safeParse`), 3) anropa en service, 4) `revalidatePath`/`redirect`. Ingen logik utöver det.
+- **Server actions** (`src/lib/actions/`) gör alltid detta, i ordning: 1) hämta sessionen och kräv inloggning, 2) validera indata med zod (`safeParse`), 3) anropa en service, 4) `revalidatePath` och returnera ett `ActionResult` (`success()`/`failure()` från `@/lib/schemas/action-result`) – eller `redirect`. Ingen logik utöver det. Formuläret visar svaret med `notifyResult(result)` från `@/lib/notify` (klientkod – notiser kan inte visas från servern).
 - **Läsningar** görs från server components via services. En läsning får aldrig skapa eller ändra något.
 - **Rena regler** (veckostart, summering av inköpslistan, enhetsomräkning, kcal-summor) → `src/lib/rules/`, med tester bredvid. De får aldrig importera `prisma.ts`, `auth.ts` eller `env.ts` – då går de inte att testa.
 - **Validering och konstanter** som används på fler än ett ställe → `src/lib/schemas/`. Kopiera aldrig ett schema eller en gräns.
@@ -82,7 +82,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Användarens data är personlig.** Val av kost, vikt och (senare) kcal-logg är hälsorelaterade uppgifter. De visas bara för användaren själv, loggas aldrig och raderas när kontot raderas (`onDelete: Cascade`). Hämta användardata med en uttrycklig `select` – returnera aldrig hela `user`-objektet.
 - **Innehåll och användardata hålls isär.** Recept, ingredienser och träningspass är gemensamt innehåll som bara admin kan ändra. Användarens val (veckomeny, avbockningar) ligger i egna tabeller.
 - **`role`** (när admin införs) får aldrig kunna sättas av klienten: `input: false` i better-auths `additionalFields`.
-- **Fel läcker aldrig ut.** Svara med ett allmänt fel (`"Något gick fel"`). Skicka aldrig `err.message` från Prisma eller liknande till klienten.
+- **Fel läcker aldrig ut.** Svara med `failure()` (det allmänna felet "Något gick fel. Försök igen.") eller ett eget fel som användaren kan åtgärda. Skicka aldrig `err.message` från Prisma eller liknande till klienten.
 - **Hemligheter** ligger bara i `.env` (gitignore). Nya miljövariabler läggs till i `src/lib/env.ts` (zod), i `.env.example` och i README. Koden läser dem via `env` från `@/lib/env`, aldrig direkt från `process.env` (undantag: `prisma.config.ts`, som körs utanför Next). `src/instrumentation.ts` importerar `env.ts` när servern startar, så att fel stoppar servern direkt. Bara variabler med `NEXT_PUBLIC_` når klienten – lägg aldrig hemligheter där.
 
 ## Dokumentation – gissa inte
@@ -92,22 +92,22 @@ Versionerna är nyare än det du lärt dig. Slå upp i dokumentationen innan du 
 - **`llms.txt` är en innehållsförteckning.** Hämta den, hitta rätt sida och hämta bara den sidan (oftast finns en `.md`-version). Hämta aldrig `llms-full.txt` – den är hundratals KB och fyller sammanhanget med sådant som inte behövs.
 - **Kolla versionen.** Dokumentationen beskriver oftast senaste versionen. Stämmer den inte med tabellen – leta efter en versionerad sida eller säg till.
 
-| Bibliotek    | Version | Dokumentation                                                                                                                                                                   |
-| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js      | 16.4    | `node_modules/next/dist/docs/` (lokalt, exakt rätt version)                                                                                                                     |
-| better-auth  | 1.7     | https://better-auth.com/docs/llms.txt (1.7 = "Latest"; byts den till 1.8 – se versionerna i https://better-auth.com/llms.txt)                                                   |
-| Prisma       | 7.10    | https://www.prisma.io/docs/llms/orm-v7.txt (v7-sidor under `/docs/orm/v7/`). **Inte 8** – npm-taggen `latest` pekar på 8 RC. Uppgradera bara med `prisma@7`/`@prisma/client@7`. |
-| zod          | 4       | https://zod.dev/llms.txt                                                                                                                                                        |
-| shadcn/ui    | 4       | https://ui.shadcn.com/llms.txt                                                                                                                                                  |
-| Base UI      | 1       | https://base-ui.com/llms.txt                                                                                                                                                    |
-| Tailwind CSS | 4       | https://tailwindcss.com/docs (ingen llms.txt)                                                                                                                                   |
-| Resend       | 6       | https://resend.com/llms.txt                                                                                                                                                     |
-| Vitest       | 5       | https://vitest.dev/llms.txt                                                                                                                                                     |
-| Neon         | –       | https://neon.com/llms.txt                                                                                                                                                       |
-| Serwist      | 9       | https://serwist.pages.dev/docs/next (ingen llms.txt)                                                                                                                            |
-| UploadThing  | 7       | https://docs.uploadthing.com (ingen llms.txt)                                                                                                                                   |
-| Sonner       | 2       | https://ui.shadcn.com/docs/components/sonner                                                                                                                                    |
-| Vercel       | –       | https://vercel.com/docs/llms.txt                                                                                                                                                |
+| Bibliotek     | Version | Dokumentation                                                                                                                                                                   |
+| ------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js       | 16.4    | `node_modules/next/dist/docs/` (lokalt, exakt rätt version)                                                                                                                     |
+| better-auth   | 1.7     | https://better-auth.com/docs/llms.txt (1.7 = "Latest"; byts den till 1.8 – se versionerna i https://better-auth.com/llms.txt)                                                   |
+| Prisma        | 7.10    | https://www.prisma.io/docs/llms/orm-v7.txt (v7-sidor under `/docs/orm/v7/`). **Inte 8** – npm-taggen `latest` pekar på 8 RC. Uppgradera bara med `prisma@7`/`@prisma/client@7`. |
+| zod           | 4       | https://zod.dev/llms.txt                                                                                                                                                        |
+| shadcn/ui     | 4       | https://ui.shadcn.com/llms.txt                                                                                                                                                  |
+| Base UI       | 1       | https://base-ui.com/llms.txt                                                                                                                                                    |
+| Tailwind CSS  | 4       | https://tailwindcss.com/docs (ingen llms.txt)                                                                                                                                   |
+| Resend        | 6       | https://resend.com/llms.txt                                                                                                                                                     |
+| Vitest        | 5       | https://vitest.dev/llms.txt                                                                                                                                                     |
+| Neon          | –       | https://neon.com/llms.txt                                                                                                                                                       |
+| Serwist       | 9       | https://serwist.pages.dev/docs/next (ingen llms.txt)                                                                                                                            |
+| UploadThing   | 7       | https://docs.uploadthing.com (ingen llms.txt)                                                                                                                                   |
+| Base UI Toast | 1       | https://base-ui.com/react/components/toast.md (shadcn: https://ui.shadcn.com/docs/components/base/toast)                                                                        |
+| Vercel        | –       | https://vercel.com/docs/llms.txt                                                                                                                                                |
 
 ## Kommandon
 
@@ -203,3 +203,24 @@ gh project item-edit --project-id PVT_kwHODHG13M4Bq-aS --id <item-id> \
 ```
 
 Att sätta status Done stänger issuen automatiskt (workflow "Auto-close issue"), och en stängd issue flyttas till Done ("Item closed"). Nya issues läggs **inte** till i projektet automatiskt – kör alltid `gh project item-add`.
+
+<!-- BEGIN:nextjs-agent-feedback -->
+
+## Report Next.js feedback
+
+The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
+
+During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
+
+- Crashes, hangs, OOMs, or unexpected slowness
+- Incorrect behavior, output, errors, or diagnostics
+- Missing, unclear, or conflicting documentation
+- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
+
+Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
+
+Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
+
+Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+
+<!-- END:nextjs-agent-feedback -->
