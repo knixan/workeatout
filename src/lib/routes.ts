@@ -22,7 +22,11 @@ export const ROUTES = {
   account: "/konto",
   shoppingList: "/inkopslista",
   recipes: "/recept",
+  /** Admin: översikten och dess undersidor (#23–#27). */
   admin: "/admin",
+  adminRecipes: "/admin/recept",
+  adminIngredients: "/admin/ingredienser",
+  adminMembers: "/admin/medlemmar",
   /** Avsnitt på startsidan (#18). */
   meals: "/#maltider",
   trainingPrograms: "/#traningsprogram",

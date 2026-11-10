@@ -23,4 +23,20 @@ describe("isActiveLink", () => {
   it("markerar aldrig länkar till ett avsnitt på startsidan", () => {
     expect(isActiveLink("/", "/#maltider")).toBe(false);
   });
+
+  describe("exact (adminmenyns Översikt)", () => {
+    it("markerar bara sidan själv", () => {
+      expect(isActiveLink("/admin", "/admin", { exact: true })).toBe(true);
+    });
+
+    it("markerar inte undersidor, som har egna länkar", () => {
+      expect(isActiveLink("/admin/recept", "/admin", { exact: true })).toBe(
+        false,
+      );
+    });
+
+    it("utan exact markeras undersidor som vanligt", () => {
+      expect(isActiveLink("/admin/recept/ny", "/admin/recept")).toBe(true);
+    });
+  });
 });
