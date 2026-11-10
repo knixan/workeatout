@@ -24,6 +24,7 @@ pnpm dev                # http://localhost:3000
 | `BETTER_AUTH_URL`    | better-auth: appens adress, t.ex. `http://localhost:3000`                    |
 | `RESEND_API_KEY`     | Resend: API-nyckel med bara "Sending access" för domänen                     |
 | `EMAIL_FROM`         | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                        |
+| `UPLOADTHING_TOKEN`  | UploadThing (receptbilder): token från dashboarden under API Keys            |
 
 Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
 

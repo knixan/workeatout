@@ -25,7 +25,7 @@ export function RecipeDetails({
   return (
     <div className="flex flex-col gap-6">
       {/* Bara receptets egen bild – måltidens bild visar en annan rätt och
-          vore missvisande så här stort. Bilder laddas upp i #25. */}
+          vore missvisande så här stort. */}
       {recipe.imageUrl && (
         <div className="relative aspect-video overflow-hidden rounded-xl">
           <Image

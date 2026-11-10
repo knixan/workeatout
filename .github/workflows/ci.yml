@@ -30,6 +30,8 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       RESEND_API_KEY: re_ci_platshallare
       EMAIL_FROM: "Workeatout <noreply@example.com>"
+      # base64 av {"apiKey":"ci-platshallare","appId":"ciplatshallare","regions":["sea1"]}
+      UPLOADTHING_TOKEN: eyJhcGlLZXkiOiJjaS1wbGF0c2hhbGxhcmUiLCJhcHBJZCI6ImNpcGxhdHNoYWxsYXJlIiwicmVnaW9ucyI6WyJzZWExIl19
       NEXT_TELEMETRY_DISABLED: 1
 
     steps:

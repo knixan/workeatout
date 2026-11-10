@@ -72,8 +72,11 @@ model Recipe {
   meal            Meal
   /// Tillagningstid i minuter.
   prepTimeMinutes Int
-  /// Sätts först när bilden är registrerad i databasen (UploadThing, #25).
-  imageUrl        String?
+  /// Receptets bild: en nyckel i Upload (främmande nyckel). Bara en fil som
+  /// är registrerad där kan bli receptets bild – aldrig en URL från klienten.
+  imageKey        String? @unique
+  /// Restrict: en bild som används kan inte raderas ur Upload av misstag.
+  image           Upload? @relation(fields: [imageKey], references: [key], onDelete: Restrict)
   instructions    String
 
   // Näringsvärden per portion, ungefärliga (ca-värden). Ett intervall i v1
@@ -96,6 +99,23 @@ model Recipe {
   updatedAt DateTime @updatedAt
 
   @@index([published, meal])
+}
+
+/// En bild som admin har laddat upp till UploadThing. Registreras av
+/// FileRouterns onUploadComplete (src/lib/uploadthing.ts), som bara admin når.
+/// Bara filer i den här tabellen kan kopplas till ett recept, och bara de
+/// raderas hos UploadThing – andra filer i samma UploadThing-app rörs aldrig.
+/// Ingen användardata: vem som laddade upp sparas inte.
+model Upload {
+  /// UploadThings filnyckel.
+  key       String   @id
+  /// ufsUrl, t.ex. https://<app-id>.ufs.sh/f/<key>
+  url       String
+  /// Receptet som har bilden. Saknas det är filen inte kopplad (än).
+  recipe    Recipe?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model RecipeIngredient {

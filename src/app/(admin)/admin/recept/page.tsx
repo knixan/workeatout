@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { AdminPlaceholder } from "@/components/admin/admin-placeholder";
+import { AdminRecipes } from "@/components/admin/admin-recipes";
+import { listAdminRecipes } from "@/lib/services/admin-recipes";
 import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -11,5 +12,7 @@ export default async function AdminRecipesPage() {
   // Det riktiga skyddet – i varje adminsida, inte bara i layouten.
   await requireAdmin();
 
-  return <AdminPlaceholder title="Recept" issue={26} />;
+  const recipes = await listAdminRecipes();
+
+  return <AdminRecipes recipes={recipes} />;
 }

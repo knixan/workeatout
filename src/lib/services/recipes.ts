@@ -43,9 +43,17 @@ const summarySelect = {
   title: true,
   meal: true,
   prepTimeMinutes: true,
-  imageUrl: true,
+  image: { select: { url: true } },
   kcal: true,
 } as const;
+
+/** Bildens URL ur relationen till Upload – komponenterna behöver bara adressen. */
+function withImageUrl<T extends { image: { url: string } | null }>({
+  image,
+  ...recipe
+}: T): Omit<T, "image"> & { imageUrl: string | null } {
+  return { ...recipe, imageUrl: image?.url ?? null };
+}
 
 /** Svensk ordning, så att Å, Ä och Ö hamnar sist – databasens sortering kan vara engelsk. */
 const byTitle = new Intl.Collator("sv-SE").compare;
@@ -62,11 +70,13 @@ export async function listPublishedRecipes(
     select: summarySelect,
   });
 
-  return recipes.sort(
-    (a, b) =>
-      MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal) ||
-      byTitle(a.title, b.title),
-  );
+  return recipes
+    .map(withImageUrl)
+    .sort(
+      (a, b) =>
+        MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal) ||
+        byTitle(a.title, b.title),
+    );
 }
 
 /**
@@ -104,7 +114,7 @@ export const getPublishedRecipe = cache(
     }
 
     return {
-      ...recipe,
+      ...withImageUrl(recipe),
       // Decimal går inte att skicka till klientkomponenter – en sträng gör det.
       ingredients: recipe.ingredients.map(({ amount, note, ingredient }) => ({
         name: ingredient.name,

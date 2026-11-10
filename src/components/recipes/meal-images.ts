@@ -24,8 +24,7 @@ export const MEAL_IMAGES: Record<Meal, { src: string; alt: string }> = {
 };
 
 /**
- * Receptets egen bild, annars måltidens. Receptbilder laddas upp i #25 – då
- * behöver UploadThings domän läggas i `images.remotePatterns` i next.config.ts.
+ * Receptets egen bild (uppladdad av admin till UploadThing), annars måltidens.
  */
 export function recipeImageSrc(recipe: {
   imageUrl: string | null;

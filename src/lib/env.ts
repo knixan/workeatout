@@ -24,7 +24,29 @@ const schema = z.object({
     .regex(
       /^(?:[^<>]+<[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+>|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)$/,
     ),
+  // UploadThing (receptbilder): token från UploadThings dashboard under
+  // "API Keys" – base64-kodad JSON med apiKey och appId. Den gamla
+  // UPLOADTHING_SECRET (sk_live_…) fungerar inte i v7.
+  UPLOADTHING_TOKEN: z.string().refine(isUploadThingToken),
 });
+
+function isUploadThingToken(value: string): boolean {
+  try {
+    const token: unknown = JSON.parse(
+      Buffer.from(value, "base64").toString("utf8"),
+    );
+    return (
+      typeof token === "object" &&
+      token !== null &&
+      "apiKey" in token &&
+      "appId" in token &&
+      typeof token.apiKey === "string" &&
+      typeof token.appId === "string"
+    );
+  } catch {
+    return false;
+  }
+}
 
 const resultat = schema.safeParse(process.env);
 
