@@ -37,9 +37,10 @@ v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för desi
 ### Struktur
 
 ```
-src/app/                    sidor (route groups för publikt / inloggat / admin)
+src/app/                    bara Next-filer: sidor (route groups för publikt / inloggat / admin)
 src/app/api/auth/[...all]/  better-auths route handler
 src/components/ui/          shadcn-komponenter (läggs till med `pnpm dlx shadcn@latest add`)
+src/components/<område>/    appens egna komponenter per område (recipes/, week-plan/, shopping-list/, layout/, admin/ …)
 src/lib/auth.ts             better-auth (server), auth-client.ts (klient)
 src/lib/prisma.ts           Prisma-klienten (en instans, PrismaPg)
 src/lib/env.ts              miljövariabler validerade med zod
@@ -60,6 +61,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Rena regler** (veckostart, summering av inköpslistan, enhetsomräkning, kcal-summor) → `src/lib/rules/`, med tester bredvid. De får aldrig importera `prisma.ts`, `auth.ts` eller `env.ts` – då går de inte att testa.
 - **Validering och konstanter** som används på fler än ett ställe → `src/lib/schemas/`. Kopiera aldrig ett schema eller en gräns.
 - **`/api`-routes** skapas bara när något utanför webben behöver dem (PWA-sync, framtida app). De anropar samma services som actions.
+- **Alla komponenter ligger i `src/components/`** – aldrig i `src/app/`. I `src/app/` finns bara Next:s egna filer (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`, ikoner som `favicon.ico`) och `globals.css` – inga komponenter, inga `_components`-mappar och inga hjälpfiler bredvid en `page.tsx`. En sida är tunn: den hämtar data via services och renderar komponenter från `src/components/<område>/`. Klientkomponenter (`"use client"`) ligger alltid där. Filnamn i kebab-case på engelska (`recipe-card.tsx` → `RecipeCard`), som shadcn.
 - **UI:** shadcn-komponenterna bygger på Base UI (`@base-ui/react`), inte Radix. Det finns ingen `asChild` – kolla komponentens kod i `src/components/ui/` och Base UI:s dokumentation. Klassnamn slås ihop med `cn` från `@/lib/utils`.
 - **Färger kommer bara från temat** i `src/app/globals.css`. Använd tokens (`bg-primary hover:bg-primary-hover`, `bg-secondary`, `bg-highlight`, `bg-surface-1`–`bg-surface-4`, `text-muted-foreground`, `border-border-strong`, `bg-disabled`) – aldrig hexkoder eller Tailwinds standardfärger (`green-600`) i komponenter. Ljust/mörkt följer systemet, så `dark:` behövs bara undantagsvis.
   - shadcns `accent` är hover-bakgrund (Surface 3). Temats rosa accent heter **`highlight`**.
