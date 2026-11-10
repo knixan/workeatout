@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   MEALS,
   MEAL_LABELS,
+  adminRecipeFilterSchema,
   mealFilterSchema,
   nutritionSchema,
   recipeSchema,
+  updateRecipeSchema,
 } from "@/lib/schemas/recipe";
 
 const kanelgrot = {
@@ -132,5 +134,51 @@ describe("mealFilterSchema", () => {
 
   it("visar alla recept när ?maltid= finns flera gånger", () => {
     expect(mealFilterSchema.parse(["frukost", "kvallsmat"])).toBeUndefined();
+  });
+});
+
+describe("updateRecipeSchema", () => {
+  it("kräver id och ändrar aldrig publiceringen", () => {
+    const result = updateRecipeSchema.parse({
+      ...kanelgrot,
+      id: "r1",
+      published: true,
+    });
+    expect(result.id).toBe("r1");
+    expect(result).not.toHaveProperty("published");
+  });
+
+  it("underkänner ett recept utan id", () => {
+    expect(updateRecipeSchema.safeParse(kanelgrot).success).toBe(false);
+  });
+});
+
+describe("adminRecipeFilterSchema", () => {
+  it("läser sökning, måltid och status", () => {
+    expect(
+      adminRecipeFilterSchema.parse({
+        search: " gröt ",
+        meal: "frukost",
+        status: "opublicerat",
+      }),
+    ).toEqual({ search: "gröt", meal: "frukost", status: "opublicerat" });
+  });
+
+  it("ignorerar tomma, okända och upprepade värden", () => {
+    expect(
+      adminRecipeFilterSchema.parse({
+        search: "  ",
+        meal: ["frukost", "lunch_middag"],
+        status: "raderat",
+      }),
+    ).toEqual({ search: undefined, meal: undefined, status: undefined });
+  });
+
+  it("visar alla recept utan filter", () => {
+    expect(adminRecipeFilterSchema.parse({})).toEqual({
+      search: undefined,
+      meal: undefined,
+      status: undefined,
+    });
   });
 });

@@ -1,29 +1,52 @@
+import { ChevronRight, Plus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { RecipeImageUpload } from "@/components/admin/recipe-image-upload";
+import { AdminRecipeFilterForm } from "@/components/admin/admin-recipe-filter";
 import { recipeImageSrc } from "@/components/recipes/meal-images";
-import { RECIPE_IMAGE_HINT } from "@/lib/schemas/upload";
-import { MEAL_LABELS } from "@/lib/schemas/recipe";
+import { buttonVariants } from "@/components/ui/button";
+import { ROUTES, adminRecipePath } from "@/lib/routes";
+import { MEAL_LABELS, type AdminRecipeFilter } from "@/lib/schemas/recipe";
 import type { AdminRecipe } from "@/lib/services/admin-recipes";
+import { cn } from "@/lib/utils";
 
 type AdminRecipesProps = {
   recipes: AdminRecipe[];
+  filter: AdminRecipeFilter;
 };
 
-/**
- * /admin/recept: alla recept med bild. Sök, filter och formuläret för att
- * skapa och ändra recept kommer i #26.
- */
-export function AdminRecipes({ recipes }: AdminRecipesProps) {
+/** /admin/recept: sök, filtrera och välj ett recept att ändra – eller skapa ett nytt. */
+export function AdminRecipes({ recipes, filter }: AdminRecipesProps) {
+  const filtered =
+    filter.search !== undefined ||
+    filter.meal !== undefined ||
+    filter.status !== undefined;
+
   return (
     <>
       <AdminPageHeader
         title="Recept"
-        description={`Receptbilder: ${RECIPE_IMAGE_HINT}. Utan egen bild visas måltidens bild.`}
+        description="Recept som finns i en veckomeny avpubliceras i stället för att raderas."
+        action={
+          <Link
+            href={ROUTES.adminNewRecipe}
+            className={cn(
+              buttonVariants(),
+              "h-11 shrink-0 gap-2 px-4 text-sm font-semibold hover:bg-primary-hover active:bg-primary-active",
+            )}
+          >
+            <Plus aria-hidden />
+            Nytt recept
+          </Link>
+        }
       />
 
-      <p className="text-sm text-muted-foreground">{recipes.length} recept</p>
+      <AdminRecipeFilterForm filter={filter} />
+
+      <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
+        {filtered ? `${recipes.length} träffar` : `${recipes.length} recept`}
+      </p>
 
       {recipes.length > 0 ? (
         <ul className="mt-4 divide-y divide-divider rounded-xl border border-border bg-card">
@@ -33,7 +56,9 @@ export function AdminRecipes({ recipes }: AdminRecipesProps) {
         </ul>
       ) : (
         <p className="mt-4 rounded-xl border border-dashed border-border-strong bg-card p-6 text-muted-foreground">
-          Här finns inga recept än.
+          {filtered
+            ? "Inget recept matchar filtret."
+            : "Här finns inga recept än."}
         </p>
       )}
     </>
@@ -44,8 +69,11 @@ function RecipeRow({ recipe }: { recipe: AdminRecipe }) {
   const { id, title, meal, published, imageUrl } = recipe;
 
   return (
-    <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <li>
+      <Link
+        href={adminRecipePath(id)}
+        className="flex items-center gap-3 px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+      >
         <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface-3">
           <Image
             src={recipeImageSrc({ imageUrl, meal })}
@@ -55,7 +83,7 @@ function RecipeRow({ recipe }: { recipe: AdminRecipe }) {
             className="object-cover"
           />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-medium break-words">{title}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             <span>{MEAL_LABELS[meal]}</span>
@@ -65,12 +93,11 @@ function RecipeRow({ recipe }: { recipe: AdminRecipe }) {
             <span>{imageUrl ? "Egen bild" : "Måltidens bild"}</span>
           </p>
         </div>
-      </div>
-      <RecipeImageUpload
-        recipeId={id}
-        recipeTitle={title}
-        hasImage={imageUrl !== null}
-      />
+        <ChevronRight
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground"
+        />
+      </Link>
     </li>
   );
 }

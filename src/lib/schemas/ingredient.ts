@@ -120,6 +120,9 @@ export const amountSchema = z.coerce
   )
   .transform((value) => String(Number(value)));
 
+/** Anteckningen på en rad i ett recept, t.ex. "eller hallon". */
+export const INGREDIENT_NOTE_MAX = 120;
+
 /**
  * Raden i ett recept. Ingrediensens enhet ligger i databasen, så att mängden
  * passar enheten kontrolleras i servicen med `checkAmountForUnit`.
@@ -134,7 +137,10 @@ export const recipeIngredientSchema = z.object({
   note: z
     .string()
     .trim()
-    .max(120, "Anteckningen får vara högst 120 tecken")
+    .max(
+      INGREDIENT_NOTE_MAX,
+      `Anteckningen får vara högst ${INGREDIENT_NOTE_MAX} tecken`,
+    )
     .transform((value) => (value === "" ? null : value))
     .nullable()
     .default(null),

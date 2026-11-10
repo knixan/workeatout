@@ -29,7 +29,8 @@ function toResult(
   if (!result.ok) {
     return failure(RECIPE_IMAGE_ERRORS[result.error]);
   }
-  revalidatePath(ROUTES.adminRecipes);
+  // Listan och sidan för att ändra receptet (/admin/recept/<id>).
+  revalidatePath(ROUTES.adminRecipes, "layout");
   // Receptlistan och receptsidorna visar bilden.
   revalidatePath(ROUTES.recipes, "layout");
   return success(message);

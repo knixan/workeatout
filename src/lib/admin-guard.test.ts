@@ -53,7 +53,11 @@ describe("admin-actions", () => {
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions) {
       const name = action.slice(0, action.indexOf("("));
-      const body = action.slice(action.indexOf("{") + 1).trimStart();
+      // Kroppen börjar vid första "{" som avslutar en rad (som Prettier skriver
+      // den). En typ på samma rad, t.ex. Promise<…<{ id: string }>>, räknas inte.
+      const start = action.search(/\{\r?\n/);
+      expect(start, name).toBeGreaterThan(-1);
+      const body = action.slice(start + 1).trimStart();
       expect(body, name).toMatch(/^await requireAdmin\(\);/);
     }
   });

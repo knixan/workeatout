@@ -101,3 +101,67 @@ export const recipeSchema = z
   .extend(nutritionSchema.shape);
 
 export type RecipeInput = z.infer<typeof recipeSchema>;
+
+// ─── Admin ───────────────────────────────────────────────────────────────────
+
+/**
+ * Ändra ett recept. Publiceringen ändras inte här utan med en egen knapp
+ * (setRecipePublishedSchema) – då kan ett formulär som är öppet i en annan
+ * flik aldrig publicera om ett recept som någon just har avpublicerat.
+ */
+export const updateRecipeSchema = recipeSchema
+  .omit({ published: true })
+  .extend({
+    id: z.string().min(1, "Receptet finns inte"),
+  });
+
+export type UpdateRecipeInput = z.infer<typeof updateRecipeSchema>;
+
+export const recipeIdSchema = z.object({
+  recipeId: z.string().min(1, "Receptet finns inte"),
+});
+
+export const setRecipePublishedSchema = recipeIdSchema.extend({
+  published: z.boolean(),
+});
+
+/**
+ * Fel vid skrivningar som admin kan åtgärda. Adressen (slug) är unik i
+ * databasen, och ett recept i någons veckomeny kan inte raderas.
+ */
+export const RECIPE_ERRORS = {
+  slugTaken: "Adressen används redan av ett annat recept – välj en annan",
+  notFound: "Receptet finns inte längre. Ladda om sidan.",
+  ingredientNotFound:
+    "En av ingredienserna finns inte längre. Ladda om sidan och välj den igen.",
+  inMenu:
+    "Receptet finns i en veckomeny och kan inte raderas. Avpublicera det i stället.",
+} as const;
+
+export type RecipeError = keyof typeof RECIPE_ERRORS;
+
+export const RECIPE_STATUSES = ["publicerat", "opublicerat"] as const;
+export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
+
+export const RECIPE_STATUS_LABELS: Record<RecipeStatus, string> = {
+  publicerat: "Publicerat",
+  opublicerat: "Inte publicerat",
+};
+
+/**
+ * Sök och filter i admin: `?sok=`, `?maltid=` och `?status=`. Ett tomt,
+ * okänt eller upprepat värde ger `undefined` = inget filter.
+ */
+export const adminRecipeFilterSchema = z.object({
+  search: z
+    .string()
+    .trim()
+    .min(1)
+    .max(RECIPE_TITLE_MAX)
+    .optional()
+    .catch(undefined),
+  meal: mealFilterSchema,
+  status: z.enum(RECIPE_STATUSES).optional().catch(undefined),
+});
+
+export type AdminRecipeFilter = z.infer<typeof adminRecipeFilterSchema>;

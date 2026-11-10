@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { GENERIC_ERROR, failure, success } from "@/lib/schemas/action-result";
+import {
+  GENERIC_ERROR,
+  failure,
+  success,
+  successWithData,
+} from "@/lib/schemas/action-result";
 
 describe("success", () => {
   it("ger ett lyckat svar med meddelandet", () => {
@@ -24,6 +29,16 @@ describe("failure", () => {
     expect(failure("Välj minst ett recept")).toEqual({
       ok: false,
       error: "Välj minst ett recept",
+    });
+  });
+});
+
+describe("successWithData", () => {
+  it("ger ett lyckat svar med meddelandet och datan", () => {
+    expect(successWithData("Receptet är skapat", { id: "r1" })).toEqual({
+      ok: true,
+      message: "Receptet är skapat",
+      data: { id: "r1" },
     });
   });
 });

@@ -40,11 +40,24 @@ import {
   ingredientSchema,
   type IngredientInput,
 } from "@/lib/schemas/ingredient";
-import type { AdminIngredient } from "@/lib/services/ingredients";
+import type {
+  AdminIngredient,
+  IngredientOption,
+} from "@/lib/services/ingredients";
 
 type IngredientFormDialogProps = {
   /** Ingrediensen som ändras. Utan: en ny ingrediens. */
   ingredient?: AdminIngredient;
+  /**
+   * Styrs utifrån (receptformuläret): dialogen har då ingen egen knapp och
+   * öppnas med `open`. Utan: en knapp som öppnar dialogen.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Namnet som står i fältet när en ny ingrediens skapas, t.ex. sökningen. */
+  defaultName?: string;
+  /** Anropas med den nya ingrediensen när den är skapad. */
+  onCreated?: (ingredient: IngredientOption) => void;
 };
 
 const UNIT_OPTIONS = UNITS.map((unit) => ({
@@ -64,8 +77,17 @@ const CATEGORY_OPTIONS = INGREDIENT_CATEGORIES.map((category) => ({
  */
 export function IngredientFormDialog({
   ingredient,
+  open: controlledOpen,
+  onOpenChange,
+  defaultName,
+  onCreated,
 }: IngredientFormDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = controlled
+    ? (next: boolean) => onOpenChange?.(next)
+    : setUncontrolledOpen;
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<IngredientInput>>({});
   const [isStaple, setIsStaple] = useState(ingredient?.isStaple ?? false);
@@ -104,11 +126,22 @@ export function IngredientFormDialog({
     setErrors({});
 
     startTransition(async () => {
-      const result = editing
-        ? await updateIngredient({ ...parsed.data, id: ingredient.id })
-        : await createIngredient(parsed.data);
+      if (editing) {
+        const result = await updateIngredient({
+          ...parsed.data,
+          id: ingredient.id,
+        });
+        notifyResult(result);
+        if (result.ok) {
+          setOpen(false);
+        }
+        return;
+      }
+
+      const result = await createIngredient(parsed.data);
       notifyResult(result);
       if (result.ok) {
+        onCreated?.(result.data);
         setOpen(false);
       }
     });
@@ -116,7 +149,7 @@ export function IngredientFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {editing ? (
+      {controlled ? null : editing ? (
         <DialogTrigger
           render={
             <Button
@@ -156,7 +189,7 @@ export function IngredientFormDialog({
           <TextField
             name="name"
             label="Namn"
-            defaultValue={ingredient?.name}
+            defaultValue={ingredient?.name ?? defaultName}
             maxLength={INGREDIENT_NAME_MAX}
             autoComplete="off"
             required

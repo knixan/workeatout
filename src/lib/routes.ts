@@ -25,6 +25,7 @@ export const ROUTES = {
   /** Admin: översikten och dess undersidor (#23–#27). */
   admin: "/admin",
   adminRecipes: "/admin/recept",
+  adminNewRecipe: "/admin/recept/nytt",
   adminIngredients: "/admin/ingredienser",
   adminMembers: "/admin/medlemmar",
   /** Avsnitt på startsidan (#18). */
@@ -44,6 +45,11 @@ export function recipesForMeal(meal: Meal): string {
 /** Ett recept, t.ex. "/recept/kanelgrot-med-kvarg-och-bar" – går att dela. */
 export function recipePath(slug: string): string {
   return `${ROUTES.recipes}/${slug}`;
+}
+
+/** Ändra ett recept i admin, t.ex. "/admin/recept/<id>". */
+export function adminRecipePath(id: string): string {
+  return `${ROUTES.adminRecipes}/${encodeURIComponent(id)}`;
 }
 
 /** Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34). */

@@ -26,6 +26,17 @@ export type AdminIngredient = {
 export type IngredientWriteResult =
   { ok: true } | { ok: false; error: IngredientError };
 
+/** Det receptformuläret behöver för att välja en ingrediens. */
+export type IngredientOption = {
+  id: string;
+  name: string;
+  unit: Unit;
+};
+
+export type IngredientCreateResult =
+  | { ok: true; ingredient: IngredientOption }
+  | { ok: false; error: IngredientError };
+
 /**
  * Alla ingredienser, eller bara de vars namn innehåller `search`. Sökningen
  * ska vara normaliserad (ingredientSearchSchema) – namnen sparas med gemener,
@@ -52,6 +63,17 @@ export async function listIngredients(
   }));
 }
 
+/** Svensk ordning, så att Å, Ä och Ö hamnar sist – databasens sortering kan vara engelsk. */
+const byName = new Intl.Collator("sv-SE").compare;
+
+/** Alla ingredienser att välja bland i receptformuläret, i namnordning. */
+export async function listIngredientOptions(): Promise<IngredientOption[]> {
+  const ingredients = await prisma.ingredient.findMany({
+    select: { id: true, name: true, unit: true },
+  });
+  return ingredients.sort((a, b) => byName(a.name, b.name));
+}
+
 /** Namnet är unikt i databasen – två admins kan inte skapa samma samtidigt. */
 function isDuplicateName(error: unknown): boolean {
   return (
@@ -60,18 +82,22 @@ function isDuplicateName(error: unknown): boolean {
   );
 }
 
+/** Skapar en ingrediens och ger tillbaka den – receptformuläret väljer den direkt. */
 export async function createIngredient(
   input: IngredientInput,
-): Promise<IngredientWriteResult> {
+): Promise<IngredientCreateResult> {
   try {
-    await prisma.ingredient.create({ data: input, select: { id: true } });
+    const ingredient = await prisma.ingredient.create({
+      data: input,
+      select: { id: true, name: true, unit: true },
+    });
+    return { ok: true, ingredient };
   } catch (error) {
     if (isDuplicateName(error)) {
       return { ok: false, error: "duplicate" };
     }
     throw error;
   }
-  return { ok: true };
 }
 
 /**
