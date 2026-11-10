@@ -66,7 +66,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Färger kommer bara från temat** i `src/app/globals.css`. Använd tokens (`bg-primary hover:bg-primary-hover`, `bg-secondary`, `bg-highlight`, `bg-surface-1`–`bg-surface-4`, `text-muted-foreground`, `border-border-strong`, `bg-disabled`) – aldrig hexkoder eller Tailwinds standardfärger (`green-600`) i komponenter. Ljust/mörkt följer systemet tills användaren väljer i navbaren (next-themes sätter klassen `.dark` på `<html>`) – tokens byter själva, så `dark:` behövs bara undantagsvis. Navbar och footer är mörka i båda lägena (`bg-nav`, `text-nav-foreground` …).
   - shadcns `accent` är hover-bakgrund (Surface 3). Temats rosa accent heter **`highlight`**.
   - `text-hint` (Text Muted) bara för placeholders och dekor – för text som ska läsas: `text-muted-foreground`.
-  - I ljust läge klarar vit text på `secondary` (3,9:1) och `highlight` (4,3:1) inte WCAG AA för liten text. Använd dem till stora/feta knappar och ytor, inte till brödtext. Rosa och grön som textfärg på ljus bakgrund – bara för stor text.
+  - Kontrast (beslut #19): vit text på `secondary` (5,5:1) och `highlight` (5,3:1) klarar WCAG AA, och båda går att använda som textfärg på `background` och `card` (minst 4,9:1) – men inte rosa som liten text på `surface-3`/`surface-4` (4,48:1, precis under kravet). På de mörka ytorna (`bg-nav`): `text-nav-highlight`, `text-nav-secondary`, `border-nav-secondary` – vanliga `secondary` ger bara 3:1 där. Räkna kontrasten när du byter färger.
 - **Mobil först.** Appen används i telefonen (inte minst inköpslistan i affären). Bygg för smal skärm först, med stora tryckytor.
 
 ## Domänregler

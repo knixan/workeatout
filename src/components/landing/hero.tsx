@@ -47,7 +47,7 @@ export function Hero({ signedIn }: HeroProps) {
             </Link>
             <Link
               href={ROUTES.recipes}
-              className="inline-flex h-12 items-center rounded-lg border border-secondary px-6 transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none"
+              className="inline-flex h-12 items-center rounded-lg border border-nav-secondary px-6 transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none"
             >
               Utforska recept
             </Link>
@@ -59,7 +59,7 @@ export function Hero({ signedIn }: HeroProps) {
                 key={label}
                 className="flex flex-col items-center gap-2 text-center text-xs leading-snug 2xl:text-sm"
               >
-                <Icon aria-hidden className="size-8 text-secondary" />
+                <Icon aria-hidden className="size-8 text-nav-secondary" />
                 {label}
               </li>
             ))}

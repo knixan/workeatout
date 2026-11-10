@@ -56,7 +56,7 @@ export async function SiteHeader() {
               </Link>
               <Link
                 href={ROUTES.signIn}
-                className="inline-flex size-11 items-center justify-center gap-2 rounded-md border border-secondary font-heading text-sm font-semibold whitespace-nowrap text-nav-foreground transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none sm:h-10 sm:w-auto sm:px-4"
+                className="inline-flex size-11 items-center justify-center gap-2 rounded-md border border-nav-secondary font-heading text-sm font-semibold whitespace-nowrap text-nav-foreground transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none sm:h-10 sm:w-auto sm:px-4"
               >
                 <LogIn aria-hidden className="size-5 sm:size-4" />
                 {/* Bara ikonen i mobilen – annars får raden inte plats. */}

@@ -66,6 +66,7 @@
   --color-nav-border: var(--nav-border);
   --color-nav-hover: var(--nav-hover);
   --color-nav-highlight: var(--nav-highlight);
+  --color-nav-secondary: var(--nav-secondary);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -99,12 +100,15 @@
   --primary-foreground: #ffffff;
   --primary-hover: #3d5e3d;
   --primary-active: #324f32;
-  --secondary: #598f18;
+  /* Beslut #19: v1:s #598f18 och #df3477 gav vit text 3,9:1 och 4,3:1 (krav
+     4,5:1). Grundfärgerna är nu de gamla hoverfärgerna: vit text 5,5:1 och
+     5,3:1, och båda går att använda som text på background/card. */
+  --secondary: #477511;
   --secondary-foreground: #ffffff;
-  --secondary-hover: #477511;
-  --highlight: #df3477;
+  --secondary-hover: #3a610d;
+  --highlight: #c92565;
   --highlight-foreground: #ffffff;
-  --highlight-hover: #c92565;
+  --highlight-hover: #b01e57;
 
   --muted: #f0f3ef;
   --muted-foreground: #536357;
@@ -146,13 +150,15 @@
 
   /* Navbar och footer: mörkgröna i båda lägena, som i v1 – loggorna är gjorda
      för mörk bakgrund. Därför finns de inte i det mörka temat nedan.
-     nav-highlight är den ljusa rosan: #df3477 på #052310 klarar inte 4,5:1. */
+     nav-highlight och nav-secondary är ljusa varianter för text, ramar och
+     ikoner på den mörka ytan – secondary (#477511) ger bara 3:1 mot #052310. */
   --nav: #052310;
   --nav-foreground: #f2f6f0;
   --nav-muted: #b5c4b6;
   --nav-border: #294334;
   --nav-hover: #1c3826;
   --nav-highlight: #f078a5;
+  --nav-secondary: #8ebb42;
 }
 
 /* Färgtema – mörkt. Knapptext är mörk eftersom knappfärgerna är ljusa. */

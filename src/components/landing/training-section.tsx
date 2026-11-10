@@ -47,9 +47,9 @@ export function TrainingSection() {
                 <p className="mt-2 flex-1 text-sm leading-relaxed">
                   {description}
                 </p>
-                <span className="mt-4 flex items-center gap-1.5 font-heading text-sm font-semibold text-primary">
+                <span className="mt-4 flex items-center gap-1.5 font-heading text-sm font-semibold text-highlight">
                   Visa upplägg
-                  <ArrowRight aria-hidden className="size-4 text-highlight" />
+                  <ArrowRight aria-hidden className="size-4" />
                 </span>
               </Link>
             </li>
