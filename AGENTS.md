@@ -121,7 +121,7 @@ pnpm build
 
 # Databas (schema i prisma/schema.prisma, anslutning i prisma.config.ts)
 pnpm db:generate             # generera Prisma-klienten
-pnpm db:migrate              # ny migrering (prisma migrate dev)
+pnpm db:migrate              # ny migrering (prisma migrate dev + generate)
 pnpm db:studio
 ```
 
@@ -164,7 +164,9 @@ Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – 
 
 ## Databas
 
-- Ett schema: `prisma/schema.prisma`. Prisma 7: anslutningen ligger i `prisma.config.ts` (läser `.env` via `dotenv`), klienten genereras till `src/generated/prisma` (gitignore) och importeras från `@/generated/prisma/client` – aldrig från `@prisma/client`. `src/lib/prisma.ts` använder `PrismaPg` och sparar instansen på `globalThis` i dev, så att hot reload inte öppnar nya anslutningar.
+- Ett schema: `prisma/schema.prisma`. Prisma 7: klienten genereras till `src/generated/prisma` (gitignore, `postinstall` genererar) och importeras från `@/generated/prisma/client` – aldrig från `@prisma/client`.
+- **Två URL:er (Neon):** appen använder `DATABASE_URL` (pooled), Prisma CLI använder `DIRECT_URL` (direkt) via `prisma.config.ts`. Configen läser `process.env` i stället för `env()`, så att `prisma generate` fungerar utan databas.
+- `src/lib/prisma.ts`: en `pg`-pool med `PrismaPg`, `attachDatabasePool` (Vercel Fluid) och en felhanterare på poolen. Instansen sparas på `globalThis` i dev, så att hot reload inte öppnar nya anslutningar. Filen och `env.ts` har `server-only` – skript utanför Next (t.ex. `prisma/seed.ts`) skapar en egen klient.
 - Better Auth-modellerna (`user`, `session`, `account`, `verification`) genereras med better-auths CLI (paketet `auth`, samma version som better-auth). Extrafält läggs i både schemat och `user.additionalFields` i `src/lib/auth.ts`.
 - **Idag finns bara testdata** – schemat får göras om och databasen nollställas. Säg ändå till när en ändring raderar data. Efter lansering: migreringar ska bevara data (lägg till kolumner nullable eller med default, döp om/kopiera i stället för att droppa).
 - `prisma migrate reset` kräver alltid uttryckligt godkännande från användaren i ett nytt meddelande.

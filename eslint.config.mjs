@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Genererad Prisma-klient (pnpm db:generate)
+    "src/generated/**",
   ]),
 ]);
 

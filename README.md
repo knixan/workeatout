@@ -15,9 +15,10 @@ pnpm dev                # http://localhost:3000
 
 ## Miljövariabler
 
-| Variabel       | Vad                          |
-| -------------- | ---------------------------- |
-| `DATABASE_URL` | PostgreSQL-anslutning (Neon) |
+| Variabel       | Vad                                                      |
+| -------------- | -------------------------------------------------------- |
+| `DATABASE_URL` | Neon, pooled-anslutning (`-pooler` i värdnamnet) – appen |
+| `DIRECT_URL`   | Neon, direkt anslutning – Prisma CLI (migreringar)       |
 
 Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
 

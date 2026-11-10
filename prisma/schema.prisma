@@ -1,0 +1,12 @@
+// Databasschema för Workeatout. Anslutningen ligger i prisma.config.ts.
+// Klienten genereras till src/generated/prisma (gitignore) och importeras
+// från "@/generated/prisma/client" – aldrig från "@prisma/client".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
