@@ -56,6 +56,10 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Validering och konstanter** som används på fler än ett ställe → `src/lib/schemas/`. Kopiera aldrig ett schema eller en gräns.
 - **`/api`-routes** skapas bara när något utanför webben behöver dem (PWA-sync, framtida app). De anropar samma services som actions.
 - **UI:** shadcn-komponenterna bygger på Base UI (`@base-ui/react`), inte Radix. Det finns ingen `asChild` – kolla komponentens kod i `src/components/ui/` och Base UI:s dokumentation. Klassnamn slås ihop med `cn` från `@/lib/utils`.
+- **Färger kommer bara från temat** i `src/app/globals.css`. Använd tokens (`bg-primary hover:bg-primary-hover`, `bg-secondary`, `bg-highlight`, `bg-surface-1`–`bg-surface-4`, `text-muted-foreground`, `border-border-strong`, `bg-disabled`) – aldrig hexkoder eller Tailwinds standardfärger (`green-600`) i komponenter. Ljust/mörkt följer systemet, så `dark:` behövs bara undantagsvis.
+  - shadcns `accent` är hover-bakgrund (Surface 3). Temats rosa accent heter **`highlight`**.
+  - `text-hint` (Text Muted) bara för placeholders och dekor – för text som ska läsas: `text-muted-foreground`.
+  - I ljust läge klarar vit text på `secondary` (3,9:1) och `highlight` (4,3:1) inte WCAG AA för liten text. Använd dem till stora/feta knappar och ytor, inte till brödtext. Rosa och grön som textfärg på ljus bakgrund – bara för stor text.
 - **Mobil först.** Appen används i telefonen (inte minst inköpslistan i affären). Bygg för smal skärm först, med stora tryckytor.
 
 ## Domänregler

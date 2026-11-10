@@ -2,7 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Mörkt läge följer systemets inställning (prefers-color-scheme).
+   Ska en manuell växlare in senare: byt till en .dark-klass här och
+   flytta mörka variabler från @media till .dark. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
@@ -39,6 +42,24 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /* Workeatouts egna tokens (utöver shadcns) */
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-hint: var(--hint);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,73 +69,134 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+  Färgtema – ljust.
+  shadcns namn → Workeatouts tema:
+    accent            = Surface 3 (shadcn använder accent som hover-bakgrund i menyer m.m.)
+    highlight         = temats Accent (rosa highlights)
+    muted-foreground  = Text Secondary (Text Muted klarar inte kontrastkravet för text)
+    hint              = Text Muted (placeholders, dekor – inte för text man måste läsa)
+    input             = Border Strong (ram runt formulärfält)
+*/
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  color-scheme: light;
+
+  --background: #f5f7f4;
+  --foreground: #052310;
+  --card: #ffffff;
+  --card-foreground: #052310;
+  --popover: #ffffff;
+  --popover-foreground: #052310;
+
+  --primary: #4a6e4a;
+  --primary-foreground: #ffffff;
+  --primary-hover: #3d5e3d;
+  --primary-active: #324f32;
+  --secondary: #598f18;
+  --secondary-foreground: #ffffff;
+  --secondary-hover: #477511;
+  --highlight: #df3477;
+  --highlight-foreground: #ffffff;
+  --highlight-hover: #c92565;
+
+  --muted: #f0f3ef;
+  --muted-foreground: #536357;
+  --accent: #e7ede5;
+  --accent-foreground: #052310;
+  --hint: #829087;
+
+  --surface-1: #ffffff;
+  --surface-2: #f0f3ef;
+  --surface-3: #e7ede5;
+  --surface-4: #dde6da;
+
+  --border: #dce3da;
+  --border-strong: #b9c7b7;
+  --divider: #e9ede8;
+  --input: #b9c7b7;
+  --ring: #598f18;
+
+  --disabled: #e9ede8;
+  --disabled-foreground: #9aa49a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+
+  --chart-1: #4a6e4a;
+  --chart-2: #598f18;
+  --chart-3: #df3477;
+  --chart-4: #82a882;
+  --chart-5: #536357;
+
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #052310;
+  --sidebar-primary: #4a6e4a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7ede5;
+  --sidebar-accent-foreground: #052310;
+  --sidebar-border: #dce3da;
+  --sidebar-ring: #598f18;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Färgtema – mörkt. Knapptext är mörk eftersom knappfärgerna är ljusa. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #071a10;
+    --foreground: #f2f6f0;
+    --card: #10271a;
+    --card-foreground: #f2f6f0;
+    --popover: #10271a;
+    --popover-foreground: #f2f6f0;
+
+    --primary: #82a882;
+    --primary-foreground: #071a10;
+    --primary-hover: #6f986f;
+    --primary-active: #5c805c;
+    --secondary: #8ebb42;
+    --secondary-foreground: #071a10;
+    --secondary-hover: #a0ce54;
+    --highlight: #f078a5;
+    --highlight-foreground: #071a10;
+    --highlight-hover: #f58bb2;
+
+    --muted: #163021;
+    --muted-foreground: #b5c4b6;
+    --accent: #1c3826;
+    --accent-foreground: #f2f6f0;
+    --hint: #829487;
+
+    --surface-1: #10271a;
+    --surface-2: #163021;
+    --surface-3: #1c3826;
+    --surface-4: #294633;
+
+    --border: #294334;
+    --border-strong: #3d5a44;
+    --divider: #203a2a;
+    --input: #3d5a44;
+    --ring: #8ebb42;
+
+    --disabled: #1c2d22;
+    --disabled-foreground: #617365;
+    --destructive: oklch(0.704 0.191 22.216);
+
+    --chart-1: #82a882;
+    --chart-2: #8ebb42;
+    --chart-3: #f078a5;
+    --chart-4: #4a6e4a;
+    --chart-5: #b5c4b6;
+
+    --sidebar: #10271a;
+    --sidebar-foreground: #f2f6f0;
+    --sidebar-primary: #82a882;
+    --sidebar-primary-foreground: #071a10;
+    --sidebar-accent: #1c3826;
+    --sidebar-accent-foreground: #f2f6f0;
+    --sidebar-border: #294334;
+    --sidebar-ring: #8ebb42;
+  }
 }
 
 @layer base {
