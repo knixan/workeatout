@@ -15,7 +15,13 @@ import {
   PASSWORD_RESET_LINK_HOURS,
   VERIFICATION_LINK_HOURS,
 } from "@/lib/rules/email-content";
+import { RATE_LIMITS, type RateLimitRule } from "@/lib/rules/rate-limit";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
+
+/** Våra gränser i better-auths format (window i sekunder). */
+function toBetterAuthRule(rule: RateLimitRule) {
+  return { window: rule.windowSeconds, max: rule.max };
+}
 
 // better-auth på servern. Tabellerna (user, session, account, verification)
 // genereras till prisma/schema.prisma med `pnpm dlx auth@1.7 generate`.
@@ -37,6 +43,34 @@ export const auth = betterAuth({
     provider: "postgresql",
     transaction: true,
   }),
+
+  // Rate limiting för anrop direkt till /api/auth/* (t.ex. ett skript som
+  // hoppar över våra formulär). Gäller inte auth.api från server actions – de
+  // har egna gränser (src/lib/services/rate-limit.ts). Databasen i stället för
+  // minnet: på Vercel delar instanserna inte minne.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/*": toBetterAuthRule(RATE_LIMITS["sign-in"].ip),
+      "/sign-up/*": toBetterAuthRule(RATE_LIMITS["sign-up"].ip),
+      "/request-password-reset": toBetterAuthRule(
+        RATE_LIMITS["forgot-password"].ip,
+      ),
+      "/send-verification-email": toBetterAuthRule(
+        RATE_LIMITS["resend-verification"].ip,
+      ),
+      "/reset-password": toBetterAuthRule(RATE_LIMITS["reset-password"].ip),
+    },
+  },
+
+  advanced: {
+    // Vercel skriver över x-forwarded-for med klientens adress, så headern
+    // går inte att förfalska där. Samma header som våra egna gränser läser.
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+  },
 
   emailAndPassword: {
     enabled: true,

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { authErrorMessage, type AuthForm } from "@/lib/rules/auth-errors";
+import { clientIp, type RateLimitedAction } from "@/lib/rules/rate-limit";
 import { withMinimumDuration } from "@/lib/rules/timing";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -19,11 +20,15 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/schemas/auth";
+import { checkRateLimit } from "@/lib/services/rate-limit";
 
 // Registrering, inloggning, utloggning, bekräftelselänkar och lösenord.
 // better-auth är "servicen" här – den skriver till user/account/session och
 // sätter sessionskakan (nextCookies). Bara utloggningen kräver en session.
 // Indata är `unknown`: allt från klienten valideras med zod innan det används.
+//
+// Ordning: 1) zod, 2) rate limiting (per IP och e-post), 3) better-auth.
+// better-auths egen rate limiting gäller inte auth.api – bara /api/auth/*.
 
 /** Dit länken i bekräftelsemejlet skickar användaren (fast, aldrig från klienten). */
 const VERIFY_CALLBACK_URL = ROUTES.verifyEmail;
@@ -33,6 +38,18 @@ const VERIFY_CALLBACK_URL = ROUTES.verifyEmail;
  * databasskrivning till – utan golvet kan svarstiden avslöja vem som är medlem.
  */
 const FORGOT_PASSWORD_MIN_MS = 500;
+
+/**
+ * Gränserna för formuläret. IP:n kommer från x-forwarded-for, som Vercel
+ * skriver över med klientens riktiga adress. Ger ett felmeddelande eller null.
+ */
+async function rateLimited(
+  action: RateLimitedAction,
+  email?: string,
+): Promise<string | null> {
+  const ip = clientIp((await headers()).get("x-forwarded-for"));
+  return checkRateLimit(action, { ip, email });
+}
 
 /** Fel från better-auth → ett meddelande som inte läcker detaljer. */
 function authFailure(form: AuthForm, error: unknown): ActionResult {
@@ -48,9 +65,14 @@ export async function signUp(input: unknown): Promise<ActionResult> {
   }
 
   const { name, email, password } = parsed.data;
+  const limited = await rateLimited("sign-up", email);
+  if (limited) {
+    return failure(limited);
+  }
+
   try {
     // Svarar likadant om e-posten redan finns (requireEmailVerification i auth.ts).
-    // Headers ger better-auth IP-adressen, som rate limiting behöver.
+    // Headers ger better-auth IP och user agent till sessionen.
     await auth.api.signUpEmail({
       body: { name, email, password, callbackURL: VERIFY_CALLBACK_URL },
       headers: await headers(),
@@ -67,6 +89,11 @@ export async function signIn(input: unknown): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
+  }
+
+  const limited = await rateLimited("sign-in", parsed.data.email);
+  if (limited) {
+    return failure(limited);
   }
 
   try {
@@ -88,6 +115,11 @@ export async function resendVerification(
   const parsed = resendVerificationSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
+  }
+
+  const limited = await rateLimited("resend-verification", parsed.data.email);
+  if (limited) {
+    return failure(limited);
   }
 
   try {
@@ -114,6 +146,13 @@ export async function requestPasswordReset(
     return failure(parsed.error.issues[0].message);
   }
 
+  // Gränsen per e-post gäller alla adresser, med eller utan konto – den
+  // avslöjar inget om vilka som är medlemmar.
+  const limited = await rateLimited("forgot-password", parsed.data.email);
+  if (limited) {
+    return failure(limited);
+  }
+
   try {
     // Svarar likadant oavsett om e-posten finns. Mejlet skickas i bakgrunden
     // (after() i auth.ts) och golvet jämnar ut resten av tidsskillnaden.
@@ -135,6 +174,11 @@ export async function resetPassword(input: unknown): Promise<ActionResult> {
   const parsed = resetPasswordSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
+  }
+
+  const limited = await rateLimited("reset-password");
+  if (limited) {
+    return failure(limited);
   }
 
   try {

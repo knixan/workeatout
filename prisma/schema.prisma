@@ -267,3 +267,34 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+/// better-auths rate limiting för /api/auth/* (rateLimit.storage: "database").
+/// Fälten är better-auths egna – skrivet för hand efter deras tabelldefinition,
+/// eftersom CLI:t annars skriver om User.
+model RateLimit {
+  id          String @id
+  /// IP + sökväg.
+  key         String @unique
+  count       Int
+  /// Millisekunder sedan 1970 (Date.now()).
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ─── Säkerhet: rate limiting i server actions ────────────────────────────────
+//
+// better-auth begränsar bara anrop till /api/auth/*, inte auth.api från våra
+// server actions. Gränserna finns i src/lib/rules/rate-limit.ts, räknaren i
+// src/lib/services/rate-limit.ts. Nyckeln är hashad – ingen IP eller e-post
+// sparas i klartext.
+
+model ActionRateLimit {
+  /// T.ex. "sign-in:email:<hash>".
+  key         String   @id
+  /// Antal försök i nuvarande fönster.
+  count       Int
+  windowStart DateTime @default(now())
+
+  @@index([windowStart])
+}
