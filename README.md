@@ -10,6 +10,7 @@ Next.js 16 · Prisma 7 (PostgreSQL/Neon) · better-auth · shadcn/Tailwind v4 ·
 pnpm install
 cp .env.example .env    # fyll i värdena (se nedan)
 pnpm db:migrate
+pnpm db:seed            # v1:s recept och ingredienser (skapar bara det som saknas)
 pnpm dev                # http://localhost:3000
 ```
 
@@ -45,7 +46,9 @@ Behörigheterna finns i `src/lib/rules/permissions.ts`. Admin kan inte impersone
 
 ```bash
 pnpm dev | build | lint | typecheck | test | format
-pnpm db:generate | db:migrate | db:studio
+pnpm db:generate | db:migrate | db:seed | db:studio
 ```
+
+**Seed** (`prisma/seed.ts`, data i `prisma/seed-data/`) skapar bara recept och ingredienser som saknas och ändrar aldrig befintliga rader. `pnpm db:seed -- --dry-run` visar vad som skulle skapas. Den körs aldrig automatiskt – mot produktion bara manuellt, med produktionens `DIRECT_URL`.
 
 Regler för kod och AI-agenter: [AGENTS.md](AGENTS.md). Planering: [GitHub Project 19](https://github.com/users/knixan/projects/19/views/2).

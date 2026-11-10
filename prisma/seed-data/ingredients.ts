@@ -1,6 +1,9 @@
 // Ingredienskatalogen för seed: varje ingrediens med fast enhet och kategori i
 // inköpslistan. Förslag från v1:s fritext (#20) – granskas innan det seedas.
 //
+// Seed skapar bara det som saknas. När datan väl är inne ändras recept och
+// ingredienser i admin – en ändring här når aldrig en databas där raden redan finns.
+//
 // Namnen är redan normaliserade (gemener, ett mellanslag), så att de är samma
 // som normalizeIngredientName ger. Recepten i recipes.ts pekar på namnen här,
 // och TypeScript säger till om ett namn saknas eller är felstavat.

@@ -32,7 +32,7 @@ En SaaS-app för kost och träning. Användaren blir medlem, väljer recept till
 
 UploadThing och Serwist installeras när respektive kort påbörjas.
 
-v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (47 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
+v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (47 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Recepten är strukturerade i `prisma/seed-data/` (#20). Seed skapar bara det som saknas – efter att datan är inne ändras recept och ingredienser i admin, inte i seed-datan.
 
 ### Struktur
 
@@ -48,7 +48,7 @@ src/lib/schemas/            zod-scheman – samma schema i formulär och på ser
 src/lib/rules/              rena regler (ingen databas/env/nätverk) + *.test.ts
 src/lib/services/           affärslogik mot databasen (läs och skriv)
 src/lib/actions/            server actions ("use server") – tunna, bara skrivningar
-prisma/schema.prisma        schema, migreringar i prisma/migrations, seed i prisma/seed.ts
+prisma/schema.prisma        schema, migreringar i prisma/migrations, seed i prisma/seed.ts (data i prisma/seed-data/)
 ```
 
 Mappar som inte finns än skapas när första filen behövs, enligt strukturen ovan.
@@ -125,6 +125,7 @@ pnpm build
 # Databas (schema i prisma/schema.prisma, anslutning i prisma.config.ts)
 pnpm db:generate             # generera Prisma-klienten
 pnpm db:migrate              # ny migrering (prisma migrate dev + generate)
+pnpm db:seed                 # v1-recepten (skapar bara det som saknas; -- --dry-run visar planen)
 pnpm db:studio
 ```
 

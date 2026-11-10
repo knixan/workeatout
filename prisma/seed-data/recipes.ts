@@ -1,6 +1,9 @@
 // De 47 recepten från v1 (src/data/recipes.ts), strukturerade för seed.
 // Förslag (#20) – granskas innan det seedas.
 //
+// Seed skapar bara det som saknas. När datan väl är inne ändras recept och
+// ingredienser i admin – en ändring här når aldrig en databas där raden redan finns.
+//
 // Ingrediensrader: [ingrediens, mängd, anteckning?]
 // - Mängden anges i ingrediensens fasta enhet (se ingredients.ts), null för
 //   _efter smak_. ml → dl, "1 dl havregryn" → 35 g, "1 portion proteinpulver" → 30 g.

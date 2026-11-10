@@ -13,6 +13,9 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // `pnpm db:seed`. Körs bara när någon kör kommandot – Prisma 7 seedar
+    // inte automatiskt i migrate dev/reset.
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     url: process.env["DIRECT_URL"],
