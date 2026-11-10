@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # npm-ekosystemet täcker pnpm (läser pnpm-lock.yaml).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Små uppdateringar i en gemensam PR – större versioner får varsin.
+      minor-och-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Prisma 8 är inte stabil än. Ta bort när vi uppgraderar (se AGENTS.md § Dokumentation).
+      - dependency-name: prisma
+        versions: [">=8"]
+      - dependency-name: "@prisma/*"
+        versions: [">=8"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

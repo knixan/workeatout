@@ -160,7 +160,10 @@ Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – 
 
 - **Committa och pusha aldrig.** Användaren committar själv. En hook stoppar `git commit` och `git push`.
 - Avsluta med ett commit-meddelande på svenska: kort rubrik, tom rad, punktlista. Sist: `Co-Authored-By`-raden från systemet.
-- Jobbet sker direkt på `main`. CI finns inte än (eget kort på tavlan).
+- Jobbet sker direkt på `main`.
+- **CI** (`.github/workflows/ci.yml`) körs vid push och PR mot `main`. Jobbet _check_ kör `format:check`, `lint`, `typecheck`, `test` och `build` – samma som "Klart betyder", så det som går igenom lokalt ska gå igenom i CI. Jobbet _Säkerhet_ kör `prisma validate`, `pnpm audit --prod` (stoppar vid high/critical) och gitleaks.
+- Ny miljövariabel i `src/lib/env.ts` → lägg också till en platshållare (rätt format, inget riktigt värde) under `env:` i `ci.yml`, annars går bygget sönder i CI.
+- **Dependabot** (`.github/dependabot.yml`) föreslår uppdateringar varje vecka: minor/patch i en gemensam PR, Prisma låst till 7.x. Ett nytt paket med byggskript stoppar CI tills det godkänts i `allowBuilds` – godkänn inte själv, säg till användaren.
 
 ## Databas
 
