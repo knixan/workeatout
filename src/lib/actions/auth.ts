@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { authErrorMessage, type AuthForm } from "@/lib/rules/auth-errors";
+import { withMinimumDuration } from "@/lib/rules/timing";
 import { ROUTES } from "@/lib/routes";
 import {
   failure,
@@ -12,18 +13,26 @@ import {
   type ActionResult,
 } from "@/lib/schemas/action-result";
 import {
+  forgotPasswordSchema,
   resendVerificationSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
 } from "@/lib/schemas/auth";
 
-// Registrering, inloggning, utloggning och nya bekräftelselänkar. better-auth
-// är "servicen" här – den skriver till user/account/session och sätter
-// sessionskakan (nextCookies). Bara utloggningen kräver en session.
+// Registrering, inloggning, utloggning, bekräftelselänkar och lösenord.
+// better-auth är "servicen" här – den skriver till user/account/session och
+// sätter sessionskakan (nextCookies). Bara utloggningen kräver en session.
 // Indata är `unknown`: allt från klienten valideras med zod innan det används.
 
 /** Dit länken i bekräftelsemejlet skickar användaren (fast, aldrig från klienten). */
 const VERIFY_CALLBACK_URL = ROUTES.verifyEmail;
+
+/**
+ * Minsta svarstid för "Glömt lösenord". Finns kontot gör better-auth en
+ * databasskrivning till – utan golvet kan svarstiden avslöja vem som är medlem.
+ */
+const FORGOT_PASSWORD_MIN_MS = 500;
 
 /** Fel från better-auth → ett meddelande som inte läcker detaljer. */
 function authFailure(form: AuthForm, error: unknown): ActionResult {
@@ -95,6 +104,51 @@ export async function resendVerification(
   return success(
     "Om adressen väntar på att bekräftas har vi skickat en ny länk.",
   );
+}
+
+export async function requestPasswordReset(
+  input: unknown,
+): Promise<ActionResult> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+
+  try {
+    // Svarar likadant oavsett om e-posten finns. Mejlet skickas i bakgrunden
+    // (after() i auth.ts) och golvet jämnar ut resten av tidsskillnaden.
+    await withMinimumDuration(
+      auth.api.requestPasswordReset({
+        body: { email: parsed.data.email, redirectTo: ROUTES.resetPassword },
+        headers: await headers(),
+      }),
+      FORGOT_PASSWORD_MIN_MS,
+    );
+  } catch (error) {
+    return authFailure("forgot-password", error);
+  }
+
+  return success("Om adressen finns har vi skickat ett mejl");
+}
+
+export async function resetPassword(input: unknown): Promise<ActionResult> {
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+
+  try {
+    // better-auth kontrollerar token, sparar lösenordet och loggar ut alla
+    // sessioner (revokeSessionsOnPasswordReset) i en transaktion.
+    await auth.api.resetPassword({
+      body: { token: parsed.data.token, newPassword: parsed.data.password },
+      headers: await headers(),
+    });
+  } catch (error) {
+    return authFailure("reset-password", error);
+  }
+
+  return success("Lösenordet är bytt. Logga in med ditt nya lösenord.");
 }
 
 export async function signOut(): Promise<ActionResult> {

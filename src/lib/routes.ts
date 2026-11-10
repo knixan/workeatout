@@ -9,6 +9,10 @@ export const ROUTES = {
   checkEmail: "/kolla-din-e-post",
   /** Dit länken i bekräftelsemejlet leder (better-auths callbackURL). */
   verifyEmail: "/bekrafta-e-post",
+  /** Be om en länk för att välja nytt lösenord. */
+  forgotPassword: "/glomt-losenord",
+  /** Dit länken i återställningsmejlet leder (better-auths redirectTo), med ?token=. */
+  resetPassword: "/aterstall-losenord",
   /** Dit man kommer efter inloggningen. */
   week: "/vecka",
   terms: "/villkor",

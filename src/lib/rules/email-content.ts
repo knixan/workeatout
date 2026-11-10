@@ -58,6 +58,27 @@ export function verificationEmail({ url }: { url: string }): EmailContent {
   };
 }
 
+/** Hur länge länken för att återställa lösenordet gäller. Samma som i auth.ts. */
+export const PASSWORD_RESET_LINK_HOURS = 1;
+
+/**
+ * Länken för att välja ett nytt lösenord. Utan namn – kontot kan vara
+ * obekräftat, och då kan namnet vara skrivet av någon annan (se överst).
+ */
+export function passwordResetEmail({ url }: { url: string }): EmailContent {
+  const intro = `Du har bett om att få välja ett nytt lösenord till Workeatout.`;
+  const expires = `Länken gäller i ${PASSWORD_RESET_LINK_HOURS} timme och fungerar en gång. När du har bytt lösenord loggas alla dina inloggningar ut.`;
+  const notYou = `Har du inte bett om det kan du strunta i det här mejlet – ditt lösenord är oförändrat.`;
+  return {
+    subject: "Välj ett nytt lösenord",
+    text: `Hej!\n\n${intro}\n\n${url}\n\n${expires}\n\n${notYou}\n\nWorkeatout`,
+    html: layout(["Hej!", intro, expires, notYou], {
+      href: url,
+      label: "Välj nytt lösenord",
+    }),
+  };
+}
+
 /**
  * Till den som redan har ett konto, när någon försöker registrera sig med
  * samma e-post. Sidan säger samma sak som för en ny medlem, så det här mejlet

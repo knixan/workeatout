@@ -1,4 +1,5 @@
-// Felmeddelanden för inloggning och registrering, från better-auths HTTP-status.
+// Felmeddelanden för konton (inloggning, registrering, lösenord), från
+// better-auths HTTP-status.
 // Texterna får aldrig avslöja om en e-postadress har ett konto: fel e-post och
 // fel lösenord ger samma svar, och okända fel ger det allmänna felet.
 import { VERIFICATION_LINK_HOURS } from "@/lib/rules/email-content";
@@ -13,9 +14,17 @@ export const TOO_MANY_ATTEMPTS =
  */
 export const EMAIL_NOT_VERIFIED =
   "Bekräfta din e-postadress först. Vi har skickat en ny länk till dig.";
+/** better-auth svarar 400 när återställningslänken har gått ut eller redan använts. */
+export const RESET_LINK_INVALID =
+  "Länken har gått ut eller redan använts. Be om en ny länk.";
 
 /** Vilket formulär felet kommer från. */
-export type AuthForm = "sign-in" | "sign-up" | "resend-verification";
+export type AuthForm =
+  | "sign-in"
+  | "sign-up"
+  | "resend-verification"
+  | "forgot-password"
+  | "reset-password";
 
 /**
  * Meddelandet till användaren för en HTTP-status från better-auth
@@ -34,6 +43,10 @@ export function authErrorMessage(
   }
   if (form === "sign-in" && statusCode === 403) {
     return EMAIL_NOT_VERIFIED;
+  }
+  // Lösenordet har zod redan kontrollerat – då återstår bara länken.
+  if (form === "reset-password" && statusCode === 400) {
+    return RESET_LINK_INVALID;
   }
   // Allt annat (400, 422, 500 …) är inget användaren kan åtgärda. Registreringen
   // svarar 200 även när e-posten redan finns (requireEmailVerification i auth.ts).

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   escapeHtml,
   existingAccountEmail,
+  passwordResetEmail,
   verificationEmail,
 } from "@/lib/rules/email-content";
 
@@ -48,5 +49,23 @@ describe("existingAccountEmail", () => {
     // Ingen klickbar länk – bara text.
     expect(mejl.html).not.toContain('<a href="https://ond.example"');
     expect(mejl.html).toContain("&lt;a href=&quot;https://ond.example");
+  });
+});
+
+describe("passwordResetEmail", () => {
+  const resetUrl =
+    "https://workeatout.se/api/auth/reset-password/abc?callbackURL=%2Faterstall-losenord";
+
+  it("har länken både i texten och som knapp", () => {
+    const mejl = passwordResetEmail({ url: resetUrl });
+    expect(mejl.subject).toBe("Välj ett nytt lösenord");
+    expect(mejl.text).toContain(resetUrl);
+    expect(mejl.html).toContain(`href="${escapeHtml(resetUrl)}"`);
+  });
+
+  it("säger att länken gäller en gång och att andra inloggningar loggas ut", () => {
+    const { text } = passwordResetEmail({ url: resetUrl });
+    expect(text).toContain("gäller i 1 timme och fungerar en gång");
+    expect(text).toContain("alla dina inloggningar ut");
   });
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMAIL_NOT_VERIFIED,
   INVALID_CREDENTIALS,
+  RESET_LINK_INVALID,
   TOO_MANY_ATTEMPTS,
   authErrorMessage,
   verificationLinkError,
@@ -61,5 +62,18 @@ describe("verificationLinkError", () => {
     expect(ogiltig?.title).toBe("Länken fungerar inte");
     expect(verificationLinkError("USER_NOT_FOUND")).toEqual(ogiltig);
     expect(verificationLinkError("<script>")).toEqual(ogiltig);
+  });
+});
+
+describe("authErrorMessage – lösenord", () => {
+  it("säger att återställningslänken har gått ut eller använts", () => {
+    expect(authErrorMessage("reset-password", 400)).toBe(RESET_LINK_INVALID);
+  });
+
+  it("avslöjar inget när man ber om en länk", () => {
+    for (const status of [400, 401, 403, 404, 500, undefined]) {
+      expect(authErrorMessage("forgot-password", status)).toBe(GENERIC_ERROR);
+    }
+    expect(authErrorMessage("forgot-password", 429)).toBe(TOO_MANY_ATTEMPTS);
   });
 });

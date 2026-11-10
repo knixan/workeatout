@@ -4,10 +4,17 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 
-import { sendExistingAccountEmail, sendVerificationEmail } from "@/lib/email";
+import {
+  sendExistingAccountEmail,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from "@/lib/email";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import { VERIFICATION_LINK_HOURS } from "@/lib/rules/email-content";
+import {
+  PASSWORD_RESET_LINK_HOURS,
+  VERIFICATION_LINK_HOURS,
+} from "@/lib/rules/email-content";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 
 // better-auth på servern. Tabellerna (user, session, account, verification)
@@ -24,7 +31,12 @@ export const auth = betterAuth({
   // Bara den egna adressen. Origin-kontrollen stoppar CSRF från andra sajter.
   trustedOrigins: [env.BETTER_AUTH_URL],
 
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  // Transaktioner: vid lösenordsbyte förbrukas länken, sessionerna loggas ut
+  // och lösenordet sparas tillsammans – går något fel ändras ingenting.
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+    transaction: true,
+  }),
 
   emailAndPassword: {
     enabled: true,
@@ -41,7 +53,14 @@ export const auth = betterAuth({
     onExistingUserSignUp: async ({ user }) => {
       after(() => sendExistingAccountEmail(user.email, user.name));
     },
-    // Byter man lösenord ska andra inloggade enheter loggas ut.
+    // Glömt lösenord: länken skickas i bakgrunden, som bekräftelsemejlet.
+    // better-auth svarar likadant oavsett om e-posten finns.
+    sendResetPassword: async ({ user, url }) => {
+      after(() => sendPasswordResetEmail(user.email, url));
+    },
+    // Sekunder. Samma som texten i mejlet (PASSWORD_RESET_LINK_HOURS).
+    resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_HOURS * 60 * 60,
+    // Byter man lösenord loggas alla inloggningar ut – även en angripares.
     revokeSessionsOnPasswordReset: true,
   },
 

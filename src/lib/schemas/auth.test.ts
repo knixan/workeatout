@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   resendVerificationSchema,
   signInSchema,
   signUpSchema,
@@ -111,6 +113,55 @@ describe("resendVerificationSchema", () => {
       resendVerificationSchema.parse({ email: " Anna@Exempel.se" }),
     ).toEqual({ email: "anna@exempel.se" });
     expect(resendVerificationSchema.safeParse({ email: "anna" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("forgotPasswordSchema", () => {
+  it("gör e-posten till gemener, som vid inloggningen", () => {
+    expect(forgotPasswordSchema.parse({ email: "ANNA@exempel.se " })).toEqual({
+      email: "anna@exempel.se",
+    });
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  const nytt = {
+    token: "abc123",
+    password: "ett-nytt-losenord",
+    confirmPassword: "ett-nytt-losenord",
+  };
+
+  it("godtar två likadana lösenord", () => {
+    expect(resetPasswordSchema.parse(nytt)).toEqual(nytt);
+  });
+
+  it("säger till när lösenorden inte är likadana – vid det andra fältet", () => {
+    const result = resetPasswordSchema.safeParse({
+      ...nytt,
+      confirmPassword: "ett-annat-losenord",
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "Lösenorden är inte likadana",
+      path: ["confirmPassword"],
+    });
+  });
+
+  it("har samma gränser som vid registreringen", () => {
+    const kort = "a".repeat(PASSWORD_MIN_LENGTH - 1);
+    expect(
+      resetPasswordSchema.safeParse({
+        ...nytt,
+        password: kort,
+        confirmPassword: kort,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("kräver länkens token", () => {
+    expect(resetPasswordSchema.safeParse({ ...nytt, token: "" }).success).toBe(
       false,
     );
   });

@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { env } from "@/lib/env";
 import {
   existingAccountEmail,
+  passwordResetEmail,
   verificationEmail,
   type EmailContent,
 } from "@/lib/rules/email-content";
@@ -39,6 +40,10 @@ async function send(to: string, content: EmailContent): Promise<void> {
 
 export function sendVerificationEmail(to: string, url: string) {
   return send(to, verificationEmail({ url }));
+}
+
+export function sendPasswordResetEmail(to: string, url: string) {
+  return send(to, passwordResetEmail({ url }));
 }
 
 export function sendExistingAccountEmail(to: string, name: string) {

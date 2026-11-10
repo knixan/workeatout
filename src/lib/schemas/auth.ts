@@ -1,4 +1,4 @@
-// Konton: gränser och zod-scheman för registrering och inloggning.
+// Konton: gränser och zod-scheman för registrering, inloggning och lösenord.
 // Samma scheman i formulären (klient) och i server actions (server), och samma
 // lösenordsgränser i better-auth (src/lib/auth.ts) – ändra bara här.
 import { z } from "zod";
@@ -20,7 +20,20 @@ const emailSchema = z
   .max(EMAIL_MAX_LENGTH, "E-postadressen är för lång")
   .pipe(z.email("Skriv en giltig e-postadress, t.ex. namn@exempel.se"));
 
-// Lösenord trimmas aldrig – mellanslag får vara en del av lösenordet.
+/**
+ * Ett nytt lösenord (registrering, återställning). Trimmas aldrig – mellanslag
+ * får vara en del av lösenordet.
+ */
+const newPasswordSchema = z
+  .string("Välj ett lösenord")
+  .min(
+    PASSWORD_MIN_LENGTH,
+    `Lösenordet måste vara minst ${PASSWORD_MIN_LENGTH} tecken`,
+  )
+  .max(
+    PASSWORD_MAX_LENGTH,
+    `Lösenordet får vara högst ${PASSWORD_MAX_LENGTH} tecken`,
+  );
 
 export const signUpSchema = z.object({
   name: z
@@ -29,16 +42,7 @@ export const signUpSchema = z.object({
     .min(1, "Skriv ditt namn")
     .max(NAME_MAX_LENGTH, `Namnet får vara högst ${NAME_MAX_LENGTH} tecken`),
   email: emailSchema,
-  password: z
-    .string("Välj ett lösenord")
-    .min(
-      PASSWORD_MIN_LENGTH,
-      `Lösenordet måste vara minst ${PASSWORD_MIN_LENGTH} tecken`,
-    )
-    .max(
-      PASSWORD_MAX_LENGTH,
-      `Lösenordet får vara högst ${PASSWORD_MAX_LENGTH} tecken`,
-    ),
+  password: newPasswordSchema,
   // En ikryssad ruta skickar "on" i formuläret, en tom skickar ingenting.
   acceptTerms: z.preprocess(
     (value) => value === "on" || value === true,
@@ -66,3 +70,25 @@ export type SignInInput = z.infer<typeof signInSchema>;
 export const resendVerificationSchema = z.object({ email: emailSchema });
 
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
+
+/** Glömt lösenord – be om en länk för att välja ett nytt. */
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/**
+ * Välj nytt lösenord. `token` kommer från länken i mejlet (?token=) – better-auth
+ * kontrollerar den. Lösenordet skrivs två gånger, eftersom det inte syns.
+ */
+export const resetPasswordSchema = z
+  .object({
+    token: z.string("Länken saknas").min(1, "Länken saknas"),
+    password: newPasswordSchema,
+    confirmPassword: z.string("Skriv lösenordet en gång till"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Lösenorden är inte likadana",
+    path: ["confirmPassword"],
+  });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

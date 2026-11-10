@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -57,6 +58,12 @@ export function SignInForm() {
         required
         error={errors.password}
       />
+      <Link
+        href={ROUTES.forgotPassword}
+        className="-mt-2 self-end py-2 text-sm font-medium text-primary underline underline-offset-4"
+      >
+        Glömt lösenordet?
+      </Link>
       <SubmitButton pending={pending} pendingText="Loggar in …">
         Logga in
       </SubmitButton>
