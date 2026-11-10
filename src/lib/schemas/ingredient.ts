@@ -64,6 +64,36 @@ export const ingredientSchema = z.object({
 
 export type IngredientInput = z.infer<typeof ingredientSchema>;
 
+/** Ändra en ingrediens. Id:t kontrolleras mot databasen i servicen. */
+export const updateIngredientSchema = ingredientSchema.extend({
+  id: z.string().min(1, "Ingrediensen finns inte"),
+});
+
+export type UpdateIngredientInput = z.infer<typeof updateIngredientSchema>;
+
+/**
+ * Sökningen i admin (?sok=). Normaliseras som namnen, så att "Havregryn "
+ * hittar "havregryn". Tomt eller ogiltigt (t.ex. två ?sok=) = ingen sökning.
+ */
+export const ingredientSearchSchema = z
+  .string()
+  .transform(normalizeIngredientName)
+  .pipe(z.string().min(1).max(INGREDIENT_NAME_MAX))
+  .optional()
+  .catch(undefined);
+
+/**
+ * Fel vid skrivningar som admin kan åtgärda. Namnet är unikt i databasen
+ * (normaliserat), och enheten är låst när ingrediensen används i ett recept.
+ */
+export const INGREDIENT_ERRORS = {
+  duplicate: "Det finns redan en ingrediens med det namnet",
+  unitLocked: "Enheten går inte att ändra – ingrediensen används i ett recept",
+  notFound: "Ingrediensen finns inte längre. Ladda om sidan.",
+} as const;
+
+export type IngredientError = keyof typeof INGREDIENT_ERRORS;
+
 // ─── Mängd ───────────────────────────────────────────────────────────────────
 
 /** Största mängd på en rad. Kolumnen (Decimal(7, 2)) rymmer 99 999,99. */

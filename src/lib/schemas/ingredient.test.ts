@@ -8,8 +8,10 @@ import {
   amountSchema,
   checkAmountForUnit,
   ingredientSchema,
+  ingredientSearchSchema,
   normalizeIngredientName,
   recipeIngredientSchema,
+  updateIngredientSchema,
 } from "@/lib/schemas/ingredient";
 
 describe("enheter och kategorier", () => {
@@ -74,6 +76,41 @@ describe("ingredientSchema", () => {
     });
     expect(result.success).toBe(false);
   });
+});
+
+describe("updateIngredientSchema", () => {
+  it("kräver id:t", () => {
+    const input = { name: "havregryn", unit: "dl", category: "skafferi" };
+    expect(updateIngredientSchema.safeParse(input).success).toBe(false);
+    expect(
+      updateIngredientSchema.parse({ ...input, id: "abc", isStaple: true }),
+    ).toEqual({ ...input, id: "abc", isStaple: true });
+  });
+
+  it("normaliserar namnet även vid ändring, så att dubbletter fångas", () => {
+    const result = updateIngredientSchema.parse({
+      id: "abc",
+      name: "  HAVREGRYN  ",
+      unit: "dl",
+      category: "skafferi",
+    });
+    expect(result.name).toBe("havregryn");
+  });
+});
+
+describe("ingredientSearchSchema", () => {
+  it("normaliserar sökningen som namnen", () => {
+    expect(ingredientSearchSchema.parse("  Grekisk   YOGHURT ")).toBe(
+      "grekisk yoghurt",
+    );
+  });
+
+  it.each([undefined, "", "   ", ["a", "b"], "x".repeat(81)])(
+    "ger ingen sökning för %j",
+    (value) => {
+      expect(ingredientSearchSchema.parse(value)).toBeUndefined();
+    },
+  );
 });
 
 describe("amountSchema", () => {
