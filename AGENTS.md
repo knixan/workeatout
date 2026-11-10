@@ -7,3 +7,179 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Regler för AI-agenter i det här repot
+
+Skriv på **svenska**: UI-texter, kommentarer, felmeddelanden, kanban-kort och commit-meddelanden. Variabel-, funktions- och komponentnamn är på engelska (som i v1), URL:er på svenska (`/recept`, `/traning`, `/vecka`, `/inkopslista`). Testnamn och testdata på svenska.
+
+## Vad är Workeatout?
+
+En SaaS-app för träning och kost. Användaren registrerar sig, väljer **träningsupplägg** och **kost** för veckan och får en **veckomeny** och en **inköpslista**. Senare: logga kcal per dag. Webben byggs som en **PWA** först. En native app (Capacitor eller Expo) kan komma senare och ska då kunna använda samma logik och API.
+
+| Del        | Teknik                                                                |
+| ---------- | --------------------------------------------------------------------- |
+| Ramverk    | Next.js 16 (App Router, server components, server actions), React 19  |
+| Databas    | PostgreSQL (Neon) via Prisma 7 med driver adaptern `PrismaPg`         |
+| Auth       | better-auth 1.7 med Prisma-adaptern                                   |
+| UI         | Tailwind v4, shadcn (stil `base-mira`, bygger på **Base UI**), lucide |
+| Validering | zod 4                                                                 |
+| E-post     | Resend                                                                |
+| Test       | Vitest                                                                |
+| PWA        | Serwist (`@serwist/next`) – installeras när PWA-kortet påbörjas       |
+
+Mockdatan från v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1/src/data/recipes.ts` och `training.ts`) är källan till recept och träningspass. Den flyttas in i databasen via ett seed-skript. Där är ingredienser fritext och näringsvärden intervall. Ingredienserna måste struktureras (ingrediens, mängd, enhet) innan inköpslistan kan räknas fram.
+
+### Struktur
+
+```
+src/app/                    sidor (route groups för publikt / inloggat)
+src/app/api/auth/[...all]/  better-auths route handler
+src/components/ui/          shadcn-komponenter (läggs till med `pnpm dlx shadcn@latest add`)
+src/lib/auth.ts             better-auth (server), auth-client.ts (klient)
+src/lib/prisma.ts           Prisma-klienten (en instans, PrismaPg)
+src/lib/env.ts              miljövariabler validerade med zod
+src/lib/schemas/            zod-scheman – samma schema i formulär och på servern
+src/lib/rules/              rena regler (ingen databas/env/nätverk) + *.test.ts
+src/lib/services/           affärslogik mot databasen (läs och skriv)
+src/lib/actions/            server actions ("use server") – tunna, bara skrivningar
+prisma/schema.prisma        schema, migreringar i prisma/migrations, seed i prisma/seed.ts
+```
+
+Mappar som inte finns än skapas när första filen behövs, enligt strukturen ovan.
+
+### Gör så här
+
+- **Affärslogik** → `src/lib/services/` (`createWeekPlan`, `getShoppingList` …). Filen börjar med `import "server-only"`. Varje funktion tar `userId` som första argument och filtrerar på det i frågan (`where: { id, userId }`). Sidor, server actions och eventuella `/api`-routes anropar services – de pratar aldrig med Prisma själva. Då kan en framtida app återanvända allt via API:t.
+- **Server actions** (`src/lib/actions/`) gör alltid detta, i ordning: 1) hämta sessionen och kräv inloggning, 2) validera indata med zod (`safeParse`), 3) anropa en service, 4) `revalidatePath`/`redirect`. Ingen logik utöver det.
+- **Läsningar** görs från server components via services. En läsning får aldrig skapa eller ändra något.
+- **Rena regler** (veckostart, summering av inköpslistan, enhetsomräkning, kcal-summor) → `src/lib/rules/`, med tester bredvid. De får aldrig importera `prisma.ts`, `auth.ts` eller `env.ts` – då går de inte att testa.
+- **Validering och konstanter** som används på fler än ett ställe → `src/lib/schemas/`. Kopiera aldrig ett schema eller en gräns.
+- **`/api`-routes** skapas bara när något utanför webben behöver dem (PWA-sync, framtida app). De anropar samma services som actions.
+- **UI:** shadcn-komponenterna bygger på Base UI (`@base-ui/react`), inte Radix. Det finns ingen `asChild` – kolla komponentens kod i `src/components/ui/` och Base UI:s dokumentation. Klassnamn slås ihop med `cn` från `@/lib/utils`.
+- **Mobil först.** Appen används i telefonen (inte minst inköpslistan i affären). Bygg för smal skärm först, med stora tryckytor.
+
+## Domänregler
+
+- **Servern har sista ordet.** Klientvalidering går att kringgå. Varje skrivning validerar med zod på servern.
+- **Användar-id kommer alltid från sessionen** (`auth.api.getSession({ headers: await headers() })`), aldrig från formulär, query eller URL. Kontrollera ägarskap för varje id från klienten (t.ex. att en `WeekPlan` tillhör användaren).
+- **Inloggning kontrolleras där datan används.** `proxy.ts` (Next 16 – ersätter `middleware.ts`) får bara göra snabba omdirigeringar. Varje inloggad sida och varje action kontrollerar sessionen själv.
+- **Inköpslistan räknas fram, den lagras inte.** Den byggs från veckans recept varje gång. Det enda som sparas är vad användaren har bockat av. Summera bara samma ingrediens med samma enhet – blanda aldrig enheter tyst.
+- **En vecka börjar på måndag** i tidszonen `Europe/Stockholm` och lagras som datum (`@db.Date`). Den räknas bara ut i en funktion i `src/lib/rules/`. En användare har högst en veckoplan per vecka (unik på `userId + weekStart`).
+- **Mängder lagras i basenheter** (g, ml, st). Omräkning och avrundning görs bara vid visning.
+- **Näringsvärden är uppskattningar.** Visa dem som ungefärliga ("ca", intervall), aldrig som exakta. Appen ger inte medicinska råd – hitta inte på kcal-mål eller kostråd i UI-texter.
+- **Användarens data är personlig.** Val av kost, vikt och (senare) kcal-logg är hälsorelaterade uppgifter. De visas bara för användaren själv, loggas aldrig och raderas när kontot raderas (`onDelete: Cascade`). Hämta användardata med en uttrycklig `select` – returnera aldrig hela `user`-objektet.
+- **Innehåll och användardata hålls isär.** Recept, ingredienser och träningspass är gemensamt innehåll som användare inte kan ändra. Användarens val (veckoplan, avbockningar) ligger i egna tabeller.
+- **`role`** (när admin införs) får aldrig kunna sättas av klienten: `input: false` i better-auths `additionalFields`.
+- **Fel läcker aldrig ut.** Svara med ett allmänt fel (`"Något gick fel"`). Skicka aldrig `err.message` från Prisma eller liknande till klienten.
+- **Hemligheter** ligger bara i `.env` (gitignore). Nya miljövariabler läggs till i `src/lib/env.ts` (zod), i `.env.example` och i README. Bara variabler med `NEXT_PUBLIC_` når klienten – lägg aldrig hemligheter där.
+
+## Dokumentation – gissa inte
+
+Versionerna är nyare än det du lärt dig. Slå upp i dokumentationen innan du använder ett API du är osäker på, och **alltid** när det gäller auth, databas eller säkerhet.
+
+- **`llms.txt` är en innehållsförteckning.** Hämta den, hitta rätt sida och hämta bara den sidan (oftast finns en `.md`-version). Hämta aldrig `llms-full.txt` – den är hundratals KB och fyller sammanhanget med sådant som inte behövs.
+- **Kolla versionen.** Dokumentationen beskriver oftast senaste versionen. Stämmer den inte med tabellen – leta efter en versionerad sida eller säg till.
+
+| Bibliotek    | Version | Dokumentation                                                                                                                                                                   |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js      | 16.4    | `node_modules/next/dist/docs/` (lokalt, exakt rätt version)                                                                                                                     |
+| better-auth  | 1.7     | https://better-auth.com/docs/llms.txt (1.7 = "Latest"; byts den till 1.8 – se versionerna i https://better-auth.com/llms.txt)                                                   |
+| Prisma       | 7.10    | https://www.prisma.io/docs/llms/orm-v7.txt (v7-sidor under `/docs/orm/v7/`). **Inte 8** – npm-taggen `latest` pekar på 8 RC. Uppgradera bara med `prisma@7`/`@prisma/client@7`. |
+| zod          | 4       | https://zod.dev/llms.txt                                                                                                                                                        |
+| shadcn/ui    | 4       | https://ui.shadcn.com/llms.txt                                                                                                                                                  |
+| Base UI      | 1       | https://base-ui.com/llms.txt                                                                                                                                                    |
+| Tailwind CSS | 4       | https://tailwindcss.com/docs (ingen llms.txt)                                                                                                                                   |
+| Resend       | 6       | https://resend.com/llms.txt                                                                                                                                                     |
+| Vitest       | 5       | https://vitest.dev/llms.txt                                                                                                                                                     |
+| Neon         | –       | https://neon.com/llms.txt                                                                                                                                                       |
+| Serwist      | 9       | https://serwist.pages.dev/docs/next (ingen llms.txt)                                                                                                                            |
+
+## Kommandon
+
+```bash
+pnpm dev                     # http://localhost:3000
+pnpm typecheck
+pnpm lint                    # ESLint (eslint-config-next)
+pnpm test                    # Vitest
+pnpm format                  # Prettier på hela repot (format:check i CI)
+pnpm build
+
+# Databas (schema i prisma/schema.prisma, anslutning i prisma.config.ts)
+pnpm db:generate             # generera Prisma-klienten
+pnpm db:migrate              # ny migrering (prisma migrate dev)
+pnpm db:studio
+```
+
+**pnpm 11 kör inte paketens byggskript** om de inte är godkända i `allowBuilds` i `pnpm-workspace.yaml`. Lägger du till ett paket som behöver det – säg till användaren i stället för att godkänna det själv.
+
+## Klart betyder
+
+1. `pnpm format:check`, `pnpm typecheck`, `pnpm lint` och `pnpm test` går igenom. Filer du ändrar formateras och lintas automatiskt av hooken – kör `pnpm format` om du skapat filer på annat sätt. Kör `pnpm build` vid ändringar i konfig, beroenden eller routes.
+2. Nya eller ändrade regler (inköpslista, veckostart, enheter, kcal, validering, behörighet) har tester i `src/lib/**/*.test.ts`.
+3. Ändringar i UI: säg tydligt vad du **inte** har kunnat testa (t.ex. inloggade sidor, PWA installerad på telefon).
+4. Kanban är uppdaterad (se nedan).
+5. Du har skrivit ett commit-meddelande.
+6. Du har avslutat med ett "Lär dig"-block (se nedan), om uppgiften var större än en småfix.
+
+## Lärande
+
+Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – inte bara få koden skriven. Avsluta därför varje **större** uppgift (ny funktion, buggfix med en lärdom, säkerhet, databas, arkitektur) med ett kort block, **efter** sammanfattning och commit-meddelande:
+
+```
+**Lär dig: <ämne>**
+**Fakta:** en sak från koden du just skrev, med länk till filen/raden.
+**Varför:** varför man gör så – och vad som händer om man inte gör det.
+**Frågor:**
+1. en fråga om just den här koden (förstå, förutsäga eller hitta i koden),
+2. en fråga till – gärna en vanlig intervjufråga inom samma ämne.
+```
+
+- **Max ca 10 rader och 2 frågor.** Hoppa över för småfix (stavfel, formatering, kanban, konfig utan lärdom).
+- **Utgå från det som just byggdes**, inte allmänna övningar. Rotera ämnen: TypeScript, React, Next.js (server components, server actions, caching), Better Auth, Prisma/PostgreSQL, zod, säkerhet, PWA, testning, verktyg (git, pnpm, CI).
+- **Avslöja inte svaren.** Vänta på användarens svar, rätta kort (rätt/delvis/fel + det viktigaste i 2–4 meningar). Säger hen "vet inte": ledtråd först.
+- **Logga** varje block i `.claude/larande/logg.md` (privat, gitignore) i samma format som de som redan finns, och uppdatera status när användaren har svarat (`ny` → `rätt`/`delvis`/`fel` + datum). Frågor med `fel` tas upp igen i ett senare block eller i `/quiz`.
+- **Nivå:** användaren kan bygga projekt och förstår helheten, men har skrivit lite kod själv på sistone. Svarar hen lätt rätt – gå djupare (avvägningar, alternativ). Svarar hen fel – enklare och mer konkret.
+- Användaren styr: "hoppa över" hoppar över ett block, "pausa lärandet" stänger av blocken tills hen säger till, "mer om det här" ger en fördjupning. `/quiz` ger 5 repetitionsfrågor ur loggen (`.claude/skills/quiz`, privat).
+
+## Git
+
+- **Committa och pusha aldrig.** Användaren committar själv. En hook stoppar `git commit` och `git push`.
+- Avsluta med ett commit-meddelande på svenska: kort rubrik, tom rad, punktlista. Sist: `Co-Authored-By`-raden från systemet.
+- Jobbet sker direkt på `main`. CI finns inte än (eget kort på tavlan).
+
+## Databas
+
+- Ett schema: `prisma/schema.prisma`. Prisma 7: anslutningen ligger i `prisma.config.ts` (läser `.env` via `dotenv`), klienten genereras till `src/generated/prisma` (gitignore) och importeras från `@/generated/prisma/client` – aldrig från `@prisma/client`. `src/lib/prisma.ts` använder `PrismaPg` och sparar instansen på `globalThis` i dev, så att hot reload inte öppnar nya anslutningar.
+- Better Auth-modellerna (`user`, `session`, `account`, `verification`) genereras med better-auths CLI (paketet `auth`, samma version som better-auth). Extrafält läggs i både schemat och `user.additionalFields` i `src/lib/auth.ts`.
+- **Idag finns bara testdata** – schemat får göras om och databasen nollställas. Säg ändå till när en ändring raderar data. Efter lansering: migreringar ska bevara data (lägg till kolumner nullable eller med default, döp om/kopiera i stället för att droppa).
+- `prisma migrate reset` kräver alltid uttryckligt godkännande från användaren i ett nytt meddelande.
+
+## Kanban
+
+GitHub Project 19 (`knixan`, "Workeatout"), vyn _Kanban_: https://github.com/users/knixan/projects/19/views/2. Repo `knixan/workeatout`.
+
+- Varje kort är en **issue** i repot som ligger i projektet. Titeln börjar med område i hakparentes: `[Setup]`, `[Databas]`, `[Auth]`, `[Innehåll]`, `[Träning]`, `[Kost]`, `[Veckoplan]`, `[Inköpslista]`, `[PWA]`, `[Kcal]`, `[UI]`, `[Säkerhet]` … Återanvänd ett befintligt område om det passar.
+- **Börja en uppgift:** ber användaren dig jobba på ett kort – läs issuen (`gh issue view <nr>`) och flytta kortet till _In Progress_.
+- **När du blir klar:** flytta kortet till _Done_ om allt i det är gjort, annars låt det stå kvar och skriv en kommentar på issuen om vad som återstår. Skapa nya kort för det som blir kvar eller som du upptäcker (t.ex. buggar, säkerhetsluckor).
+- **Commit-meddelandet** nämner issuen: `Closes #<nr>` om kortet är klart, annars `Del av #<nr>`. När användaren pushar till `main` stänger GitHub issuen och projektet flyttar kortet till _Done_ (workflow "Item closed").
+- Skriv issuens body i en fil och använd `--body-file` (långa heredocs i bash går sönder).
+- Flytta inte kort, skapa inte kort och stäng inte issues utan att användaren har bett om kanban-uppdatering eller att det ingår i uppgiften. Säg vilka kort du har ändrat.
+- `/kanban` (`.claude/skills/kanban`) visar tavlan och hjälper till att flytta och skapa kort.
+
+| Vad         | ID                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Projekt     | `PVT_kwHODHG13M4Bq-aS`                                                                      |
+| Status-fält | `PVTSSF_lAHODHG13M4Bq-aSzhpTH6I` – Todo `f75ad846`, In Progress `47fc9ee4`, Done `98236657` |
+
+```bash
+# Lista korten (id = PVTI_… används för att byta status)
+gh project item-list 19 --owner knixan --format json --limit 200
+
+# Nytt kort
+gh issue create -R knixan/workeatout --title "[Område] Titel" --body-file kort.md
+gh project item-add 19 --owner knixan --url <issue-url> --format json --jq .id
+gh project item-edit --project-id PVT_kwHODHG13M4Bq-aS --id <item-id> \
+  --field-id PVTSSF_lAHODHG13M4Bq-aSzhpTH6I --single-select-option-id f75ad846
+```
+
+Att sätta status Done stänger issuen automatiskt (workflow "Auto-close issue"), och en stängd issue flyttas till Done ("Item closed"). Nya issues läggs **inte** till i projektet automatiskt – kör alltid `gh project item-add`.
