@@ -1,5 +1,7 @@
 allowBuilds:
   "@prisma/engines": true
+  # Följer med tsx (seed-skriptet). Byggskriptet behövs inte – tsx fungerar utan.
+  esbuild: false
   prisma: true
   sharp: false
   unrs-resolver: false
