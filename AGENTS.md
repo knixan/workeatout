@@ -30,7 +30,7 @@ En SaaS-app för kost och träning. Användaren blir medlem, väljer recept till
 | PWA        | Serwist (`@serwist/next`)                                             |
 | Hosting    | Vercel, databas på Neon                                               |
 
-UploadThing, Serwist och next-themes installeras när respektive kort påbörjas.
+UploadThing och Serwist installeras när respektive kort påbörjas.
 
 v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (52 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
 
@@ -63,7 +63,7 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **`/api`-routes** skapas bara när något utanför webben behöver dem (PWA-sync, framtida app). De anropar samma services som actions.
 - **Alla komponenter ligger i `src/components/`** – aldrig i `src/app/`. I `src/app/` finns bara Next:s egna filer (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`, ikoner som `favicon.ico`) och `globals.css` – inga komponenter, inga `_components`-mappar och inga hjälpfiler bredvid en `page.tsx`. En sida är tunn: den hämtar data via services och renderar komponenter från `src/components/<område>/`. Klientkomponenter (`"use client"`) ligger alltid där. Filnamn i kebab-case på engelska (`recipe-card.tsx` → `RecipeCard`), som shadcn.
 - **UI:** shadcn-komponenterna bygger på Base UI (`@base-ui/react`), inte Radix. Det finns ingen `asChild` – kolla komponentens kod i `src/components/ui/` och Base UI:s dokumentation. Klassnamn slås ihop med `cn` från `@/lib/utils`.
-- **Färger kommer bara från temat** i `src/app/globals.css`. Använd tokens (`bg-primary hover:bg-primary-hover`, `bg-secondary`, `bg-highlight`, `bg-surface-1`–`bg-surface-4`, `text-muted-foreground`, `border-border-strong`, `bg-disabled`) – aldrig hexkoder eller Tailwinds standardfärger (`green-600`) i komponenter. Ljust/mörkt följer systemet, så `dark:` behövs bara undantagsvis.
+- **Färger kommer bara från temat** i `src/app/globals.css`. Använd tokens (`bg-primary hover:bg-primary-hover`, `bg-secondary`, `bg-highlight`, `bg-surface-1`–`bg-surface-4`, `text-muted-foreground`, `border-border-strong`, `bg-disabled`) – aldrig hexkoder eller Tailwinds standardfärger (`green-600`) i komponenter. Ljust/mörkt följer systemet tills användaren väljer i navbaren (next-themes sätter klassen `.dark` på `<html>`) – tokens byter själva, så `dark:` behövs bara undantagsvis. Navbar och footer är mörka i båda lägena (`bg-nav`, `text-nav-foreground` …).
   - shadcns `accent` är hover-bakgrund (Surface 3). Temats rosa accent heter **`highlight`**.
   - `text-hint` (Text Muted) bara för placeholders och dekor – för text som ska läsas: `text-muted-foreground`.
   - I ljust läge klarar vit text på `secondary` (3,9:1) och `highlight` (4,3:1) inte WCAG AA för liten text. Använd dem till stora/feta knappar och ytor, inte till brödtext. Rosa och grön som textfärg på ljus bakgrund – bara för stor text.

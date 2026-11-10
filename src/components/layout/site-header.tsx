@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { AccountMenu } from "@/components/layout/account-menu";
 import { MainNav } from "@/components/layout/main-nav";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROUTES } from "@/lib/routes";
 import { isAdmin } from "@/lib/rules/permissions";
 import { getSession } from "@/lib/session";
@@ -41,23 +42,25 @@ export async function SiteHeader() {
 
         <MainNav variant={user ? "member" : "public"} />
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+          <ThemeToggle />
           {user ? (
             <AccountMenu name={user.name} isAdmin={user.isAdmin} />
           ) : (
             <>
               <Link
                 href={ROUTES.signUp}
-                className="inline-flex h-10 items-center rounded-md bg-highlight px-3 font-heading text-sm font-semibold whitespace-nowrap text-highlight-foreground transition-colors hover:bg-highlight-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none sm:px-4"
+                className="inline-flex h-11 items-center rounded-md bg-highlight px-3 font-heading text-sm font-semibold whitespace-nowrap text-highlight-foreground transition-colors hover:bg-highlight-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none sm:h-10 sm:px-4"
               >
                 Bli medlem!
               </Link>
               <Link
                 href={ROUTES.signIn}
-                className="inline-flex h-10 items-center gap-2 rounded-md border border-secondary px-3 font-heading text-sm font-semibold whitespace-nowrap text-nav-foreground transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none sm:px-4"
+                className="inline-flex size-11 items-center justify-center gap-2 rounded-md border border-secondary font-heading text-sm font-semibold whitespace-nowrap text-nav-foreground transition-colors hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight focus-visible:outline-none sm:h-10 sm:w-auto sm:px-4"
               >
-                <LogIn aria-hidden className="size-4" />
-                Logga in
+                <LogIn aria-hidden className="size-5 sm:size-4" />
+                {/* Bara ikonen i mobilen – annars får raden inte plats. */}
+                <span className="sr-only sm:not-sr-only">Logga in</span>
               </Link>
             </>
           )}

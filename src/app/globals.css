@@ -2,10 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Mörkt läge följer systemets inställning (prefers-color-scheme).
-   Ska en manuell växlare in senare: byt till en .dark-klass här och
-   flytta mörka variabler från @media till .dark. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Mörkt läge styrs av klassen .dark på <html>. next-themes sätter den: från
+   systemets inställning tills användaren väljer själv i navbaren
+   (src/components/theme/). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -156,64 +156,62 @@
 }
 
 /* Färgtema – mörkt. Knapptext är mörk eftersom knappfärgerna är ljusa. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
+.dark {
+  color-scheme: dark;
 
-    --background: #071a10;
-    --foreground: #f2f6f0;
-    --card: #10271a;
-    --card-foreground: #f2f6f0;
-    --popover: #10271a;
-    --popover-foreground: #f2f6f0;
+  --background: #071a10;
+  --foreground: #f2f6f0;
+  --card: #10271a;
+  --card-foreground: #f2f6f0;
+  --popover: #10271a;
+  --popover-foreground: #f2f6f0;
 
-    --primary: #82a882;
-    --primary-foreground: #071a10;
-    --primary-hover: #6f986f;
-    --primary-active: #5c805c;
-    --secondary: #8ebb42;
-    --secondary-foreground: #071a10;
-    --secondary-hover: #a0ce54;
-    --highlight: #f078a5;
-    --highlight-foreground: #071a10;
-    --highlight-hover: #f58bb2;
+  --primary: #82a882;
+  --primary-foreground: #071a10;
+  --primary-hover: #6f986f;
+  --primary-active: #5c805c;
+  --secondary: #8ebb42;
+  --secondary-foreground: #071a10;
+  --secondary-hover: #a0ce54;
+  --highlight: #f078a5;
+  --highlight-foreground: #071a10;
+  --highlight-hover: #f58bb2;
 
-    --muted: #163021;
-    --muted-foreground: #b5c4b6;
-    --accent: #1c3826;
-    --accent-foreground: #f2f6f0;
-    --hint: #829487;
+  --muted: #163021;
+  --muted-foreground: #b5c4b6;
+  --accent: #1c3826;
+  --accent-foreground: #f2f6f0;
+  --hint: #829487;
 
-    --surface-1: #10271a;
-    --surface-2: #163021;
-    --surface-3: #1c3826;
-    --surface-4: #294633;
+  --surface-1: #10271a;
+  --surface-2: #163021;
+  --surface-3: #1c3826;
+  --surface-4: #294633;
 
-    --border: #294334;
-    --border-strong: #3d5a44;
-    --divider: #203a2a;
-    --input: #3d5a44;
-    --ring: #8ebb42;
+  --border: #294334;
+  --border-strong: #3d5a44;
+  --divider: #203a2a;
+  --input: #3d5a44;
+  --ring: #8ebb42;
 
-    --disabled: #1c2d22;
-    --disabled-foreground: #617365;
-    --destructive: oklch(0.704 0.191 22.216);
+  --disabled: #1c2d22;
+  --disabled-foreground: #617365;
+  --destructive: oklch(0.704 0.191 22.216);
 
-    --chart-1: #82a882;
-    --chart-2: #8ebb42;
-    --chart-3: #f078a5;
-    --chart-4: #4a6e4a;
-    --chart-5: #b5c4b6;
+  --chart-1: #82a882;
+  --chart-2: #8ebb42;
+  --chart-3: #f078a5;
+  --chart-4: #4a6e4a;
+  --chart-5: #b5c4b6;
 
-    --sidebar: #10271a;
-    --sidebar-foreground: #f2f6f0;
-    --sidebar-primary: #82a882;
-    --sidebar-primary-foreground: #071a10;
-    --sidebar-accent: #1c3826;
-    --sidebar-accent-foreground: #f2f6f0;
-    --sidebar-border: #294334;
-    --sidebar-ring: #8ebb42;
-  }
+  --sidebar: #10271a;
+  --sidebar-foreground: #f2f6f0;
+  --sidebar-primary: #82a882;
+  --sidebar-primary-foreground: #071a10;
+  --sidebar-accent: #1c3826;
+  --sidebar-accent-foreground: #f2f6f0;
+  --sidebar-border: #294334;
+  --sidebar-ring: #8ebb42;
 }
 
 @layer base {
