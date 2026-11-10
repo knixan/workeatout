@@ -17,6 +17,12 @@ export const ROUTES = {
   week: "/vecka",
   /** Mitt konto: namn, lösenord, logga ut överallt, radera kontot. */
   account: "/konto",
+  shoppingList: "/inkopslista",
+  recipes: "/recept",
+  admin: "/admin",
+  /** Avsnitt på startsidan (#18). */
+  meals: "/#maltider",
+  trainingPrograms: "/#traningsprogram",
   terms: "/villkor",
   privacy: "/integritet",
 } as const;

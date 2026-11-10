@@ -27,7 +27,10 @@ export function AccountSection({
         tone === "danger" ? "border-destructive/40" : "border-border",
       )}
     >
-      <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+      <h2
+        id={headingId}
+        className="font-heading text-lg font-semibold tracking-tight"
+      >
         {title}
       </h2>
       {description && (

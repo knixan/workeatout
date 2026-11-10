@@ -23,7 +23,7 @@ export function AccountOverview({ name, email }: AccountOverviewProps) {
         >
           Tillbaka till min vecka
         </Link>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight">
           Mitt konto
         </h1>
       </div>

@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
+// Typsnitt som v1: Inter för text, Poppins för rubriker (font-heading).
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const poppins = Poppins({
   subsets: ["latin"],
+  variable: "--font-poppins",
+  weight: ["500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -21,12 +25,12 @@ export const metadata: Metadata = {
   description: "Träning och kost – veckomeny och inköpslista.",
 };
 
-// Färgen på webbläsarens list i mobilen – samma som appens bakgrund (globals.css).
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#071a10" },
-  ],
+  // Färgen på webbläsarens list i mobilen – samma som navbaren (globals.css).
+  themeColor: "#052310",
+  // Sidan får gå ut under iPhones hemknapp, så att env(safe-area-inset-bottom)
+  // har ett värde och ikonraden längst ner kan lämna plats.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,16 +38,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="sv"
       className={cn(
-        "h-full",
-        "antialiased",
-        geistSans.variable,
+        "h-full antialiased",
+        inter.variable,
+        poppins.variable,
         geistMono.variable,
         "font-sans",
-        inter.variable,
       )}
     >
       <body className="flex min-h-full flex-col">
+        <SiteHeader />
         {children}
+        <SiteFooter />
         <Toaster />
       </body>
     </html>

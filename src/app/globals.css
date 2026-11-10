@@ -12,7 +12,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  /* Rubriker i Poppins, som v1 (variabeln sätts i layout.tsx). */
+  --font-heading: var(--font-poppins);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -59,6 +60,12 @@
   --color-divider: var(--divider);
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-border: var(--nav-border);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-highlight: var(--nav-highlight);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -136,6 +143,16 @@
   --sidebar-accent-foreground: #052310;
   --sidebar-border: #dce3da;
   --sidebar-ring: #598f18;
+
+  /* Navbar och footer: mörkgröna i båda lägena, som i v1 – loggorna är gjorda
+     för mörk bakgrund. Därför finns de inte i det mörka temat nedan.
+     nav-highlight är den ljusa rosan: #df3477 på #052310 klarar inte 4,5:1. */
+  --nav: #052310;
+  --nav-foreground: #f2f6f0;
+  --nav-muted: #b5c4b6;
+  --nav-border: #294334;
+  --nav-hover: #1c3826;
+  --nav-highlight: #f078a5;
 }
 
 /* Färgtema – mörkt. Knapptext är mörk eftersom knappfärgerna är ljusa. */
