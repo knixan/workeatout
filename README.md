@@ -26,6 +26,21 @@ pnpm dev                # http://localhost:3000
 
 Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
 
+## Första admin
+
+Rollerna är `user` (alla nya medlemmar) och `admin`. Rollen kan inte sättas vid registrering eller av användaren själv – den första admin skapas med better-auths CLI, mot databasen i `.env`:
+
+```bash
+pnpm dlx auth@1.7 create-admin --email du@exempel.se --name "Ditt namn" --role admin
+```
+
+- Lösenordet frågas efter. Skriv det inte som `--password` – då hamnar det i skalhistoriken.
+- E-posten blir verifierad direkt. Använd en adress som inte redan har ett konto.
+- Finns det redan användare frågar CLI:t om du är säker (`--yes` hoppar över frågan).
+- Ska en befintlig medlem bli admin: sätt `role` till `admin` i `pnpm db:studio`. Fler admins efter det kan en admin utse.
+
+Behörigheterna finns i `src/lib/rules/permissions.ts`. Admin kan inte impersonera medlemmar, byta deras lösenord eller e-post.
+
 ## Kommandon
 
 ```bash

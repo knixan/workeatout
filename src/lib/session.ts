@@ -1,10 +1,11 @@
 import "server-only";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { ROUTES } from "@/lib/routes";
+import { isAdmin } from "@/lib/rules/permissions";
 
 // Den riktiga inloggningskontrollen. Anropas i varje inloggad sida och i
 // varje server action – proxy.ts ger inget skydd, den omdirigerar bara.
@@ -25,6 +26,21 @@ export async function requireUser() {
   const session = await getSession();
   if (!session) {
     redirect(ROUTES.signIn);
+  }
+  return session;
+}
+
+/**
+ * Kräver admin: ger sessionen, skickar utloggade till inloggningen och visar
+ * 404 för alla andra – så att ingen kan se att adminsidorna finns.
+ * Anropas i varje adminsida och varje admin-action, inte bara i layouten.
+ * Rollen läses från databasen vid varje anrop (ingen cookie-cache), så en
+ * borttagen admin-roll gäller direkt.
+ */
+export async function requireAdmin() {
+  const session = await requireUser();
+  if (!isAdmin(session.user.role)) {
+    notFound();
   }
   return session;
 }

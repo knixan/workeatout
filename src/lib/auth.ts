@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins";
 import { after } from "next/server";
 
 import {
@@ -15,6 +16,7 @@ import {
   PASSWORD_RESET_LINK_HOURS,
   VERIFICATION_LINK_HOURS,
 } from "@/lib/rules/email-content";
+import { adminPluginOptions } from "@/lib/rules/permissions";
 import { RATE_LIMITS, type RateLimitRule } from "@/lib/rules/rate-limit";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 
@@ -26,7 +28,8 @@ function toBetterAuthRule(rule: RateLimitRule) {
 // better-auth på servern. Tabellerna (user, session, account, verification)
 // genereras till prisma/schema.prisma med `pnpm dlx auth@1.7 generate`.
 // Nya fält på användaren: lägg dem både i schemat och i `user.additionalFields`
-// – med `input: false` om klienten inte får sätta dem (t.ex. role).
+// – med `input: false` om klienten inte får sätta dem. `role`, `banned` m.fl.
+// kommer från admin-pluginet, som redan har `input: false` på dem.
 
 export const auth = betterAuth({
   appName: "Workeatout",
@@ -120,9 +123,16 @@ export const auth = betterAuth({
 
   telemetry: { enabled: false },
 
-  // nextCookies måste ligga sist: den sätter kakorna när better-auth anropas
-  // från en server action (t.ex. inloggning och utloggning).
-  plugins: [nextCookies()],
+  plugins: [
+    // Rollerna user och admin. Behörigheterna (utan impersonering) finns i
+    // src/lib/rules/permissions.ts. Rollen kan inte sättas vid registrering
+    // eller via updateUser – bara av en admin (setRole) eller med CLI:t
+    // (create-admin, se README).
+    admin(adminPluginOptions),
+    // nextCookies måste ligga sist: den sätter kakorna när better-auth anropas
+    // från en server action (t.ex. inloggning och utloggning).
+    nextCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

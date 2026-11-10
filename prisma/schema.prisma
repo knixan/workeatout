@@ -212,6 +212,12 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  // admin-pluginet. Rollerna och behörigheterna: src/lib/rules/permissions.ts.
+  // `role` kan vara flera roller med komma ("user,admin"). Tom = "user".
+  role          String?
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
   sessions      Session[]
   accounts      Account[]
   mealPlan      MealPlan?
@@ -228,6 +234,9 @@ model Session {
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
+  /// admin-pluginet. Impersonering är avstängd (ingen roll har behörigheten),
+  /// men better-auth läser fältet ändå – därför finns kolumnen.
+  impersonatedBy String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
