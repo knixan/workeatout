@@ -2,9 +2,12 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { after } from "next/server";
 
+import { sendExistingAccountEmail, sendVerificationEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { VERIFICATION_LINK_HOURS } from "@/lib/rules/email-content";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 
 // better-auth på servern. Tabellerna (user, session, account, verification)
@@ -27,13 +30,35 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
-    // Ingen automatisk inloggning efter registrering. Då svarar better-auth
-    // likadant (200) oavsett om e-posten redan finns – ingen kan ta reda på
-    // vilka som är medlemmar. Med e-postverifiering (#10) tar
-    // requireEmailVerification över samma skydd.
+    // Man loggar inte in förrän e-posten är bekräftad. Det gör också att
+    // registreringen svarar likadant (200) oavsett om e-posten redan finns –
+    // ingen kan ta reda på vilka som är medlemmar.
+    requireEmailVerification: true,
+    // Samma skydd även om verifieringen skulle stängas av.
     autoSignIn: false,
+    // Den som registrerar sig med en e-post som redan har ett konto får samma
+    // svar som alla andra – kontoägaren får i stället ett mejl om det.
+    onExistingUserSignUp: async ({ user }) => {
+      after(() => sendExistingAccountEmail(user.email, user.name));
+    },
     // Byter man lösenord ska andra inloggade enheter loggas ut.
     revokeSessionsOnPasswordReset: true,
+  },
+
+  emailVerification: {
+    // Skickas utan att svaret väntar på mejlet: annars tar en ny e-post
+    // längre tid än en som redan finns, och det avslöjar vem som är medlem.
+    // `after()` gör att Vercel låter funktionen leva tills mejlet har gått iväg.
+    sendVerificationEmail: async ({ user, url }) => {
+      after(() => sendVerificationEmail(user.email, url));
+    },
+    sendOnSignUp: true,
+    // En overifierad som försöker logga in (med rätt lösenord) får en ny länk.
+    sendOnSignIn: true,
+    // Länken i mejlet loggar in direkt.
+    autoSignInAfterVerification: true,
+    // Sekunder. Samma som texten i mejlet (VERIFICATION_LINK_HOURS).
+    expiresIn: VERIFICATION_LINK_HOURS * 60 * 60,
   },
 
   // "info" och "debug" skriver ut e-postadresser (t.ex. vid registrering med

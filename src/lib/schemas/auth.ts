@@ -61,3 +61,8 @@ export const signInSchema = z.object({
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;
+
+/** "Skicka igen" – en ny länk för att bekräfta e-postadressen. */
+export const resendVerificationSchema = z.object({ email: emailSchema });
+
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;

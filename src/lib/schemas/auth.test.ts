@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  resendVerificationSchema,
   signInSchema,
   signUpSchema,
 } from "@/lib/schemas/auth";
@@ -101,5 +102,16 @@ describe("signInSchema", () => {
         signInSchema.safeParse({ email: "anna@exempel.se", password: "" }),
       ),
     ).toBe("Skriv ditt lösenord");
+  });
+});
+
+describe("resendVerificationSchema", () => {
+  it("gör e-posten till gemener och stoppar en ogiltig adress", () => {
+    expect(
+      resendVerificationSchema.parse({ email: " Anna@Exempel.se" }),
+    ).toEqual({ email: "anna@exempel.se" });
+    expect(resendVerificationSchema.safeParse({ email: "anna" }).success).toBe(
+      false,
+    );
   });
 });

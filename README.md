@@ -21,6 +21,8 @@ pnpm dev                # http://localhost:3000
 | `DIRECT_URL`         | Neon, direkt anslutning – Prisma CLI (migreringar)                           |
 | `BETTER_AUTH_SECRET` | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö |
 | `BETTER_AUTH_URL`    | better-auth: appens adress, t.ex. `http://localhost:3000`                    |
+| `RESEND_API_KEY`     | Resend: API-nyckel med bara "Sending access" för domänen                     |
+| `EMAIL_FROM`         | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                        |
 
 Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
 

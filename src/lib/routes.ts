@@ -5,6 +5,10 @@ export const ROUTES = {
   home: "/",
   signIn: "/logga-in",
   signUp: "/registrera",
+  /** Efter registreringen: "Kolla din e-post", med "Skicka igen". */
+  checkEmail: "/kolla-din-e-post",
+  /** Dit länken i bekräftelsemejlet leder (better-auths callbackURL). */
+  verifyEmail: "/bekrafta-e-post",
   /** Dit man kommer efter inloggningen. */
   week: "/vecka",
   terms: "/villkor",

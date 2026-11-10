@@ -41,7 +41,7 @@ export function SignUpForm() {
       const result = await signUp(parsed.data);
       notifyResult(result);
       if (result.ok) {
-        router.push(ROUTES.signIn);
+        router.push(ROUTES.checkEmail);
       }
     });
   }

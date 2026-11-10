@@ -1,13 +1,27 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  EMAIL_NOT_VERIFIED,
   INVALID_CREDENTIALS,
   TOO_MANY_ATTEMPTS,
   authErrorMessage,
+  verificationLinkError,
 } from "@/lib/rules/auth-errors";
 import { GENERIC_ERROR } from "@/lib/schemas/action-result";
 
 describe("authErrorMessage", () => {
+  it("ber en overifierad användare bekräfta e-posten vid inloggning", () => {
+    expect(authErrorMessage("sign-in", 403)).toBe(EMAIL_NOT_VERIFIED);
+  });
+
+  it("säger aldrig något om kontot när man ber om en ny länk", () => {
+    expect(authErrorMessage("resend-verification", 403)).toBe(GENERIC_ERROR);
+    expect(authErrorMessage("resend-verification", 400)).toBe(GENERIC_ERROR);
+    expect(authErrorMessage("resend-verification", 429)).toBe(
+      TOO_MANY_ATTEMPTS,
+    );
+  });
+
   it("ger samma svar för okänd e-post och fel lösenord vid inloggning", () => {
     expect(authErrorMessage("sign-in", 401)).toBe(INVALID_CREDENTIALS);
   });
@@ -27,5 +41,25 @@ describe("authErrorMessage", () => {
     for (const status of [400, 401, 403, 409, 422, 500, undefined]) {
       expect(authErrorMessage("sign-up", status)).not.toMatch(/finns/i);
     }
+  });
+});
+
+describe("verificationLinkError", () => {
+  it("ger inget fel när länken fungerade", () => {
+    expect(verificationLinkError(undefined)).toBeNull();
+    expect(verificationLinkError("")).toBeNull();
+  });
+
+  it("säger att länken har gått ut", () => {
+    expect(verificationLinkError("TOKEN_EXPIRED")?.title).toBe(
+      "Länken har gått ut",
+    );
+  });
+
+  it("ger samma text för alla andra fel – även okända koder", () => {
+    const ogiltig = verificationLinkError("INVALID_TOKEN");
+    expect(ogiltig?.title).toBe("Länken fungerar inte");
+    expect(verificationLinkError("USER_NOT_FOUND")).toEqual(ogiltig);
+    expect(verificationLinkError("<script>")).toEqual(ogiltig);
   });
 });

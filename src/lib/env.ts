@@ -15,6 +15,15 @@ const schema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   // Appens egen adress, t.ex. http://localhost:3000. Den enda betrodda origin.
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+  // Resend: API-nyckel med bara "Sending access" för domänen.
+  RESEND_API_KEY: z.string().startsWith("re_"),
+  // Avsändaren, t.ex. "Workeatout <noreply@workeatout.se>". Tills domänen är
+  // verifierad: "Workeatout <onboarding@resend.dev>" (når bara kontoägaren).
+  EMAIL_FROM: z
+    .string()
+    .regex(
+      /^(?:[^<>]+<[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+>|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)$/,
+    ),
 });
 
 const resultat = schema.safeParse(process.env);
