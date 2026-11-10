@@ -32,7 +32,7 @@ ID:n, kommandon och regler står i `AGENTS.md` § Kanban. Läs den delen först.
 ## Föreslå nästa kort
 
 - Avsluta det som pågår först.
-- Följ beroendena: `[Setup]` → `[Databas]` → `[Auth]` → `[Innehåll]` (seed från v1) → val av träning och kost → `[Veckoplan]` → `[Inköpslista]` → `[PWA]` → `[Kcal]`. Ett kort vars grund inte finns än får vänta.
+- Följ beroendena: `[Setup]` → `[Databas]` → `[Auth]`/`[Säkerhet]` → `[UI]`/`[Landing]` → `[Innehåll]` (seed från v1) → `[Recept]` → `[Admin]` → `[Veckomeny]` → `[Inköpslista]` → `[Kcal]` → `[PWA]` → `[Träning]`. Ett kort vars grund inte finns än får vänta. Fokus just nu: recepten och inköpslistan.
 - Säkerhetskort (sessionskontroll, ägarskap, vad som lämnas ut) går före nya funktioner som bygger på dem.
 - Föredra kort som är små nog för en session. Är ett kort stort – föreslå att dela upp det i flera kort.
 

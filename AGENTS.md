@@ -14,7 +14,7 @@ Skriv på **svenska**: UI-texter, kommentarer, felmeddelanden, kanban-kort och c
 
 ## Vad är Workeatout?
 
-En SaaS-app för träning och kost. Användaren registrerar sig, väljer **träningsupplägg** och **kost** för veckan och får en **veckomeny** och en **inköpslista**. Senare: logga kcal per dag. Webben byggs som en **PWA** först. En native app (Capacitor eller Expo) kan komma senare och ska då kunna använda samma logik och API.
+En SaaS-app för kost och träning. Användaren blir medlem, väljer recept till sin **veckomeny** och får en sammanräknad **inköpslista** och en **kcal-sammanställning** per dag och vecka. En **admin** lägger till recept och ser medlemmarna. Träningsprogrammen är hårdkodade (från v1) tills de planeras på riktigt – **fokus just nu är recepten och inköpslistan**. Webben byggs som en **PWA** först. En native app (Capacitor eller Expo) kan komma senare och ska då kunna använda samma logik och API.
 
 | Del        | Teknik                                                                |
 | ---------- | --------------------------------------------------------------------- |
@@ -25,14 +25,19 @@ En SaaS-app för träning och kost. Användaren registrerar sig, väljer **trän
 | Validering | zod 4                                                                 |
 | E-post     | Resend                                                                |
 | Test       | Vitest                                                                |
-| PWA        | Serwist (`@serwist/next`) – installeras när PWA-kortet påbörjas       |
+| Bilder     | UploadThing (receptbilder, bara admin laddar upp)                     |
+| Notiser    | Sonner (via shadcn)                                                   |
+| PWA        | Serwist (`@serwist/next`)                                             |
+| Hosting    | Vercel, databas på Neon                                               |
 
-Mockdatan från v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1/src/data/recipes.ts` och `training.ts`) är källan till recept och träningspass. Den flyttas in i databasen via ett seed-skript. Där är ingredienser fritext och näringsvärden intervall. Ingredienserna måste struktureras (ingrediens, mängd, enhet) innan inköpslistan kan räknas fram.
+UploadThing, Sonner, Serwist och next-themes installeras när respektive kort påbörjas.
+
+v1 (`knixan/workeatout-v1`, lokalt `../work-eat-out-v1`) är förlagan för design, texter och bilder (`public/`). Mockdatan i `src/data/recipes.ts` (52 recept) och `training.ts` flyttas in i databasen via ett seed-skript. Där är ingredienserna fritext ("60 g kalkonpålägg eller tillagad kalkon", "Kanel") och näringsvärdena ibland intervall – de måste struktureras och granskas av användaren innan de seedas.
 
 ### Struktur
 
 ```
-src/app/                    sidor (route groups för publikt / inloggat)
+src/app/                    sidor (route groups för publikt / inloggat / admin)
 src/app/api/auth/[...all]/  better-auths route handler
 src/components/ui/          shadcn-komponenter (läggs till med `pnpm dlx shadcn@latest add`)
 src/lib/auth.ts             better-auth (server), auth-client.ts (klient)
@@ -67,12 +72,15 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
 - **Servern har sista ordet.** Klientvalidering går att kringgå. Varje skrivning validerar med zod på servern.
 - **Användar-id kommer alltid från sessionen** (`auth.api.getSession({ headers: await headers() })`), aldrig från formulär, query eller URL. Kontrollera ägarskap för varje id från klienten (t.ex. att en `WeekPlan` tillhör användaren).
 - **Inloggning kontrolleras där datan används.** `proxy.ts` (Next 16 – ersätter `middleware.ts`) får bara göra snabba omdirigeringar. Varje inloggad sida och varje action kontrollerar sessionen själv.
-- **Inköpslistan räknas fram, den lagras inte.** Den byggs från veckans recept varje gång. Det enda som sparas är vad användaren har bockat av. Summera bara samma ingrediens med samma enhet – blanda aldrig enheter tyst.
-- **En vecka börjar på måndag** i tidszonen `Europe/Stockholm` och lagras som datum (`@db.Date`). Den räknas bara ut i en funktion i `src/lib/rules/`. En användare har högst en veckoplan per vecka (unik på `userId + weekStart`).
-- **Mängder lagras i basenheter** (g, ml, st). Omräkning och avrundning görs bara vid visning.
+- **En veckomeny per användare, ingen historik.** Menyn (måndag–söndag × måltid → recept) sparas tills användaren byter ut recept eller börjar en ny vecka. Det går inte att bläddra bakåt till tidigare veckor.
+- **Inköpslistan räknas fram, den lagras inte.** Den byggs från veckomenyns recept varje gång: **en rad per ingrediens** för hela veckan (havregryn från fem frukostar blir en rad), grupperad per kategori. Det enda som sparas är användarens val per ingrediens: _plockad_, _har hemma_ och ev. egen mängd. De nollställs när en ny vecka börjar. Summeringen är en ren regel i `src/lib/rules/` med tester.
+- **Varje ingrediens har en fast enhet:** `g`, `dl`, `st`, `msk`, `tsk` – eller _efter smak_ (ingen mängd, t.ex. kanel). Alla recept anger ingrediensen i den enheten, så summeringen behöver ingen omräkning. `ml` görs om till `dl` vid import. Enheten på en ingrediens som används i recept får inte ändras. Basvaror som vatten markeras så att de inte hamnar i inköpslistan.
+- **Recept som används raderas inte** – de avpubliceras (`published: false`), så att ingen användares meny går sönder.
+- **Admin:** varje sida och action under admin kontrollerar `role === "admin"` på servern (inte bara layouten). Admin ser medlemmarnas namn, e-post, datum, verifiering och roll – inte deras veckomenyer eller annan hälsodata.
+- **Uppladdning:** bara admin får ladda upp. Filen kontrolleras (typ, storlek) och registreras i databasen innan dess URL får sparas på ett recept (som i knegarloggen).
 - **Näringsvärden är uppskattningar.** Visa dem som ungefärliga ("ca", intervall), aldrig som exakta. Appen ger inte medicinska råd – hitta inte på kcal-mål eller kostråd i UI-texter.
 - **Användarens data är personlig.** Val av kost, vikt och (senare) kcal-logg är hälsorelaterade uppgifter. De visas bara för användaren själv, loggas aldrig och raderas när kontot raderas (`onDelete: Cascade`). Hämta användardata med en uttrycklig `select` – returnera aldrig hela `user`-objektet.
-- **Innehåll och användardata hålls isär.** Recept, ingredienser och träningspass är gemensamt innehåll som användare inte kan ändra. Användarens val (veckoplan, avbockningar) ligger i egna tabeller.
+- **Innehåll och användardata hålls isär.** Recept, ingredienser och träningspass är gemensamt innehåll som bara admin kan ändra. Användarens val (veckomeny, avbockningar) ligger i egna tabeller.
 - **`role`** (när admin införs) får aldrig kunna sättas av klienten: `input: false` i better-auths `additionalFields`.
 - **Fel läcker aldrig ut.** Svara med ett allmänt fel (`"Något gick fel"`). Skicka aldrig `err.message` från Prisma eller liknande till klienten.
 - **Hemligheter** ligger bara i `.env` (gitignore). Nya miljövariabler läggs till i `src/lib/env.ts` (zod), i `.env.example` och i README. Bara variabler med `NEXT_PUBLIC_` når klienten – lägg aldrig hemligheter där.
@@ -97,6 +105,9 @@ Versionerna är nyare än det du lärt dig. Slå upp i dokumentationen innan du 
 | Vitest       | 5       | https://vitest.dev/llms.txt                                                                                                                                                     |
 | Neon         | –       | https://neon.com/llms.txt                                                                                                                                                       |
 | Serwist      | 9       | https://serwist.pages.dev/docs/next (ingen llms.txt)                                                                                                                            |
+| UploadThing  | 7       | https://docs.uploadthing.com (ingen llms.txt)                                                                                                                                   |
+| Sonner       | 2       | https://ui.shadcn.com/docs/components/sonner                                                                                                                                    |
+| Vercel       | –       | https://vercel.com/docs/llms.txt                                                                                                                                                |
 
 ## Kommandon
 
@@ -162,7 +173,7 @@ Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – 
 
 GitHub Project 19 (`knixan`, "Workeatout"), vyn _Kanban_: https://github.com/users/knixan/projects/19/views/2. Repo `knixan/workeatout`.
 
-- Varje kort är en **issue** i repot som ligger i projektet. Titeln börjar med område i hakparentes: `[Setup]`, `[Databas]`, `[Auth]`, `[Innehåll]`, `[Träning]`, `[Kost]`, `[Veckoplan]`, `[Inköpslista]`, `[PWA]`, `[Kcal]`, `[UI]`, `[Säkerhet]` … Återanvänd ett befintligt område om det passar.
+- Varje kort är en **issue** i repot som ligger i projektet. Titeln börjar med område i hakparentes: `[Setup]`, `[Databas]`, `[Auth]`, `[Säkerhet]`, `[UI]`, `[Landing]`, `[Admin]`, `[Innehåll]`, `[Recept]`, `[Veckomeny]`, `[Inköpslista]`, `[Kcal]`, `[Träning]`, `[PWA]` … Återanvänd ett befintligt område om det passar.
 - **Börja en uppgift:** ber användaren dig jobba på ett kort – läs issuen (`gh issue view <nr>`) och flytta kortet till _In Progress_.
 - **När du blir klar:** flytta kortet till _Done_ om allt i det är gjort, annars låt det stå kvar och skriv en kommentar på issuen om vad som återstår. Skapa nya kort för det som blir kvar eller som du upptäcker (t.ex. buggar, säkerhetsluckor).
 - **Commit-meddelandet** nämner issuen: `Closes #<nr>` om kortet är klart, annars `Del av #<nr>`. När användaren pushar till `main` stänger GitHub issuen och projektet flyttar kortet till _Done_ (workflow "Item closed").
