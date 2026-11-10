@@ -5,6 +5,7 @@ import {
   INVALID_CREDENTIALS,
   RESET_LINK_INVALID,
   TOO_MANY_ATTEMPTS,
+  WRONG_PASSWORD,
   authErrorMessage,
   verificationLinkError,
 } from "@/lib/rules/auth-errors";
@@ -75,5 +76,23 @@ describe("authErrorMessage – lösenord", () => {
       expect(authErrorMessage("forgot-password", status)).toBe(GENERIC_ERROR);
     }
     expect(authErrorMessage("forgot-password", 429)).toBe(TOO_MANY_ATTEMPTS);
+  });
+});
+
+describe("authErrorMessage – mitt konto", () => {
+  it("säger att lösenordet är fel när man byter lösenord eller raderar kontot", () => {
+    expect(authErrorMessage("change-password", 400)).toBe(WRONG_PASSWORD);
+    expect(authErrorMessage("delete-account", 400)).toBe(WRONG_PASSWORD);
+  });
+
+  it("säger till när det har blivit för många försök", () => {
+    expect(authErrorMessage("change-password", 429)).toBe(TOO_MANY_ATTEMPTS);
+    expect(authErrorMessage("delete-account", 429)).toBe(TOO_MANY_ATTEMPTS);
+  });
+
+  it("ger det allmänna felet för allt annat", () => {
+    expect(authErrorMessage("change-password", 500)).toBe(GENERIC_ERROR);
+    expect(authErrorMessage("delete-account", undefined)).toBe(GENERIC_ERROR);
+    expect(authErrorMessage("update-name", 400)).toBe(GENERIC_ERROR);
   });
 });

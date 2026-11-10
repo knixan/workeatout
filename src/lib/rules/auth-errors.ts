@@ -18,13 +18,22 @@ export const EMAIL_NOT_VERIFIED =
 export const RESET_LINK_INVALID =
   "Länken har gått ut eller redan använts. Be om en ny länk.";
 
+/**
+ * Fel nuvarande lösenord på /konto. Användaren är redan inloggad, så det
+ * avslöjar inget att säga att just lösenordet är fel.
+ */
+export const WRONG_PASSWORD = "Fel lösenord";
+
 /** Vilket formulär felet kommer från. */
 export type AuthForm =
   | "sign-in"
   | "sign-up"
   | "resend-verification"
   | "forgot-password"
-  | "reset-password";
+  | "reset-password"
+  | "change-password"
+  | "delete-account"
+  | "update-name";
 
 /**
  * Meddelandet till användaren för en HTTP-status från better-auth
@@ -47,6 +56,14 @@ export function authErrorMessage(
   // Lösenordet har zod redan kontrollerat – då återstår bara länken.
   if (form === "reset-password" && statusCode === 400) {
     return RESET_LINK_INVALID;
+  }
+  // better-auth svarar 400 (INVALID_PASSWORD) när det nuvarande lösenordet är
+  // fel. zod har redan kontrollerat det nya lösenordet.
+  if (
+    (form === "change-password" || form === "delete-account") &&
+    statusCode === 400
+  ) {
+    return WRONG_PASSWORD;
   }
   // Allt annat (400, 422, 500 …) är inget användaren kan åtgärda. Registreringen
   // svarar 200 även när e-posten redan finns (requireEmailVerification i auth.ts).

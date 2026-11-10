@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   forgotPasswordSchema,
@@ -8,6 +9,9 @@ import {
   resendVerificationSchema,
   signInSchema,
   signUpSchema,
+  changePasswordSchema,
+  deleteAccountSchema,
+  updateNameSchema,
 } from "@/lib/schemas/auth";
 
 const anna = {
@@ -163,6 +167,93 @@ describe("resetPasswordSchema", () => {
   it("kräver länkens token", () => {
     expect(resetPasswordSchema.safeParse({ ...nytt, token: "" }).success).toBe(
       false,
+    );
+  });
+});
+
+describe("updateNameSchema", () => {
+  it("trimmar namnet, som vid registreringen", () => {
+    expect(updateNameSchema.parse({ name: " Anna " })).toEqual({
+      name: "Anna",
+    });
+  });
+
+  it("stoppar ett tomt eller för långt namn", () => {
+    expect(firstError(updateNameSchema.safeParse({ name: "  " }))).toBe(
+      "Skriv ditt namn",
+    );
+    expect(
+      updateNameSchema.safeParse({ name: "a".repeat(NAME_MAX_LENGTH + 1) })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  const byte = {
+    currentPassword: "gammalt-losenord",
+    newPassword: "nytt-losenord-123",
+    confirmPassword: "nytt-losenord-123",
+  };
+
+  it("godtar ett nytt lösenord som skrivits två gånger", () => {
+    expect(changePasswordSchema.parse(byte)).toEqual(byte);
+  });
+
+  it("kräver det nuvarande lösenordet", () => {
+    expect(
+      firstError(
+        changePasswordSchema.safeParse({ ...byte, currentPassword: "" }),
+      ),
+    ).toBe("Skriv ditt lösenord");
+  });
+
+  it("har samma gränser för det nya lösenordet som vid registreringen", () => {
+    const kort = "a".repeat(PASSWORD_MIN_LENGTH - 1);
+    expect(
+      changePasswordSchema.safeParse({
+        ...byte,
+        newPassword: kort,
+        confirmPassword: kort,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("säger till när lösenorden inte är likadana – vid det andra fältet", () => {
+    const result = changePasswordSchema.safeParse({
+      ...byte,
+      confirmPassword: "nagot-annat-123",
+    });
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "Lösenorden är inte likadana",
+      path: ["confirmPassword"],
+    });
+  });
+
+  it("stoppar ett nytt lösenord som är samma som det gamla", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: "samma-losenord",
+      newPassword: "samma-losenord",
+      confirmPassword: "samma-losenord",
+    });
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "Välj ett annat lösenord än det du har nu",
+      path: ["newPassword"],
+    });
+  });
+});
+
+describe("deleteAccountSchema", () => {
+  it("kräver lösenordet", () => {
+    expect(firstError(deleteAccountSchema.safeParse({ password: "" }))).toBe(
+      "Skriv ditt lösenord",
+    );
+    expect(deleteAccountSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("kollar inte minsta längd – ett kort lösenord är bara fel lösenord", () => {
+    expect(deleteAccountSchema.safeParse({ password: "kort" }).success).toBe(
+      true,
     );
   });
 });

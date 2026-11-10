@@ -15,6 +15,8 @@ export const ROUTES = {
   resetPassword: "/aterstall-losenord",
   /** Dit man kommer efter inloggningen. */
   week: "/vecka",
+  /** Mitt konto: namn, lösenord, logga ut överallt, radera kontot. */
+  account: "/konto",
   terms: "/villkor",
   privacy: "/integritet",
 } as const;

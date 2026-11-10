@@ -22,7 +22,9 @@ export type RateLimitedAction =
   | "sign-up"
   | "forgot-password"
   | "resend-verification"
-  | "reset-password";
+  | "reset-password"
+  | "change-password"
+  | "delete-account";
 
 const MINUTE = 60;
 
@@ -51,6 +53,16 @@ export const RATE_LIMITS: Record<
   "reset-password": {
     // Token i länken går inte att gissa – gränsen stoppar bara massförsök.
     ip: { max: 10, windowSeconds: 15 * MINUTE },
+  },
+  // /konto: båda kräver det nuvarande lösenordet. Den som kommer åt en inloggad
+  // telefon ska inte kunna gissa sig fram till det. E-posten tas från sessionen.
+  "change-password": {
+    ip: { max: 10, windowSeconds: 15 * MINUTE },
+    email: { max: 5, windowSeconds: 15 * MINUTE },
+  },
+  "delete-account": {
+    ip: { max: 10, windowSeconds: 15 * MINUTE },
+    email: { max: 5, windowSeconds: 15 * MINUTE },
   },
 };
 

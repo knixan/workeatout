@@ -16,9 +16,13 @@ import {
   PASSWORD_RESET_LINK_HOURS,
   VERIFICATION_LINK_HOURS,
 } from "@/lib/rules/email-content";
-import { adminPluginOptions } from "@/lib/rules/permissions";
+import {
+  adminPluginOptions,
+  DISABLED_AUTH_PATHS,
+} from "@/lib/rules/permissions";
 import { RATE_LIMITS, type RateLimitRule } from "@/lib/rules/rate-limit";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
+import { deleteAccountLeftovers } from "@/lib/services/account";
 
 /** Våra gränser i better-auths format (window i sekunder). */
 function toBetterAuthRule(rule: RateLimitRule) {
@@ -66,6 +70,7 @@ export const auth = betterAuth({
         RATE_LIMITS["resend-verification"].ip,
       ),
       "/reset-password": toBetterAuthRule(RATE_LIMITS["reset-password"].ip),
+      "/change-password": toBetterAuthRule(RATE_LIMITS["change-password"].ip),
     },
   },
 
@@ -99,6 +104,21 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_HOURS * 60 * 60,
     // Byter man lösenord loggas alla inloggningar ut – även en angripares.
     revokeSessionsOnPasswordReset: true,
+  },
+
+  // Bara via våra server actions, inte över HTTP – se DISABLED_AUTH_PATHS.
+  disabledPaths: DISABLED_AUTH_PATHS,
+
+  user: {
+    // Mitt konto: radera kontot (GDPR). Går bara via deleteAccount i
+    // src/lib/actions/account.ts, som alltid skickar lösenordet – en upplåst
+    // inloggad telefon räcker inte för att radera kontot.
+    deleteUser: {
+      enabled: true,
+      afterDelete: async (user) => {
+        await deleteAccountLeftovers(user.id);
+      },
+    },
   },
 
   emailVerification: {

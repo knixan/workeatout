@@ -35,12 +35,24 @@ const newPasswordSchema = z
     `Lösenordet får vara högst ${PASSWORD_MAX_LENGTH} tecken`,
   );
 
+/** Namnet som visas i appen. Samma regler vid registrering och på /konto. */
+const nameSchema = z
+  .string("Skriv ditt namn")
+  .trim()
+  .min(1, "Skriv ditt namn")
+  .max(NAME_MAX_LENGTH, `Namnet får vara högst ${NAME_MAX_LENGTH} tecken`);
+
+/**
+ * Det nuvarande lösenordet, för att bekräfta att det är kontots ägare (byta
+ * lösenord, radera kontot). Ingen minsta längd – fel lösenord är bara fel.
+ */
+const currentPasswordSchema = z
+  .string("Skriv ditt lösenord")
+  .min(1, "Skriv ditt lösenord")
+  .max(PASSWORD_MAX_LENGTH, "Fel lösenord");
+
 export const signUpSchema = z.object({
-  name: z
-    .string("Skriv ditt namn")
-    .trim()
-    .min(1, "Skriv ditt namn")
-    .max(NAME_MAX_LENGTH, `Namnet får vara högst ${NAME_MAX_LENGTH} tecken`),
+  name: nameSchema,
   email: emailSchema,
   password: newPasswordSchema,
   // En ikryssad ruta skickar "on" i formuläret, en tom skickar ingenting.
@@ -92,3 +104,36 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** /konto: byta namn. E-posten går inte att ändra här. */
+export const updateNameSchema = z.object({ name: nameSchema });
+
+export type UpdateNameInput = z.infer<typeof updateNameSchema>;
+
+/**
+ * /konto: byta lösenord. Det nuvarande lösenordet krävs, så att någon som
+ * kommer åt en inloggad telefon inte kan låsa ute ägaren.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: currentPasswordSchema,
+    newPassword: newPasswordSchema,
+    confirmPassword: z.string("Skriv lösenordet en gång till"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Lösenorden är inte likadana",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "Välj ett annat lösenord än det du har nu",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** /konto: radera kontot. Lösenordet bekräftar att det är ägaren. */
+export const deleteAccountSchema = z.object({
+  password: currentPasswordSchema,
+});
+
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

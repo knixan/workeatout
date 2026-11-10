@@ -89,3 +89,12 @@ describe("RATE_LIMITS", () => {
     }
   });
 });
+
+describe("RATE_LIMITS – mitt konto", () => {
+  it("begränsar försök med lösenordet per konto, inte bara per IP", () => {
+    for (const action of ["change-password", "delete-account"] as const) {
+      expect(RATE_LIMITS[action].email?.max).toBeLessThanOrEqual(5);
+      expect(RATE_LIMITS[action].ip.max).toBeGreaterThan(0);
+    }
+  });
+});

@@ -38,6 +38,14 @@ export const roles = { user: userRole, admin: adminRole } satisfies Record<
   unknown
 >;
 
+/**
+ * better-auth-vägar som inte går att anropa över HTTP (/api/auth/*) – bara
+ * från våra server actions via `auth.api`. `/delete-user` släpper annars
+ * igenom en radering utan lösenord om sessionen är yngre än ett dygn, så en
+ * upplåst inloggad telefon skulle räcka. Vår action kräver alltid lösenordet.
+ */
+export const DISABLED_AUTH_PATHS = ["/delete-user", "/delete-user/callback"];
+
 /** Samma inställningar på servern (`admin()`) och i testerna. */
 export const adminPluginOptions = {
   ac,

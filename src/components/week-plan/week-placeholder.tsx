@@ -1,4 +1,7 @@
+import Link from "next/link";
+
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ROUTES } from "@/lib/routes";
 
 type WeekPlaceholderProps = {
   name: string;
@@ -14,7 +17,14 @@ export function WeekPlaceholder({ name }: WeekPlaceholderProps) {
           Hej {name}! Här kommer din veckomeny att visas.
         </p>
       </div>
-      <div>
+      {/* Tills navbaren (#16) finns. */}
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          href={ROUTES.account}
+          className="inline-flex h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+        >
+          Mitt konto
+        </Link>
         <SignOutButton />
       </div>
     </main>
