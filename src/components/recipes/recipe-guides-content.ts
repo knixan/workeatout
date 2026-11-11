@@ -63,7 +63,7 @@ export const ENERGY_NEEDS_GUIDE = {
     { goal: "Gå upp lite", women: "2 300–2 700", men: "2 700–3 200" },
   ],
   notes: [
-    "För många kvinnor stämmer ca 1 800 kcal om man vill gå ner i vikt. Män behöver ungefär 400–600 kcal mer per dag i alla tre fallen.",
+    "För många kvinnor gäller ca 1 800 kcal om man vill gå ner i vikt. Män behöver ungefär 400–600 kcal mer per dag i alla tre fallen.",
     "Att gå ner i vikt brukar räknas som ett underskott på ca 300–500 kcal per dag jämfört med det man behöver för att behålla vikten. Det ger ungefär 0,25–0,5 kg i veckan.",
     "Att gå upp lite, till exempel i muskler tillsammans med styrketräning, brukar räknas som ett överskott på ca 250–500 kcal per dag.",
     "Den som sitter still mycket hamnar i nedre delen av spannen. Den som tränar hårt eller har ett fysiskt jobb hamnar i övre delen, eller över.",
