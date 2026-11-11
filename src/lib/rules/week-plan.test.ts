@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addedToWeekMessage,
   buildWeekDays,
+  entriesOutsideDays,
   entriesToReplace,
   formatDayList,
   initialAddToWeekChoice,
@@ -38,30 +39,46 @@ describe("buildWeekDays", () => {
 
 describe("formatDayList", () => {
   it("skriver en, två och flera dagar som i en mening", () => {
-    expect(formatDayList([2])).toBe("tisdag");
-    expect(formatDayList([1, 2])).toBe("måndag och tisdag");
-    expect(formatDayList([1, 2, 3])).toBe("måndag, tisdag och onsdag");
+    expect(formatDayList([2])).toBe("dag 2");
+    expect(formatDayList([1, 2])).toBe("dag 1 och 2");
+    expect(formatDayList([1, 2, 3])).toBe("dag 1, 2 och 3");
   });
 
-  it("sorterar dagarna i veckans ordning", () => {
-    expect(formatDayList([5, 1])).toBe("måndag och fredag");
+  it("sorterar dagarna", () => {
+    expect(formatDayList([5, 1])).toBe("dag 1 och 5");
+  });
+
+  it("kastar fel för en dag utanför menyn", () => {
+    expect(() => formatDayList([8])).toThrow(RangeError);
   });
 });
 
 describe("addedToWeekMessage", () => {
   it("säger dag och måltid", () => {
     expect(addedToWeekMessage([2], "frukost")).toBe(
-      "Tillagt på tisdag, frukost",
+      "Tillagt på dag 2, frukost",
     );
-    expect(addedToWeekMessage([1, 3], "mellanmal_2")).toBe(
-      "Tillagt på måndag och onsdag, mellanmål 2",
+    expect(addedToWeekMessage([3, 1], "mellanmal_2")).toBe(
+      "Tillagt på dag 1 och 3, mellanmål 2",
     );
   });
+});
 
-  it("säger alla dagar när hela veckan är vald", () => {
-    expect(addedToWeekMessage([1, 2, 3, 4, 5, 6, 7], "lunch")).toBe(
-      "Tillagt alla dagar, lunch",
-    );
+describe("entriesOutsideDays", () => {
+  const entries = [
+    { day: 7, slot: "lunch" as const },
+    { day: 2, slot: "frukost" as const },
+    { day: 6, slot: "middag" as const },
+  ];
+
+  it("ger recepten på dagarna som försvinner, i dagarnas ordning", () => {
+    expect(entriesOutsideDays(entries, 5).map((entry) => entry.day)).toEqual([
+      6, 7,
+    ]);
+  });
+
+  it("ger inget när alla dagar ryms", () => {
+    expect(entriesOutsideDays(entries, 7)).toEqual([]);
   });
 });
 

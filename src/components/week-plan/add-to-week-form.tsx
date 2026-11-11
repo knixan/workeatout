@@ -155,7 +155,7 @@ export function AddToWeekForm({ recipe, week, target }: AddToWeekFormProps) {
                   onChange={(event) => toggleDay(day, event.target.checked)}
                   className="sr-only"
                 />
-                <span aria-hidden>{dayLabel(day).slice(0, 3)}</span>
+                <span aria-hidden>{day}</span>
                 <span className="sr-only">{dayLabel(day)}</span>
               </label>
             ),

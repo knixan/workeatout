@@ -1,7 +1,6 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { getWeekStart } from "@/lib/rules/week";
 
 // Siffrorna på adminöversikten. Bara antal – aldrig vem som har vad på sin
 // meny (veckomenyer är hälsodata och syns inte för admin).
@@ -11,15 +10,19 @@ import { getWeekStart } from "@/lib/rules/week";
 export type AdminOverview = {
   members: { total: number; verified: number };
   recipes: { published: number; unpublished: number };
-  /** Veckomenyer för innevarande vecka med minst ett recept. */
+  /** Menyer där ett recept lagts till eller bytts de senaste ACTIVE_DAYS dagarna. */
   activeMealPlans: number;
 };
+
+/** Hur länge en meny räknas som aktiv efter att ett recept lagts till eller bytts. */
+export const ACTIVE_DAYS = 7;
 
 export async function getAdminOverview(
   now: Date = new Date(),
 ): Promise<AdminOverview> {
-  // Måndagen den här veckan, som UTC-midnatt – samma form som kolumnen (@db.Date).
-  const weekStart = new Date(getWeekStart(now));
+  const activeSince = new Date(
+    now.getTime() - ACTIVE_DAYS * 24 * 60 * 60 * 1000,
+  );
 
   const [
     totalMembers,
@@ -32,10 +35,10 @@ export async function getAdminOverview(
     prisma.user.count({ where: { emailVerified: true } }),
     prisma.recipe.count({ where: { published: true } }),
     prisma.recipe.count({ where: { published: false } }),
-    // En meny från en tidigare vecka ligger kvar tills användaren börjar en
-    // ny vecka – den räknas inte som aktiv. Inte heller en tom meny.
+    // Menyn är inte knuten till datum och ligger kvar tills användaren börjar
+    // om – så "aktiv" = någon har planerat nyligen. En tom meny räknas inte.
     prisma.mealPlan.count({
-      where: { weekStart: { gte: weekStart }, entries: { some: {} } },
+      where: { entries: { some: { updatedAt: { gte: activeSince } } } },
     }),
   ]);
 

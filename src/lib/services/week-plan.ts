@@ -3,8 +3,8 @@ import { cache } from "react";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getWeekStart } from "@/lib/rules/week";
 import {
+  PLAN_DAYS_DEFAULT,
   recipeFitsSlot,
   type AddToWeekInput,
   type MealSlot,
@@ -34,8 +34,7 @@ export type WeekPlanEntry = {
 };
 
 export type WeekPlan = {
-  /** Måndagen menyn gäller, "YYYY-MM-DD". */
-  weekStart: string;
+  /** Hur många dagar användaren planerar och handlar för, 1–7. */
   dayCount: number;
   entries: WeekPlanEntry[];
 };
@@ -48,19 +47,6 @@ export type WeekSlots = {
 
 export type WeekPlanResult = { ok: true } | { ok: false; error: WeekPlanError };
 
-/** Ingen meny än – den skapas när första receptet läggs till. */
-const DEFAULT_DAY_COUNT = 7;
-
-/** @db.Date kommer som UTC-midnatt – samma format som getWeekStart. */
-function toDateString(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-/** Den här veckans måndag som datum för databasen. */
-function currentWeekStart(): Date {
-  return new Date(`${getWeekStart(new Date())}T00:00:00Z`);
-}
-
 /**
  * Användarens meny, eller null om hen inte lagt till något än. En läsning
  * skapar aldrig menyn. `cache`: layout och sida frågar bara en gång.
@@ -70,7 +56,6 @@ export const getWeekPlan = cache(
     const plan = await prisma.mealPlan.findUnique({
       where: { userId },
       select: {
-        weekStart: true,
         dayCount: true,
         entries: {
           select: {
@@ -91,10 +76,7 @@ export const getWeekPlan = cache(
         },
       },
     });
-    if (!plan) {
-      return null;
-    }
-    return { ...plan, weekStart: toDateString(plan.weekStart) };
+    return plan;
   },
 );
 
@@ -114,7 +96,7 @@ export async function getWeekSlots(userId: string): Promise<WeekSlots> {
     },
   });
   return {
-    dayCount: plan?.dayCount ?? DEFAULT_DAY_COUNT,
+    dayCount: plan?.dayCount ?? PLAN_DAYS_DEFAULT,
     entries: (plan?.entries ?? []).map(({ day, slot, recipe }) => ({
       day,
       slot,
@@ -126,7 +108,7 @@ export async function getWeekSlots(userId: string): Promise<WeekSlots> {
 
 /**
  * Lägger ett publicerat recept på en plats de valda dagarna. Ligger det redan
- * ett recept där byts det ut. Menyn skapas första gången, för den här veckan.
+ * ett recept där byts det ut. Menyn skapas första gången, med 7 dagar.
  */
 export async function addRecipeToWeek(
   userId: string,
@@ -148,7 +130,7 @@ export async function addRecipeToWeek(
       // Menyn hittas på userId – den kan inte vara någon annans.
       const plan = await tx.mealPlan.upsert({
         where: { userId },
-        create: { userId, weekStart: currentWeekStart() },
+        create: { userId },
         update: {},
         select: { id: true, dayCount: true },
       });
@@ -199,12 +181,32 @@ export async function removeWeekEntry(
 }
 
 /**
- * Börjar en ny vecka: menyn gäller från den här måndagen och inköpslistans
- * val nollställs. Med `keepMenu: false` töms också menyn. Ingen historik
- * sparas. Allt i en transaktion – listan och menyn hänger alltid ihop.
- * Har användaren ingen meny finns inget att nollställa.
+ * Antal dagar i menyn. Recept på dagar som försvinner tas bort i samma
+ * transaktion – menyn har aldrig recept utanför sina dagar. Menyn skapas om
+ * den inte finns (man kan välja antal dagar innan man lagt till något).
  */
-export async function startNewWeek(
+export async function setDayCount(
+  userId: string,
+  dayCount: number,
+): Promise<void> {
+  await prisma.$transaction([
+    prisma.mealPlanEntry.deleteMany({
+      where: { mealPlan: { userId }, day: { gt: dayCount } },
+    }),
+    prisma.mealPlan.upsert({
+      where: { userId },
+      create: { userId, dayCount },
+      update: { dayCount },
+    }),
+  ]);
+}
+
+/**
+ * Börjar om: inköpslistans val nollställs, och med `keepMenu: false` töms
+ * också menyn. Ingen historik sparas. I en transaktion – listan och menyn
+ * hänger alltid ihop. Har användaren ingen meny finns inget att nollställa.
+ */
+export async function startOver(
   userId: string,
   { keepMenu }: { keepMenu: boolean },
 ): Promise<void> {
@@ -214,9 +216,5 @@ export async function startNewWeek(
     ...(keepMenu
       ? []
       : [prisma.mealPlanEntry.deleteMany({ where: { mealPlan } })]),
-    prisma.mealPlan.updateMany({
-      where: mealPlan,
-      data: { weekStart: currentWeekStart() },
-    }),
   ]);
 }

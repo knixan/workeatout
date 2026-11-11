@@ -14,25 +14,25 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { startNewWeek } from "@/lib/actions/week-plan";
+import { startOver } from "@/lib/actions/week-plan";
 import { notifyResult } from "@/lib/notify";
 
-type NewWeekButtonProps = {
+type StartOverButtonProps = {
   /** Finns det recept i menyn? Annars finns bara bockarna att nollställa. */
   hasEntries: boolean;
 };
 
 /**
- * **Ny vecka** med bekräftelse. Bockarna i inköpslistan nollställs alltid –
+ * **Börja om** med bekräftelse. Bockarna i inköpslistan nollställs alltid –
  * användaren väljer om recepten ska ligga kvar. Ingen historik sparas.
  */
-export function NewWeekButton({ hasEntries }: NewWeekButtonProps) {
+export function StartOverButton({ hasEntries }: StartOverButtonProps) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function run(keepMenu: boolean) {
     startTransition(async () => {
-      const result = await startNewWeek({ keepMenu });
+      const result = await startOver({ keepMenu });
       notifyResult(result);
       if (result.ok) {
         setOpen(false);
@@ -56,17 +56,15 @@ export function NewWeekButton({ hasEntries }: NewWeekButtonProps) {
         }
       >
         <RotateCcw aria-hidden className="size-4" />
-        Ny vecka
+        Börja om
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-base">
-            Börja en ny vecka?
-          </AlertDialogTitle>
+          <AlertDialogTitle className="text-base">Börja om?</AlertDialogTitle>
           <AlertDialogDescription className="text-sm">
             {hasEntries
-              ? "Bockarna i inköpslistan nollställs. Vill du behålla recepten eller börja med en tom meny? Den gamla veckan sparas inte."
-              : "Menyn gäller från den här veckan och bockarna i inköpslistan nollställs."}
+              ? "Bockarna i inköpslistan nollställs. Vill du behålla recepten eller börja med en tom meny? Det som var innan sparas inte."
+              : "Bockarna i inköpslistan nollställs."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -90,7 +88,7 @@ export function NewWeekButton({ hasEntries }: NewWeekButtonProps) {
             className="h-11 text-sm hover:bg-primary-hover"
             onClick={() => run(true)}
           >
-            {hasEntries ? "Behåll recepten" : "Börja ny vecka"}
+            {hasEntries ? "Behåll recepten" : "Börja om"}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

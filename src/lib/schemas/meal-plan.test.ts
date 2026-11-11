@@ -9,7 +9,8 @@ import {
   mealPlanEntrySchema,
   recipeFitsSlot,
   slotsForMeal,
-  startNewWeekSchema,
+  setDayCountSchema,
+  startOverSchema,
   weekTargetSchema,
 } from "@/lib/schemas/meal-plan";
 
@@ -46,9 +47,9 @@ describe("platser i dagens meny", () => {
 });
 
 describe("dagar", () => {
-  it("ger veckodagen med måndag som dag 1", () => {
-    expect(dayLabel(1)).toBe("Måndag");
-    expect(dayLabel(7)).toBe("Söndag");
+  it("ger Dag 1 … Dag 7 – inga veckodagar", () => {
+    expect(dayLabel(1)).toBe("Dag 1");
+    expect(dayLabel(7)).toBe("Dag 7");
   });
 
   it("kastar fel för en dag utanför veckan", () => {
@@ -141,15 +142,13 @@ describe("addToWeekSchema", () => {
   });
 });
 
-describe("startNewWeekSchema", () => {
+describe("startOverSchema", () => {
   it("kräver ett uttryckligt val om recepten ska ligga kvar", () => {
-    expect(startNewWeekSchema.parse({ keepMenu: true })).toEqual({
+    expect(startOverSchema.parse({ keepMenu: true })).toEqual({
       keepMenu: true,
     });
-    expect(startNewWeekSchema.safeParse({}).success).toBe(false);
-    expect(startNewWeekSchema.safeParse({ keepMenu: "ja" }).success).toBe(
-      false,
-    );
+    expect(startOverSchema.safeParse({}).success).toBe(false);
+    expect(startOverSchema.safeParse({ keepMenu: "ja" }).success).toBe(false);
   });
 });
 
@@ -171,5 +170,15 @@ describe("weekTargetSchema", () => {
     ]) {
       expect(weekTargetSchema.parse(params)).toBeUndefined();
     }
+  });
+});
+
+describe("setDayCountSchema", () => {
+  it("godtar 1–7 dagar, även från en lista i formuläret", () => {
+    expect(setDayCountSchema.parse({ dayCount: "5" })).toEqual({ dayCount: 5 });
+  });
+
+  it("stoppar fler än 7 dagar", () => {
+    expect(setDayCountSchema.safeParse({ dayCount: 8 }).success).toBe(false);
   });
 });

@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { RemoveEntryButton } from "@/components/week-plan/remove-entry-button";
 import { recipePath, recipesForMeal } from "@/lib/routes";
-import { formatDayMonth } from "@/lib/rules/week";
 import type { WeekDay } from "@/lib/rules/week-plan";
 import {
   MEAL_SLOT_LABELS,
@@ -15,9 +14,6 @@ import type { WeekPlanEntry } from "@/lib/services/week-plan";
 
 type WeekDayCardProps = {
   day: WeekDay<WeekPlanEntry>;
-  /** "YYYY-MM-DD" */
-  date: string;
-  isToday: boolean;
 };
 
 /** Receptlistan för platsen, med dag och plats så att de är förvalda i receptet. */
@@ -25,8 +21,11 @@ function chooseRecipeHref(day: number, slot: MealSlot): string {
   return recipesForMeal(MEAL_SLOT_RECIPE_MEAL[slot], { day, slot });
 }
 
-/** En dag i veckan: alla sex måltider, med recept eller **Lägg till**. */
-export function WeekDayCard({ day, date, isToday }: WeekDayCardProps) {
+/**
+ * En dag i menyn: alla sex måltider, med recept eller **Lägg till**. Det är
+ * frivilligt att fylla i – tomma måltider kommer inte med i inköpslistan.
+ */
+export function WeekDayCard({ day }: WeekDayCardProps) {
   const name = dayLabel(day.day);
   const headingId = `dag-${day.day}-rubrik`;
 
@@ -36,19 +35,8 @@ export function WeekDayCard({ day, date, isToday }: WeekDayCardProps) {
       aria-labelledby={headingId}
       className="scroll-mt-24 rounded-2xl bg-card p-4 text-card-foreground shadow-md sm:p-5"
     >
-      <h2
-        id={headingId}
-        className="flex flex-wrap items-baseline gap-x-2 font-heading text-lg font-semibold"
-      >
+      <h2 id={headingId} className="font-heading text-lg font-semibold">
         {name}
-        <span className="text-sm font-normal text-muted-foreground">
-          {formatDayMonth(date)}
-        </span>
-        {isToday && (
-          <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-highlight-foreground">
-            Idag
-          </span>
-        )}
       </h2>
       {/* Här kommer dagens kcal (#33). */}
 

@@ -43,28 +43,22 @@ export function slotsForMeal(meal: Meal): MealSlot[] {
 
 // ─── Dagar ───────────────────────────────────────────────────────────────────
 
-/** Menyn har 1–7 dagar, från måndag. Samma gränser som CHECK-villkoren i migreringen. */
+/**
+ * Menyn har 1–7 dagar. De heter Dag 1, Dag 2 … och är inte knutna till
+ * veckodagar eller datum. Samma gränser som CHECK-villkoren i migreringen.
+ */
 export const PLAN_DAYS_MIN = 1;
 export const PLAN_DAYS_MAX = 7;
 
-/** Veckodagarna, måndag = 1. Index 0 används inte. */
-const DAY_LABELS = [
-  "",
-  "Måndag",
-  "Tisdag",
-  "Onsdag",
-  "Torsdag",
-  "Fredag",
-  "Lördag",
-  "Söndag",
-] as const;
+/** Antal dagar i en ny meny – användaren kan välja färre. */
+export const PLAN_DAYS_DEFAULT = 7;
 
-/** "Måndag" för 1 … "Söndag" för 7. */
+/** "Dag 1" … "Dag 7". */
 export function dayLabel(day: number): string {
   if (!Number.isInteger(day) || day < PLAN_DAYS_MIN || day > PLAN_DAYS_MAX) {
-    throw new RangeError(`Ogiltig veckodag: ${day}`);
+    throw new RangeError(`Ogiltig dag: ${day}`);
   }
-  return DAY_LABELS[day];
+  return `Dag ${day}`;
 }
 
 /** Ett heltal 1–7 från ett formulär (sträng) eller från kod (tal). */
@@ -104,7 +98,7 @@ export const addToWeekSchema = mealPlanEntrySchema.omit({ day: true }).extend({
   days: z
     .array(dayNumber("Välj en dag"))
     .min(1, "Välj minst en dag")
-    .max(PLAN_DAYS_MAX, "Välj högst en vecka")
+    .max(PLAN_DAYS_MAX, `Välj högst ${PLAN_DAYS_MAX} dagar`)
     .refine(
       (days) => new Set(days).size === days.length,
       "Samma dag är vald två gånger",
@@ -119,11 +113,19 @@ export const removeWeekEntrySchema = z.object({
 });
 
 /**
- * **Ny vecka**: bockarna i inköpslistan nollställs alltid. `keepMenu` behåller
+ * **Börja om**: bockarna i inköpslistan nollställs alltid. `keepMenu` behåller
  * recepten – annars töms menyn.
  */
-export const startNewWeekSchema = z.object({
+export const startOverSchema = z.object({
   keepMenu: z.boolean("Välj om recepten ska ligga kvar"),
+});
+
+/**
+ * Hur många dagar man planerar och handlar för. Recept på dagar som
+ * försvinner tas bort – klienten frågar först.
+ */
+export const setDayCountSchema = z.object({
+  dayCount: dayCountSchema,
 });
 
 /** Fel som användaren kan åtgärda. */

@@ -3,7 +3,10 @@ import Link from "next/link";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ROUTES } from "@/lib/routes";
-import type { AdminOverview as AdminOverviewData } from "@/lib/services/admin-overview";
+import {
+  ACTIVE_DAYS,
+  type AdminOverview as AdminOverviewData,
+} from "@/lib/services/admin-overview";
 import { cn } from "@/lib/utils";
 
 type AdminOverviewProps = {
@@ -12,7 +15,7 @@ type AdminOverviewProps = {
 
 const formatNumber = new Intl.NumberFormat("sv-SE").format;
 
-/** /admin: antal medlemmar, recept och aktiva veckomenyer. */
+/** /admin: antal medlemmar, recept och aktiva menyer. */
 export function AdminOverview({ overview }: AdminOverviewProps) {
   const { members, recipes, activeMealPlans } = overview;
 
@@ -36,9 +39,9 @@ export function AdminOverview({ overview }: AdminOverviewProps) {
         />
         <StatCard
           icon={CalendarDays}
-          label="Aktiva veckomenyer"
+          label="Aktiva menyer"
           value={activeMealPlans}
-          detail="med minst ett recept den här veckan"
+          detail={`recept tillagt de senaste ${ACTIVE_DAYS} dagarna`}
         />
       </ul>
     </>

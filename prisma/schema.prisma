@@ -140,7 +140,8 @@ model RecipeIngredient {
 
 // ─── Användardata: veckomeny och inköpslistans val ───────────────────────────
 //
-// En meny per användare, ingen historik. Inköpslistan lagras inte – den räknas
+// En meny per användare med 1–7 dagar (Dag 1, Dag 2 …), inte knuten till
+// veckodagar eller datum. Ingen historik. Inköpslistan lagras inte – den räknas
 // fram från menyns recept. Bara användarens val per ingrediens sparas.
 // Allt raderas när användaren raderas (Cascade från User).
 // Etiketter, dagar och zod-scheman finns i src/lib/schemas/meal-plan.ts.
@@ -163,10 +164,7 @@ model MealPlan {
   /// Unik: en meny per användare.
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Måndagen i den vecka menyn gäller (getWeekStart). Är den äldre än
-  /// innevarande vecka får användaren börja en ny vecka.
-  weekStart DateTime @db.Date
-  /// Antal dagar i menyn, 1–7, från måndag. 5 = måndag–fredag.
+  /// Hur många dagar användaren planerar och handlar för, 1–7.
   dayCount  Int      @default(7)
 
   entries    MealPlanEntry[]
@@ -180,7 +178,7 @@ model MealPlanEntry {
   id         String   @id @default(cuid())
   mealPlanId String
   mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
-  /// Veckodag 1–7, måndag = 1. Högst menyns dayCount.
+  /// Dag 1–7 i menyn (inte en veckodag). Högst menyns dayCount.
   day        Int
   slot       MealSlot
   recipeId   String
@@ -196,7 +194,7 @@ model MealPlanEntry {
 }
 
 /// Användarens val för en rad i inköpslistan. Saknas raden gäller standard:
-/// inte plockad, inte hemma, beräknad mängd. Raderas när en ny vecka börjar.
+/// inte plockad, inte hemma, beräknad mängd. Raderas när användaren börjar om.
 model ShoppingItemState {
   id           String     @id @default(cuid())
   mealPlanId   String

@@ -44,24 +44,32 @@ export function buildWeekDays<T extends PlacedEntry>(
   });
 }
 
-/** "måndag", "måndag och tisdag", "måndag, tisdag och onsdag" – i veckans ordning. */
+/** "dag 2", "dag 1 och 2", "dag 1, 2 och 3" – i dagarnas ordning. */
 export function formatDayList(days: number[]): string {
-  const names = [...days]
-    .sort((a, b) => a - b)
-    .map((day) => dayLabel(day).toLowerCase());
-  if (names.length <= 1) {
-    return names.join("");
+  days.forEach(dayLabel); // kastar för en dag utanför 1–7
+  const sorted = [...days].sort((a, b) => a - b);
+  if (sorted.length <= 1) {
+    return sorted.length === 1 ? `dag ${sorted[0]}` : "";
   }
-  return `${names.slice(0, -1).join(", ")} och ${names.at(-1)}`;
+  return `dag ${sorted.slice(0, -1).join(", ")} och ${sorted.at(-1)}`;
 }
 
-/** Notisen efter **Lägg i veckan**, t.ex. "Tillagt på tisdag, frukost". */
+/** Notisen efter **Lägg i veckan**, t.ex. "Tillagt på dag 2, frukost". */
 export function addedToWeekMessage(days: number[], slot: MealSlot): string {
-  const meal = MEAL_SLOT_LABELS[slot].toLowerCase();
-  if (days.length === 7) {
-    return `Tillagt alla dagar, ${meal}`;
-  }
-  return `Tillagt på ${formatDayList(days)}, ${meal}`;
+  return `Tillagt på ${formatDayList(days)}, ${MEAL_SLOT_LABELS[slot].toLowerCase()}`;
+}
+
+/**
+ * Recepten som tas bort om menyn får `dayCount` dagar – de som ligger på
+ * dagarna som försvinner. Tom lista = inget att fråga om.
+ */
+export function entriesOutsideDays<T extends PlacedEntry>(
+  entries: T[],
+  dayCount: number,
+): T[] {
+  return entries
+    .filter((entry) => entry.day > dayCount)
+    .sort((a, b) => a.day - b.day);
 }
 
 /**

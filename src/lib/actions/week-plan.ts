@@ -13,7 +13,8 @@ import {
   WEEK_PLAN_ERRORS,
   addToWeekSchema,
   removeWeekEntrySchema,
-  startNewWeekSchema,
+  setDayCountSchema,
+  startOverSchema,
 } from "@/lib/schemas/meal-plan";
 import * as weekPlan from "@/lib/services/week-plan";
 import { requireUser } from "@/lib/session";
@@ -73,16 +74,37 @@ export async function removeWeekEntry(input: unknown): Promise<ActionResult> {
   return success("Borttaget ur veckan");
 }
 
-export async function startNewWeek(input: unknown): Promise<ActionResult> {
+export async function setDayCount(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
 
-  const parsed = startNewWeekSchema.safeParse(input);
+  const parsed = setDayCountSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
   }
 
   try {
-    await weekPlan.startNewWeek(user.id, parsed.data);
+    await weekPlan.setDayCount(user.id, parsed.data.dayCount);
+  } catch {
+    return failure();
+  }
+
+  revalidateWeek();
+  const { dayCount } = parsed.data;
+  return success(
+    dayCount === 1 ? "Menyn har 1 dag" : `Menyn har ${dayCount} dagar`,
+  );
+}
+
+export async function startOver(input: unknown): Promise<ActionResult> {
+  const { user } = await requireUser();
+
+  const parsed = startOverSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+
+  try {
+    await weekPlan.startOver(user.id, parsed.data);
   } catch {
     return failure();
   }
@@ -90,7 +112,7 @@ export async function startNewWeek(input: unknown): Promise<ActionResult> {
   revalidateWeek();
   return success(
     parsed.data.keepMenu
-      ? "Ny vecka! Recepten ligger kvar och inköpslistan är nollställd."
-      : "Ny vecka! Menyn är tom.",
+      ? "Klart! Recepten ligger kvar och inköpslistan är nollställd."
+      : "Klart! Menyn är tom.",
   );
 }
