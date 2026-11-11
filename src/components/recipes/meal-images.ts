@@ -21,6 +21,12 @@ export const MEAL_IMAGES: Record<Meal, { src: string; alt: string }> = {
     src: "/maltider/kvallsmat.webp",
     alt: "Omelettrullar med kalkon och spenat",
   },
+  // Ingen egen bild än – såserna äts till lunch och middag. Admin kan ladda
+  // upp en bild per sås.
+  kall_sas: {
+    src: "/maltider/lunch-middag.webp",
+    alt: "Skål med grillad kyckling, quinoa, avokado och gurka",
+  },
 };
 
 /**

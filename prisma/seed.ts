@@ -1,4 +1,5 @@
-// Seed: lägger in v1:s ingredienser och recept från prisma/seed-data/.
+// Seed: lägger in ingredienser och recept (v1, fler recept och kalla såser)
+// från prisma/seed-data/.
 //
 //   pnpm db:seed                 skapar det som saknas
 //   pnpm db:seed -- --dry-run    visar bara vad som skulle skapas
@@ -93,7 +94,7 @@ async function main() {
     await prisma.recipe.create({
       data: {
         ...fields,
-        // v1-recepten är granskade (#20) och visas direkt.
+        // Recepten i seed-datan är granskade och visas direkt.
         published: true,
         ingredients: {
           create: rows.map(([name, amount, note], position) => ({

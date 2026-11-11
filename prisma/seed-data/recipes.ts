@@ -1,5 +1,5 @@
-// De 47 recepten från v1 (src/data/recipes.ts), strukturerade för seed.
-// Förslag (#20) – granskas innan det seedas.
+// Recepten för seed: de 47 från v1 (src/data/recipes.ts, granskade i #20),
+// fler recept (more-recipes.ts) och kalla såser (cold-sauces.ts).
 //
 // Seed skapar bara det som saknas. När datan väl är inne ändras recept och
 // ingredienser i admin – en ändring här når aldrig en databas där raden redan finns.
@@ -17,7 +17,9 @@
 // i v1 blir mittvärdet (beslut #6), skrivet som mid(låg, hög).
 import type { Meal } from "../../src/generated/prisma/enums";
 import { nutritionMidpoint as mid } from "../../src/lib/rules/nutrition";
+import { COLD_SAUCES } from "./cold-sauces";
 import type { SeedIngredientName } from "./ingredients";
+import { MORE_RECIPES } from "./more-recipes";
 
 export type SeedRecipeIngredient = readonly [
   name: SeedIngredientName,
@@ -39,7 +41,8 @@ export type SeedRecipe = {
   fat: number;
 };
 
-export const SEED_RECIPES: readonly SeedRecipe[] = [
+/** De 47 recepten från v1. */
+export const V1_RECIPES: readonly SeedRecipe[] = [
   // ─── Frukost ───────────────────────────────────────────────────────────────
   {
     slug: "kanelgrot-med-kvarg-och-bar",
@@ -987,4 +990,11 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     carbs: mid(16, 20),
     fat: mid(2, 4),
   },
+];
+
+/** Allt som seed skapar (om det saknas). */
+export const SEED_RECIPES: readonly SeedRecipe[] = [
+  ...V1_RECIPES,
+  ...MORE_RECIPES,
+  ...COLD_SAUCES,
 ];

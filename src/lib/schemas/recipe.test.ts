@@ -27,18 +27,20 @@ const kanelgrot = {
 };
 
 describe("måltider", () => {
-  it("har måltiderna i dagens ordning med etiketter som i v1", () => {
+  it("har måltiderna i dagens ordning med etiketter som i v1, och kalla såser sist", () => {
     expect(MEALS).toEqual([
       "frukost",
       "mellanmal",
       "lunch_middag",
       "kvallsmat",
+      "kall_sas",
     ]);
     expect(MEALS.map((meal) => MEAL_LABELS[meal])).toEqual([
       "Frukost",
       "Mellanmål",
       "Lunch/Middag",
       "Kvällsmat",
+      "Kalla såser",
     ]);
   });
 });

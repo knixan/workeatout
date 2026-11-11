@@ -13,23 +13,33 @@ export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
   frukost: "Frukost",
   mellanmal_1: "Mellanmål 1",
   lunch: "Lunch",
+  lunch_sas: "Sås till lunch",
   mellanmal_2: "Mellanmål 2",
   middag: "Middag",
+  middag_sas: "Sås till middag",
   kvallsmat: "Kvällsmat",
 };
 
 /**
  * Vilken sorts recept som passar på varje plats. Lunch och middag väljer
- * bland Lunch/Middag-recepten, båda mellanmålen bland Mellanmål.
+ * bland Lunch/Middag-recepten, båda mellanmålen bland Mellanmål och båda
+ * såsplatserna bland Kalla såser.
  */
 export const MEAL_SLOT_RECIPE_MEAL: Record<MealSlot, Meal> = {
   frukost: Meal.frukost,
   mellanmal_1: Meal.mellanmal,
   lunch: Meal.lunch_middag,
+  lunch_sas: Meal.kall_sas,
   mellanmal_2: Meal.mellanmal,
   middag: Meal.lunch_middag,
+  middag_sas: Meal.kall_sas,
   kvallsmat: Meal.kvallsmat,
 };
+
+/** Om platsen är en kall sås till lunch eller middag (visas indragen under måltiden). */
+export function isSauceSlot(slot: MealSlot): boolean {
+  return MEAL_SLOT_RECIPE_MEAL[slot] === Meal.kall_sas;
+}
 
 /** Om ett recept för `meal` får läggas på platsen `slot`. Kontrolleras i servicen. */
 export function recipeFitsSlot(slot: MealSlot, meal: Meal): boolean {

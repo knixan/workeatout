@@ -16,6 +16,7 @@ export const MEAL_LABELS: Record<Meal, string> = {
   mellanmal: "Mellanmål",
   lunch_middag: "Lunch/Middag",
   kvallsmat: "Kvällsmat",
+  kall_sas: "Kalla såser",
 };
 
 /**

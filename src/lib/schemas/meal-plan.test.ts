@@ -6,6 +6,7 @@ import {
   addToWeekSchema,
   dayCountSchema,
   dayLabel,
+  isSauceSlot,
   mealPlanEntrySchema,
   recipeFitsSlot,
   slotsForMeal,
@@ -15,15 +16,30 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 describe("platser i dagens meny", () => {
-  it("har sex platser i dagens ordning", () => {
+  it("har platserna i dagens ordning, med såsen direkt efter lunch och middag", () => {
     expect(MEAL_SLOTS.map((slot) => MEAL_SLOT_LABELS[slot])).toEqual([
       "Frukost",
       "Mellanmål 1",
       "Lunch",
+      "Sås till lunch",
       "Mellanmål 2",
       "Middag",
+      "Sås till middag",
       "Kvällsmat",
     ]);
+  });
+
+  it("låter såsplatserna bara välja bland Kalla såser", () => {
+    expect(recipeFitsSlot("lunch_sas", "kall_sas")).toBe(true);
+    expect(recipeFitsSlot("middag_sas", "kall_sas")).toBe(true);
+    expect(recipeFitsSlot("lunch_sas", "lunch_middag")).toBe(false);
+    expect(recipeFitsSlot("lunch", "kall_sas")).toBe(false);
+    expect(recipeFitsSlot("frukost", "kall_sas")).toBe(false);
+  });
+
+  it("lägger en kall sås till lunch eller middag", () => {
+    expect(slotsForMeal("kall_sas")).toEqual(["lunch_sas", "middag_sas"]);
+    expect(MEAL_SLOTS.filter(isSauceSlot)).toEqual(["lunch_sas", "middag_sas"]);
   });
 
   it("låter lunch och middag välja bland Lunch/Middag-recepten", () => {

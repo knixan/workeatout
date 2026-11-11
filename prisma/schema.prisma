@@ -22,6 +22,8 @@ enum Meal {
   mellanmal
   lunch_middag
   kvallsmat
+  /// Kall sås som tillbehör – väljs till lunch eller middag (MealSlot lunch_sas/middag_sas).
+  kall_sas
 }
 
 /// Ingrediensens fasta enhet. Alla recept anger ingrediensen i den här enheten,
@@ -150,12 +152,15 @@ model RecipeIngredient {
 
 /// En plats i dagens meny. Ordningen här är ordningen i UI:t (som dagen går).
 /// Vilka recept som passar på en plats: MEAL_SLOT_RECIPE_MEAL.
+/// lunch_sas och middag_sas är en valfri kall sås till lunchen och middagen.
 enum MealSlot {
   frukost
   mellanmal_1
   lunch
+  lunch_sas
   mellanmal_2
   middag
+  middag_sas
   kvallsmat
 }
 

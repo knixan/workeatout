@@ -4,10 +4,12 @@ import Link from "next/link";
 import { RemoveEntryButton } from "@/components/week-plan/remove-entry-button";
 import { recipePath, recipesForMeal } from "@/lib/routes";
 import type { WeekDay } from "@/lib/rules/week-plan";
+import { cn } from "@/lib/utils";
 import {
   MEAL_SLOT_LABELS,
   MEAL_SLOT_RECIPE_MEAL,
   dayLabel,
+  isSauceSlot,
   type MealSlot,
 } from "@/lib/schemas/meal-plan";
 import type { WeekPlanEntry } from "@/lib/services/week-plan";
@@ -22,8 +24,9 @@ function chooseRecipeHref(day: number, slot: MealSlot): string {
 }
 
 /**
- * En dag i menyn: alla sex måltider, med recept eller **Lägg till**. Det är
+ * En dag i menyn: alla måltider, med recept eller **Lägg till**. Det är
  * frivilligt att fylla i – tomma måltider kommer inte med i inköpslistan.
+ * Lunch och middag har var sin valfri kall sås, indragen under måltiden.
  */
 export function WeekDayCard({ day }: WeekDayCardProps) {
   const name = dayLabel(day.day);
@@ -44,6 +47,7 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
         {day.slots.map(({ slot, entry }) => {
           const slotLabel = MEAL_SLOT_LABELS[slot];
           const place = `${name.toLowerCase()}, ${slotLabel.toLowerCase()}`;
+          const sauce = isSauceSlot(slot);
 
           if (!entry) {
             return (
@@ -52,14 +56,17 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
                   href={chooseRecipeHref(day.day, slot)}
                   aria-label={`Lägg till ${place}`}
                   // Ingen hoverbakgrund: secondary som text är bara kontrollerad mot card.
-                  className="group flex min-h-14 items-center justify-between gap-3 rounded-md py-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className={cn(
+                    "group flex items-center justify-between gap-3 rounded-md py-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    sauce ? "min-h-11 pl-4" : "min-h-14",
+                  )}
                 >
                   <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                     {slotLabel}
                   </span>
                   <span className="inline-flex items-center gap-1 pr-2 text-sm font-medium text-secondary underline-offset-4 group-hover:underline">
                     <Plus aria-hidden className="size-4" />
-                    Lägg till
+                    {sauce ? "Lägg till sås" : "Lägg till"}
                   </span>
                 </Link>
               </li>
@@ -68,7 +75,13 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
 
           const { recipe } = entry;
           return (
-            <li key={slot} className="flex min-h-14 items-center gap-1 py-2">
+            <li
+              key={slot}
+              className={cn(
+                "flex items-center gap-1 py-2",
+                sauce ? "min-h-11 pl-4" : "min-h-14",
+              )}
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {slotLabel}

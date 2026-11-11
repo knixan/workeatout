@@ -15,10 +15,10 @@ describe("buildWeekDays", () => {
     { day: 1, slot: "middag" as const, title: "Kycklingwok" },
   ];
 
-  it("ger alla dagar med alla sex platser, även tomma", () => {
+  it("ger alla dagar med alla platser (sex måltider och två såser), även tomma", () => {
     const days = buildWeekDays(entries, 7);
     expect(days.map((day) => day.day)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(days.every((day) => day.slots.length === 6)).toBe(true);
+    expect(days.every((day) => day.slots.length === 8)).toBe(true);
     expect(days[2].slots.every((slot) => slot.entry === null)).toBe(true);
   });
 

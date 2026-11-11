@@ -1,5 +1,5 @@
 // Ingredienskatalogen för seed: varje ingrediens med fast enhet och kategori i
-// inköpslistan. Förslag från v1:s fritext (#20) – granskas innan det seedas.
+// inköpslistan. Från v1:s fritext (#20) och de recept som lagts till sedan.
 //
 // Seed skapar bara det som saknas. När datan väl är inne ändras recept och
 // ingredienser i admin – en ändring här når aldrig en databas där raden redan finns.
@@ -55,6 +55,8 @@ export const SEED_INGREDIENTS = {
   rödlök: { unit: "g", category: "frukt_gront" },
   potatis: { unit: "g", category: "frukt_gront" },
   sötpotatis: { unit: "g", category: "frukt_gront" },
+  blomkål: { unit: "g", category: "frukt_gront" },
+  körsbärstomater: { unit: "g", category: "frukt_gront" },
 
   vitlök: { unit: "efter_smak", category: "frukt_gront" },
   ingefära: { unit: "efter_smak", category: "frukt_gront" },
@@ -63,10 +65,13 @@ export const SEED_INGREDIENTS = {
   basilika: { unit: "efter_smak", category: "frukt_gront" },
   koriander: { unit: "efter_smak", category: "frukt_gront" },
   gräslök: { unit: "efter_smak", category: "frukt_gront" },
+  persilja: { unit: "efter_smak", category: "frukt_gront" },
+  mynta: { unit: "efter_smak", category: "frukt_gront" },
 
   // ─── Bröd ──────────────────────────────────────────────────────────────────
   knäckebröd: { unit: "st", category: "brod" },
   riskakor: { unit: "st", category: "brod" },
+  fullkornstortilla: { unit: "st", category: "brod" },
 
   // ─── Kött & fisk ───────────────────────────────────────────────────────────
   kycklingfilé: { unit: "g", category: "kott_fisk" },
@@ -76,6 +81,7 @@ export const SEED_INGREDIENTS = {
   "nötfärs 5 %": { unit: "g", category: "kott_fisk" },
   lövbiff: { unit: "g", category: "kott_fisk" },
   viltskav: { unit: "g", category: "kott_fisk" },
+  fläskfilé: { unit: "g", category: "kott_fisk" },
   lax: { unit: "g", category: "kott_fisk" },
   torsk: { unit: "g", category: "kott_fisk" },
   "skalade räkor": { unit: "g", category: "kott_fisk" },
@@ -88,6 +94,7 @@ export const SEED_INGREDIENTS = {
   keso: { unit: "g", category: "mejeri_agg" },
   lättmjölk: { unit: "dl", category: "mejeri_agg" },
   parmesan: { unit: "g", category: "mejeri_agg" },
+  "lätt matlagningsyoghurt": { unit: "msk", category: "mejeri_agg" },
 
   // ─── Frysvaror ─────────────────────────────────────────────────────────────
   blåbär: { unit: "g", category: "frys" },
@@ -95,6 +102,9 @@ export const SEED_INGREDIENTS = {
   björnbär: { unit: "g", category: "frys" },
   "blandade bär": { unit: "g", category: "frys" },
   wokgrönsaker: { unit: "g", category: "frys" },
+  "haricots verts": { unit: "g", category: "frys" },
+  blomkålsris: { unit: "g", category: "frys" },
+  lingon: { unit: "g", category: "frys" },
 
   // ─── Skafferi ──────────────────────────────────────────────────────────────
   havregryn: { unit: "g", category: "skafferi" },
@@ -121,6 +131,17 @@ export const SEED_INGREDIENTS = {
   ostronsås: { unit: "tsk", category: "skafferi" },
   pesto: { unit: "g", category: "skafferi" },
   dijonsenap: { unit: "efter_smak", category: "skafferi" },
+  "svarta bönor": { unit: "g", category: "skafferi" },
+  "lätt kokosmjölk": { unit: "dl", category: "skafferi" },
+  mandel: { unit: "g", category: "skafferi" },
+  jordnötssmör: { unit: "g", category: "skafferi" },
+  "mörk choklad": { unit: "g", category: "skafferi" },
+  oliver: { unit: "g", category: "skafferi" },
+  kapris: { unit: "tsk", category: "skafferi" },
+  olivolja: { unit: "tsk", category: "skafferi" },
+  sesamolja: { unit: "g", category: "skafferi" },
+  gochujang: { unit: "tsk", category: "skafferi" },
+  salsa: { unit: "efter_smak", category: "skafferi" },
 
   // ─── Kryddor & smaksättning ────────────────────────────────────────────────
   kanel: { unit: "efter_smak", category: "kryddor" },
@@ -131,6 +152,10 @@ export const SEED_INGREDIENTS = {
   timjan: { unit: "efter_smak", category: "kryddor" },
   tacokrydda: { unit: "efter_smak", category: "kryddor" },
   örtsalt: { unit: "efter_smak", category: "kryddor" },
+  kardemumma: { unit: "efter_smak", category: "kryddor" },
+  curry: { unit: "efter_smak", category: "kryddor" },
+  gurkmeja: { unit: "efter_smak", category: "kryddor" },
+  dragon: { unit: "efter_smak", category: "kryddor" },
   // Basvaror: finns hemma, kommer inte med i inköpslistan.
   salt: { unit: "efter_smak", category: "kryddor", isStaple: true },
   svartpeppar: { unit: "efter_smak", category: "kryddor", isStaple: true },

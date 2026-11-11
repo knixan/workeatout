@@ -7,8 +7,17 @@ import { MEAL_IMAGES } from "@/components/recipes/meal-images";
 import { recipesForMeal } from "@/lib/routes";
 import { MEAL_LABELS, MEALS, type Meal } from "@/lib/schemas/recipe";
 
+/**
+ * Måltiderna som får ett kort. Kalla såser är tillbehör till lunch och middag
+ * och har inget eget kort – de finns som flik på receptsidan.
+ */
+type MainMeal = Exclude<Meal, "kall_sas">;
+const MAIN_MEALS = MEALS.filter(
+  (meal): meal is MainMeal => meal !== "kall_sas",
+);
+
 /** Text per måltid (från v1). Namnen kommer från MEAL_LABELS, bilderna från MEAL_IMAGES. */
-const MEAL_DESCRIPTIONS: Record<Meal, string> = {
+const MEAL_DESCRIPTIONS: Record<MainMeal, string> = {
   frukost: "Energi för en bra start på dagen.",
   mellanmal: "Smarta mellanmål som håller dig på topp.",
   lunch_middag: "Mättande och balanserade huvudmåltider.",
@@ -30,7 +39,7 @@ export function MealsSection() {
         subtitle="Näringsrika och goda måltider för hela dagen"
       />
       <ul className="mx-auto mt-8 grid max-w-5xl gap-6 sm:grid-cols-2 lg:gap-12">
-        {MEALS.map((meal) => {
+        {MAIN_MEALS.map((meal) => {
           const image = MEAL_IMAGES[meal];
           return (
             <li key={meal}>

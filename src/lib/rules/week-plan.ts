@@ -15,14 +15,14 @@ import type { Meal } from "@/lib/schemas/recipe";
 type PlacedEntry = { day: number; slot: MealSlot };
 
 export type WeekDay<T> = {
-  /** 1–7, måndag = 1. */
+  /** Dag 1–7 i menyn. */
   day: number;
   /** Alla platser i dagens ordning – `entry` är null där inget recept ligger. */
   slots: { slot: MealSlot; entry: T | null }[];
 };
 
 /**
- * Menyns dagar från måndag, varje dag med alla sex platser. Rader utanför
+ * Menyns dagar (Dag 1, Dag 2 …), varje dag med alla platser. Rader utanför
  * menyns dagar (`dayCount`) visas inte.
  */
 export function buildWeekDays<T extends PlacedEntry>(
