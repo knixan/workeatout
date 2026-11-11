@@ -1,4 +1,4 @@
-import { Apple, Dumbbell, Heart, Leaf } from "lucide-react";
+import { Apple, Dumbbell, Gift, Heart, Leaf } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -52,6 +52,19 @@ export function Hero({ signedIn }: HeroProps) {
               Utforska recept
             </Link>
           </div>
+
+          <p className="mt-4 flex max-w-md items-start gap-2 text-sm leading-relaxed text-nav-muted">
+            <Gift
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-nav-highlight"
+            />
+            {/* Samma löfte som i villkoren (terms-of-service.tsx). */}
+            <span>
+              Just nu är Workeatout gratis att använda. Längre fram blir det en
+              månadsavgift. Besked i god tid och då väljer du om du vill
+              fortsätta.
+            </span>
+          </p>
 
           <ul className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-4">
             {features.map(({ icon: Icon, label }) => (
