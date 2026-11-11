@@ -2,6 +2,7 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardList,
+  Dumbbell,
   House,
   ShoppingCart,
   Utensils,
@@ -18,7 +19,7 @@ export type NavLink = {
   icon: LucideIcon;
 };
 
-/** Utloggad: startsidans avsnitt och recepten (som i v1). */
+/** Utloggad: startsidans avsnitt, träningen och recepten (som i v1). */
 export const PUBLIC_LINKS: NavLink[] = [
   { href: ROUTES.home, label: "Hem", icon: House },
   { href: ROUTES.meals, label: "Måltider", icon: Utensils },
@@ -28,6 +29,7 @@ export const PUBLIC_LINKS: NavLink[] = [
     shortLabel: "Program",
     icon: ClipboardList,
   },
+  { href: ROUTES.training, label: "Träning", icon: Dumbbell },
   { href: ROUTES.recipes, label: "Recept", icon: BookOpen },
 ];
 
@@ -41,10 +43,5 @@ export const MEMBER_LINKS: NavLink[] = [
     shortLabel: "Handla",
     icon: ShoppingCart,
   },
-  {
-    href: ROUTES.trainingPrograms,
-    label: "Träningsprogram",
-    shortLabel: "Program",
-    icon: ClipboardList,
-  },
+  { href: ROUTES.training, label: "Träning", icon: Dumbbell },
 ];

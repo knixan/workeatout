@@ -3,7 +3,7 @@
 
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
-import type { TrainingForm } from "@/lib/schemas/training";
+import type { TrainingDaysPerWeek, TrainingForm } from "@/lib/schemas/training";
 
 export const ROUTES = {
   home: "/",
@@ -89,7 +89,14 @@ export function adminMembersPath({
   return query ? `${ROUTES.adminMembers}?${query}` : ROUTES.adminMembers;
 }
 
-/** Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34). */
-export function trainingForForm(form: TrainingForm): string {
-  return `${ROUTES.training}?form=${form}`;
+/**
+ * Ett träningsupplägg, t.ex. "/traning?form=styrka-puls" (#34) – med antal
+ * dagar "/traning?form=styrka-puls&dagar=4". Utan dagar visar sidan 3 dagar.
+ */
+export function trainingForForm(
+  form: TrainingForm,
+  daysPerWeek?: TrainingDaysPerWeek,
+): string {
+  const days = daysPerWeek ? `&dagar=${daysPerWeek}` : "";
+  return `${ROUTES.training}?form=${form}${days}`;
 }
