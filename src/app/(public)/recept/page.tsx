@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { RecipesOverview } from "@/components/recipes/recipes-overview";
+import { weekTargetSchema } from "@/lib/schemas/meal-plan";
 import { mealFilterSchema } from "@/lib/schemas/recipe";
 import { listPublishedRecipes } from "@/lib/services/recipes";
 
@@ -14,10 +15,12 @@ export default async function RecipesPage({
   searchParams,
 }: PageProps<"/recept">) {
   // ?maltid= från startsidan eller filtret. Okänt värde = alla recept.
-  const { maltid } = await searchParams;
+  // ?dag=&plats= från Lägg till/Byt i veckan – följer med till receptet.
+  const { maltid, dag, plats } = await searchParams;
   const meal = mealFilterSchema.parse(maltid);
+  const target = weekTargetSchema.parse({ dag, plats });
 
   const recipes = await listPublishedRecipes(meal);
 
-  return <RecipesOverview recipes={recipes} meal={meal} />;
+  return <RecipesOverview recipes={recipes} meal={meal} target={target} />;
 }

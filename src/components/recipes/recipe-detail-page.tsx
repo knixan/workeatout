@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
+import type { AddToWeekContext } from "@/components/recipes/add-to-week-button";
 import { RecipeDetails } from "@/components/recipes/recipe-details";
 import { recipesForMeal } from "@/lib/routes";
 import { MEAL_LABELS } from "@/lib/schemas/recipe";
@@ -8,14 +9,14 @@ import type { RecipeDetail } from "@/lib/services/recipes";
 
 type RecipeDetailPageProps = {
   recipe: RecipeDetail;
-  signedIn: boolean;
+  addToWeek: AddToWeekContext | null;
 };
 
 /**
  * /recept/<slug> som egen sida – när någon öppnar en delad länk eller laddar
  * om sidan. Från listan öppnas samma innehåll i RecipeDialog i stället.
  */
-export function RecipeDetailPage({ recipe, signedIn }: RecipeDetailPageProps) {
+export function RecipeDetailPage({ recipe, addToWeek }: RecipeDetailPageProps) {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <Link
@@ -29,7 +30,11 @@ export function RecipeDetailPage({ recipe, signedIn }: RecipeDetailPageProps) {
         <h1 className="mb-4 font-heading text-2xl leading-snug font-semibold sm:text-3xl">
           {recipe.title}
         </h1>
-        <RecipeDetails recipe={recipe} signedIn={signedIn} headingLevel="h2" />
+        <RecipeDetails
+          recipe={recipe}
+          addToWeek={addToWeek}
+          headingLevel="h2"
+        />
       </article>
     </main>
   );

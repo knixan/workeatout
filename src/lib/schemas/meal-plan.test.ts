@@ -3,10 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   MEAL_SLOTS,
   MEAL_SLOT_LABELS,
+  addToWeekSchema,
   dayCountSchema,
   dayLabel,
   mealPlanEntrySchema,
   recipeFitsSlot,
+  slotsForMeal,
+  startNewWeekSchema,
+  weekTargetSchema,
 } from "@/lib/schemas/meal-plan";
 
 describe("platser i dagens meny", () => {
@@ -93,5 +97,79 @@ describe("mealPlanEntrySchema", () => {
       mealPlanEntrySchema.safeParse({ ...torsdagsmiddag, recipeId: "" })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("slotsForMeal", () => {
+  it("ger platserna receptet passar på, i dagens ordning", () => {
+    expect(slotsForMeal("lunch_middag")).toEqual(["lunch", "middag"]);
+    expect(slotsForMeal("mellanmal")).toEqual(["mellanmal_1", "mellanmal_2"]);
+    expect(slotsForMeal("kvallsmat")).toEqual(["kvallsmat"]);
+  });
+});
+
+describe("addToWeekSchema", () => {
+  const frukost = { recipeId: "recept-1", slot: "frukost", days: [1, 3] };
+
+  it("godtar en eller flera dagar", () => {
+    expect(addToWeekSchema.parse(frukost)).toEqual(frukost);
+    expect(addToWeekSchema.parse({ ...frukost, days: ["7"] }).days).toEqual([
+      7,
+    ]);
+  });
+
+  it("kräver minst en dag", () => {
+    const result = addToWeekSchema.safeParse({ ...frukost, days: [] });
+    expect(result.error?.issues[0].message).toBe("Välj minst en dag");
+  });
+
+  it("stoppar samma dag två gånger och dagar utanför veckan", () => {
+    for (const days of [[2, 2], [0], [1, 2, 3, 4, 5, 6, 7, 8]]) {
+      expect(addToWeekSchema.safeParse({ ...frukost, days }).success).toBe(
+        false,
+      );
+    }
+  });
+
+  it("stoppar en okänd plats och ett tomt recept", () => {
+    expect(
+      addToWeekSchema.safeParse({ ...frukost, slot: "brunch" }).success,
+    ).toBe(false);
+    expect(
+      addToWeekSchema.safeParse({ ...frukost, recipeId: "" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("startNewWeekSchema", () => {
+  it("kräver ett uttryckligt val om recepten ska ligga kvar", () => {
+    expect(startNewWeekSchema.parse({ keepMenu: true })).toEqual({
+      keepMenu: true,
+    });
+    expect(startNewWeekSchema.safeParse({}).success).toBe(false);
+    expect(startNewWeekSchema.safeParse({ keepMenu: "ja" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("weekTargetSchema", () => {
+  it("läser dag och plats från adressen", () => {
+    expect(weekTargetSchema.parse({ dag: "2", plats: "frukost" })).toEqual({
+      day: 2,
+      slot: "frukost",
+    });
+  });
+
+  it("ger undefined när något saknas, är ogiltigt eller upprepat", () => {
+    for (const params of [
+      {},
+      { dag: "2" },
+      { dag: "9", plats: "frukost" },
+      { dag: "2", plats: "brunch" },
+      { dag: ["2", "3"], plats: "frukost" },
+    ]) {
+      expect(weekTargetSchema.parse(params)).toBeUndefined();
+    }
   });
 });

@@ -1,6 +1,9 @@
 import Image from "next/image";
 
-import { AddToWeekButton } from "@/components/recipes/add-to-week-button";
+import {
+  AddToWeekButton,
+  type AddToWeekContext,
+} from "@/components/recipes/add-to-week-button";
 import { NutritionFacts } from "@/components/recipes/nutrition-facts";
 import { RecipeTags } from "@/components/recipes/recipe-tags";
 import { formatIngredientLine } from "@/lib/rules/recipe-format";
@@ -8,7 +11,8 @@ import type { RecipeDetail } from "@/lib/services/recipes";
 
 type RecipeDetailsProps = {
   recipe: RecipeDetail;
-  signedIn: boolean;
+  /** Lägg i veckan: menyn för inloggade, null för utloggade. */
+  addToWeek: AddToWeekContext | null;
   /** h2 på den egna sidan (under h1), h3 i dialogen (under dialogens h2). */
   headingLevel: "h2" | "h3";
 };
@@ -19,7 +23,7 @@ type RecipeDetailsProps = {
  */
 export function RecipeDetails({
   recipe,
-  signedIn,
+  addToWeek,
   headingLevel: Heading,
 }: RecipeDetailsProps) {
   return (
@@ -47,7 +51,7 @@ export function RecipeDetails({
         fat={recipe.fat}
       />
 
-      <AddToWeekButton signedIn={signedIn} />
+      <AddToWeekButton recipe={recipe} context={addToWeek} />
 
       <section>
         <Heading className="font-heading text-lg font-semibold text-primary">

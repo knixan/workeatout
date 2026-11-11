@@ -36,6 +36,11 @@ export function recipeFitsSlot(slot: MealSlot, meal: Meal): boolean {
   return MEAL_SLOT_RECIPE_MEAL[slot] === meal;
 }
 
+/** Platserna ett recept för `meal` passar på, i dagens ordning. Lunch/Middag → lunch och middag. */
+export function slotsForMeal(meal: Meal): MealSlot[] {
+  return MEAL_SLOTS.filter((slot) => recipeFitsSlot(slot, meal));
+}
+
 // ─── Dagar ───────────────────────────────────────────────────────────────────
 
 /** Menyn har 1–7 dagar, från måndag. Samma gränser som CHECK-villkoren i migreringen. */
@@ -88,3 +93,63 @@ export const mealPlanEntrySchema = z.object({
 });
 
 export type MealPlanEntryInput = z.infer<typeof mealPlanEntrySchema>;
+
+// ─── Actions ─────────────────────────────────────────────────────────────────
+
+/**
+ * **Lägg i veckan**: ett recept på samma plats en eller flera dagar. Finns
+ * det redan ett recept på platsen byts det ut.
+ */
+export const addToWeekSchema = mealPlanEntrySchema.omit({ day: true }).extend({
+  days: z
+    .array(dayNumber("Välj en dag"))
+    .min(1, "Välj minst en dag")
+    .max(PLAN_DAYS_MAX, "Välj högst en vecka")
+    .refine(
+      (days) => new Set(days).size === days.length,
+      "Samma dag är vald två gånger",
+    ),
+});
+
+export type AddToWeekInput = z.infer<typeof addToWeekSchema>;
+
+/** Ta bort ett recept ur menyn. Servern kontrollerar att raden är användarens. */
+export const removeWeekEntrySchema = z.object({
+  entryId: z.string().min(1, "Receptet finns inte i menyn"),
+});
+
+/**
+ * **Ny vecka**: bockarna i inköpslistan nollställs alltid. `keepMenu` behåller
+ * recepten – annars töms menyn.
+ */
+export const startNewWeekSchema = z.object({
+  keepMenu: z.boolean("Välj om recepten ska ligga kvar"),
+});
+
+/** Fel som användaren kan åtgärda. */
+export const WEEK_PLAN_ERRORS = {
+  recipeNotFound: "Receptet finns inte längre. Välj ett annat.",
+  wrongSlot: "Receptet passar inte på den måltiden – välj en annan",
+  dayOutsidePlan: "Dagen finns inte i din meny",
+  entryNotFound: "Receptet finns inte längre i menyn. Ladda om sidan.",
+} as const;
+
+export type WeekPlanError = keyof typeof WEEK_PLAN_ERRORS;
+
+// ─── Från veckan till recepten ───────────────────────────────────────────────
+
+/**
+ * Platsen man valde **Lägg till** eller **Byt** på i veckan, från adressen:
+ * `/recept?maltid=frukost&dag=2&plats=frukost`. Följer med till receptet, så
+ * att dag och måltid redan är valda. Saknas, är ogiltig eller upprepad → undefined.
+ */
+export const weekTargetSchema = z
+  .object({
+    dag: dayNumber("Välj en dag"),
+    plats: z.enum(MealSlot),
+  })
+  .transform(({ dag, plats }) => ({ day: dag, slot: plats }))
+  .optional()
+  .catch(undefined);
+
+export type WeekTarget = { day: number; slot: MealSlot };

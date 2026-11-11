@@ -4,20 +4,23 @@ import Link from "next/link";
 import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { RecipeTags } from "@/components/recipes/recipe-tags";
 import { recipePath } from "@/lib/routes";
+import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { RecipeSummary } from "@/lib/services/recipes";
 
 type RecipeCardProps = {
   recipe: RecipeSummary;
+  /** Platsen i veckan man väljer till – följer med till receptet. */
+  target?: WeekTarget;
 };
 
 /**
  * Ett recept i listan. Öppnas i en dialog ovanpå listan (intercepting route),
  * men adressen blir /recept/<slug> – så att receptet går att dela.
  */
-export function RecipeCard({ recipe }: RecipeCardProps) {
+export function RecipeCard({ recipe, target }: RecipeCardProps) {
   return (
     <Link
-      href={recipePath(recipe.slug)}
+      href={recipePath(recipe.slug, target)}
       // Listan ska ligga kvar där man var när dialogen stängs.
       scroll={false}
       // Mobil: liggande kort med liten bild, så att flera recept syns samtidigt.

@@ -1,10 +1,12 @@
 import { MealFilter } from "@/components/recipes/meal-filter";
+import { WeekTargetBanner } from "@/components/recipes/week-target-banner";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { RecipeGuide } from "@/components/recipes/recipe-guide";
 import {
   RECIPE_GUIDES,
   RECIPE_USAGE_GUIDE,
 } from "@/components/recipes/recipe-guides-content";
+import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
 import type { RecipeSummary } from "@/lib/services/recipes";
 
@@ -12,10 +14,16 @@ type RecipesOverviewProps = {
   recipes: RecipeSummary[];
   /** Vald måltid i filtret, eller undefined för alla. */
   meal: Meal | undefined;
+  /** Platsen i veckan man väljer ett recept till, från Lägg till/Byt. */
+  target?: WeekTarget;
 };
 
 /** /recept: guiden, filtret per måltid, receptkorten och fler guider (som v1). */
-export function RecipesOverview({ recipes, meal }: RecipesOverviewProps) {
+export function RecipesOverview({
+  recipes,
+  meal,
+  target,
+}: RecipesOverviewProps) {
   return (
     <main className="flex-1">
       {/* Mörk i båda lägena, som v1:s sidhuvud. */}
@@ -27,8 +35,13 @@ export function RecipesOverview({ recipes, meal }: RecipesOverviewProps) {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        {/* Kommer man från veckan vill man välja ett recept – guiden är i vägen. */}
         <div className="mx-auto mb-8 max-w-3xl">
-          <RecipeGuide {...RECIPE_USAGE_GUIDE} />
+          {target ? (
+            <WeekTargetBanner target={target} />
+          ) : (
+            <RecipeGuide {...RECIPE_USAGE_GUIDE} />
+          )}
         </div>
 
         <MealFilter selected={meal} />
@@ -41,7 +54,7 @@ export function RecipesOverview({ recipes, meal }: RecipesOverviewProps) {
           <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {recipes.map((recipe) => (
               <li key={recipe.id}>
-                <RecipeCard recipe={recipe} />
+                <RecipeCard recipe={recipe} target={target} />
               </li>
             ))}
           </ul>

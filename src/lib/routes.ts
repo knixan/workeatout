@@ -1,6 +1,7 @@
 // Appens adresser som används på fler än ett ställe (sidor, proxy, formulär).
 // Ingen server-only – klientkomponenter behöver dem också.
 
+import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
 import type { TrainingForm } from "@/lib/schemas/training";
 
@@ -37,14 +38,28 @@ export const ROUTES = {
   privacy: "/integritet",
 } as const;
 
-/** Recepten för en måltid, t.ex. "/recept?maltid=frukost" (receptsidan, #22). */
-export function recipesForMeal(meal: Meal): string {
-  return `${ROUTES.recipes}?maltid=${meal}`;
+/** Platsen i veckan som `?dag=2&plats=frukost`, eller ingenting. */
+function weekTargetQuery(target: WeekTarget | undefined): string {
+  return target ? `dag=${target.day}&plats=${target.slot}` : "";
 }
 
-/** Ett recept, t.ex. "/recept/kanelgrot-med-kvarg-och-bar" – går att dela. */
-export function recipePath(slug: string): string {
-  return `${ROUTES.recipes}/${slug}`;
+/**
+ * Recepten för en måltid, t.ex. "/recept?maltid=frukost" (receptsidan, #22).
+ * Med `target` (Lägg till/Byt i veckan) följer platsen med:
+ * "/recept?maltid=frukost&dag=2&plats=frukost" – se weekTargetSchema.
+ */
+export function recipesForMeal(meal: Meal, target?: WeekTarget): string {
+  const query = weekTargetQuery(target);
+  return `${ROUTES.recipes}?maltid=${meal}${query && `&${query}`}`;
+}
+
+/**
+ * Ett recept, t.ex. "/recept/kanelgrot-med-kvarg-och-bar" – går att dela.
+ * Med `target` är dag och måltid redan valda i Lägg i veckan.
+ */
+export function recipePath(slug: string, target?: WeekTarget): string {
+  const query = weekTargetQuery(target);
+  return `${ROUTES.recipes}/${slug}${query && `?${query}`}`;
 }
 
 /** Ändra ett recept i admin, t.ex. "/admin/recept/<id>". */
