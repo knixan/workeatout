@@ -22,6 +22,7 @@ import {
   DISABLED_AUTH_PATHS,
 } from "@/lib/rules/permissions";
 import { RATE_LIMITS, type RateLimitRule } from "@/lib/rules/rate-limit";
+import { sessionOptions } from "@/lib/rules/retention";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 import { deleteAccountLeftovers } from "@/lib/services/account";
 
@@ -109,6 +110,10 @@ export const auth = betterAuth({
 
   // Bara via våra server actions, inte över HTTP – se DISABLED_AUTH_PATHS.
   disabledPaths: DISABLED_AUTH_PATHS,
+
+  // Hur länge en inloggning gäller. Står i integritetspolicyn – ändra i
+  // src/lib/rules/retention.ts, inte här.
+  session: sessionOptions,
 
   user: {
     // Mitt konto: radera kontot (GDPR). Går bara via deleteAccount i

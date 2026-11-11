@@ -1,0 +1,319 @@
+import Link from "next/link";
+
+import {
+  FactCard,
+  LegalPage,
+  LegalSection,
+} from "@/components/legal/legal-page";
+import {
+  PASSWORD_RESET_LINK_HOURS,
+  VERIFICATION_LINK_HOURS,
+} from "@/lib/rules/email-content";
+import {
+  INACTIVE_ACCOUNT_MONTHS,
+  INACTIVE_ACCOUNT_WARNING_DAYS,
+  RATE_LIMIT_RETENTION_HOURS,
+  RESEND_EMAIL_RETENTION_DAYS,
+  SESSION_EXPIRES_DAYS,
+} from "@/lib/rules/retention";
+import { ROUTES } from "@/lib/routes";
+import { DATA_CONTROLLER, PRIVACY_UPDATED_AT } from "@/lib/schemas/legal";
+
+// Integritetspolicyn (#36). Lagringstiderna kommer från konfigurationen
+// (src/lib/rules/retention.ts m.fl.), så texten följer med när de ändras.
+// Ny användardata, ny tredjepartstjänst eller ny kaka/lagring i webbläsaren
+// → lägg till den här och uppdatera PRIVACY_UPDATED_AT.
+
+const contactLink = (
+  <a href={`mailto:${DATA_CONTROLLER.email}`}>{DATA_CONTROLLER.email}</a>
+);
+
+const CONTRACT = "Avtal (art. 6.1 b GDPR) – utan dem fungerar inte tjänsten.";
+const LEGITIMATE_INTEREST_SECURITY =
+  "Berättigat intresse (art. 6.1 f GDPR) – att skydda kontona och tjänsten mot intrång och missbruk.";
+
+/** Det vi sparar om medlemmarna: vad, varför (rättslig grund) och hur länge. */
+const PERSONAL_DATA = [
+  {
+    title: "Ditt konto",
+    description: "Namn, e-postadress, lösenord och när kontot skapades.",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "För att du ska kunna logga in och få mejl om ditt konto (bekräfta e-posten, glömt lösenord).",
+      },
+      { label: "Rättslig grund", value: CONTRACT },
+      {
+        label: "Hur länge",
+        value: `Tills du raderar kontot. Har du inte loggat in på ${INACTIVE_ACCOUNT_MONTHS} månader raderar vi kontot – vi mejlar dig ${INACTIVE_ACCOUNT_WARNING_DAYS} dagar innan.`,
+      },
+    ],
+    note: "Lösenordet sparas bara hashat – ingen, inte heller vi, kan läsa det.",
+  },
+  {
+    title: "Din veckomeny och inköpslista",
+    description:
+      "Hur många dagar du planerar för, vilka recept du har valt till varje måltid och dina val i inköpslistan (plockad, har hemma, egen mängd).",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "Det är själva tjänsten: menyn och inköpslistan som räknas fram ur den.",
+      },
+      { label: "Rättslig grund", value: CONTRACT },
+      {
+        label: "Hur länge",
+        value:
+          "Tills du byter recept eller börjar om (då raderas valen i inköpslistan), och allt när du raderar kontot. Vi sparar inga gamla menyer.",
+      },
+    ],
+  },
+  {
+    title: "Inloggningar",
+    description:
+      "För varje enhet du är inloggad på: när du loggade in, IP-adress och webbläsare (user agent).",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "För att hålla dig inloggad och för att kunna logga ut alla dina enheter om du tappar bort en telefon.",
+      },
+      {
+        label: "Rättslig grund",
+        value: `${CONTRACT} IP-adressen: ${LEGITIMATE_INTEREST_SECURITY}`,
+      },
+      {
+        label: "Hur länge",
+        value: `Tills du loggar ut, eller ${SESSION_EXPIRES_DAYS} dagar efter att du senast använde appen.`,
+      },
+    ],
+  },
+  {
+    title: "Länkar i mejl",
+    description:
+      "När du registrerar dig eller glömt lösenordet skapar vi en engångslänk som hör till ditt konto.",
+    facts: [
+      { label: "Varför", value: "För att bekräfta att e-postadressen är din." },
+      { label: "Rättslig grund", value: CONTRACT },
+      {
+        label: "Hur länge",
+        value: `Länken för att bekräfta e-posten gäller i ${VERIFICATION_LINK_HOURS} timme och länken för nytt lösenord i ${PASSWORD_RESET_LINK_HOURS} timme. Den slutar gälla när den har använts eller gått ut, och raderas med kontot.`,
+      },
+    ],
+  },
+  {
+    title: "Skydd mot inloggningsförsök",
+    description:
+      "Vi räknar hur många gånger någon försöker logga in, registrera sig eller byta lösenord från samma IP-adress eller mot samma e-postadress. Räknaren sparar adressen hashad (omgjord så att den inte går att läsa). Anrop direkt till inloggningens API räknas per IP-adress i klartext.",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "För att stoppa den som provar många lösenord eller fyller någons inkorg med mejl från oss.",
+      },
+      { label: "Rättslig grund", value: LEGITIMATE_INTEREST_SECURITY },
+      {
+        label: "Hur länge",
+        value: `Räknarna tas bort efter ${RATE_LIMIT_RETENTION_HOURS} timmar.`,
+      },
+    ],
+  },
+] as const;
+
+/** Tjänster som behandlar uppgifter åt oss (personuppgiftsbiträden). */
+const PROCESSORS = [
+  {
+    name: "Vercel",
+    role: "Driftar webbplatsen och servern som appen körs på.",
+    data: "Allt som skickas mellan din webbläsare och appen, och din IP-adress i tekniska loggar som sparas en kort tid.",
+    location:
+      "USA (företag och server). Sidorna kan också levereras från servrar närmare dig.",
+    transfer:
+      "EU:s standardavtalsklausuler, som ingår i Vercels biträdesavtal.",
+  },
+  {
+    name: "Neon",
+    role: "Databasen där allt ovan sparas.",
+    data: "Konto, veckomeny, inköpslistans val, inloggningar och räknarna mot inloggningsförsök.",
+    location: "Frankfurt, Tyskland (EU). Neon är ett amerikanskt företag.",
+    transfer:
+      "Datan lagras i EU. Om Neon behandlar den från USA gäller EU–US Data Privacy Framework.",
+  },
+  {
+    name: "Resend",
+    role: "Skickar mejlen från oss (bekräfta e-posten, glömt lösenord).",
+    data: `Din e-postadress och mejlets ämne och innehåll. Resend sparar skickade mejl i ${RESEND_EMAIL_RETENTION_DAYS} dagar.`,
+    location: "USA.",
+    transfer:
+      "EU–US Data Privacy Framework och EU:s standardavtalsklausuler, som ingår i Resends biträdesavtal.",
+  },
+  {
+    name: "UploadThing",
+    role: "Lagrar receptbilderna.",
+    data: "Inga uppgifter om medlemmar. Bilderna visas via vår egen server, så din webbläsare kontaktar inte UploadThing.",
+    location: "USA.",
+    transfer: "Inga uppgifter om dig förs över.",
+  },
+] as const;
+
+export function PrivacyPolicy() {
+  return (
+    <LegalPage
+      title="Integritetspolicy"
+      updatedAt={PRIVACY_UPDATED_AT}
+      intro={
+        <p>
+          Här står vilka uppgifter vi sparar om dig, varför och hur länge – och
+          hur du får ut eller raderar dem. Kort sagt: vi sparar bara det som
+          behövs för att du ska kunna planera din meny och handla, vi säljer
+          aldrig uppgifter och vi använder inga annonser eller analysverktyg.
+        </p>
+      }
+      related={{ href: ROUTES.terms, label: "villkoren" }}
+    >
+      <LegalSection id="ansvarig" title="Vem ansvarar för dina uppgifter?">
+        <p>
+          {DATA_CONTROLLER.name} är personuppgiftsansvarig. Har du frågor eller
+          vill använda dina rättigheter – mejla {contactLink}.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="uppgifter" title="Vad vi sparar och varför">
+        <div className="flex flex-col gap-4">
+          {PERSONAL_DATA.map((item) => (
+            <FactCard key={item.title} title={item.title} facts={item.facts}>
+              <p>{item.description}</p>
+              {"note" in item && <p className="mt-1">{item.note}</p>}
+            </FactCard>
+          ))}
+        </div>
+        <p>
+          Recepten, ingredienserna och träningsprogrammen är gemensamt innehåll
+          och innehåller inga uppgifter om dig.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="halsodata" title="Hälsouppgifter">
+        <p>
+          Vi frågar inte efter vikt, längd, sjukdomar eller allergier, och vi
+          loggar inte vad du äter. Näringsvärdena i recepten är ungefärliga och
+          räknas fram ur recepten – inte ur uppgifter om dig.
+        </p>
+        <p>
+          Om vi senare lägger till något som räknas som hälsouppgifter (till
+          exempel en logg över vad du ätit) frågar vi först om ditt uttryckliga
+          samtycke (art. 9.2 a GDPR), i en egen ruta. Samtycket går att ta
+          tillbaka, och då raderas de uppgifterna.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="admin" title="Vem kan se dina uppgifter?">
+        <p>
+          Bara du ser din veckomeny och din inköpslista. Den som administrerar
+          Workeatout ser medlemmarnas namn, e-postadress, när kontot skapades,
+          om e-posten är bekräftad och kontots roll – men inte menyer,
+          inköpslistor eller inloggningar.
+        </p>
+        <p>
+          Vi skriver aldrig ut dina uppgifter i felloggar, och vi lämnar inte ut
+          dem till någon annan än tjänsterna nedan, om vi inte måste enligt lag.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="tjanster" title="Tjänster vi använder">
+        <p>
+          De här företagen behandlar uppgifter åt oss (personuppgiftsbiträden).
+          Vi har biträdesavtal med dem, och de får bara använda uppgifterna för
+          att utföra tjänsten åt oss.
+        </p>
+        <div className="flex flex-col gap-4">
+          {PROCESSORS.map((processor) => (
+            <FactCard
+              key={processor.name}
+              title={processor.name}
+              facts={[
+                { label: "Uppgifter", value: processor.data },
+                { label: "Var", value: processor.location },
+                { label: "Överföring", value: processor.transfer },
+              ]}
+            >
+              <p>{processor.role}</p>
+            </FactCard>
+          ))}
+        </div>
+        <p>
+          När uppgifter förs över till USA skyddas de av EU–US Data Privacy
+          Framework eller EU:s standardavtalsklausuler – avtal som
+          EU-kommissionen har godkänt och som kräver samma skydd som inom EU.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="webblasaren" title="Kakor och lagring i webbläsaren">
+        <p>
+          Vi sparar två saker i din webbläsare, och båda behövs för det du själv
+          väljer:
+        </p>
+        <ul>
+          <li>
+            <strong>Inloggningskakan</strong> – håller dig inloggad. Den kan
+            inte läsas av andra sajter eller av JavaScript, och den försvinner
+            när du loggar ut.
+          </li>
+          <li>
+            <strong>Ljust eller mörkt läge</strong> – sparas i webbläsarens
+            lokala lagring (localStorage) när du väljer det i menyn. Det skickas
+            aldrig till oss.
+          </li>
+        </ul>
+        <p>
+          Vi använder inga kakor för statistik, spårning eller annonser. Därför
+          frågar vi inte om samtycke till kakor.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="rattigheter" title="Dina rättigheter">
+        <ul>
+          <li>
+            <strong>Radera kontot</strong> – på{" "}
+            <Link href={ROUTES.account}>Mitt konto</Link>. Allt vi har sparat om
+            dig raderas direkt: kontot, veckomenyn, inköpslistans val och
+            inloggningarna. Mejl som Resend redan skickat ligger kvar hos dem i
+            högst {RESEND_EMAIL_RETENTION_DAYS} dagar.
+          </li>
+          <li>
+            <strong>Rätta dina uppgifter</strong> – byt namn på{" "}
+            <Link href={ROUTES.account}>Mitt konto</Link>. Vill du byta
+            e-postadress, mejla {contactLink}.
+          </li>
+          <li>
+            <strong>Få ut dina uppgifter</strong> (registerutdrag och
+            dataportabilitet) – mejla {contactLink}, så skickar vi dem i en fil
+            som går att läsa och flytta.
+          </li>
+          <li>
+            <strong>Invända eller begränsa</strong> – du kan invända mot det vi
+            gör med stöd av berättigat intresse, och be oss begränsa
+            behandlingen medan vi utreder något.
+          </li>
+        </ul>
+        <p>
+          Vi svarar inom en månad. Är du inte nöjd med hur vi hanterar dina
+          uppgifter kan du klaga hos{" "}
+          <a href="https://www.imy.se" rel="noopener noreferrer">
+            Integritetsskyddsmyndigheten (IMY)
+          </a>
+          .
+        </p>
+      </LegalSection>
+
+      <LegalSection id="andringar" title="Ändringar">
+        <p>
+          Ändrar vi något som spelar roll för dig – till exempel nya uppgifter
+          eller en ny tjänst – uppdaterar vi den här sidan och mejlar dig innan
+          ändringen börjar gälla.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}

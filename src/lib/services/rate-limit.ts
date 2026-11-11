@@ -10,13 +10,17 @@ import {
   type RateLimitRule,
   type RateLimitedAction,
 } from "@/lib/rules/rate-limit";
+import { RATE_LIMIT_RETENTION_HOURS } from "@/lib/rules/retention";
 
 // Rate limiting för server actions. better-auths egen gräns gäller bara
 // HTTP-anrop till /api/auth/*, inte auth.api – därför den här.
 // Ingen userId: gränserna gäller innan någon är inloggad.
 
-/** Rader äldre än så här tas bort ibland. Längre än det längsta fönstret. */
-const CLEANUP_AFTER_MS = 24 * 60 * 60 * 1000;
+/**
+ * Rader äldre än så här tas bort ibland. Längre än det längsta fönstret.
+ * Står i integritetspolicyn – ändra i src/lib/rules/retention.ts.
+ */
+const CLEANUP_AFTER_MS = RATE_LIMIT_RETENTION_HOURS * 60 * 60 * 1000;
 
 /**
  * Räknar ett försök för `key` och ger hur många sekunder det är kvar av

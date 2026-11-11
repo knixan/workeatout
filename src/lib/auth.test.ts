@@ -4,6 +4,7 @@
 // går bara att ändra eller radera med rätt lösenord.
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { SESSION_EXPIRES_DAYS } from "@/lib/rules/retention";
 import { createTestAuth, TEST_PASSWORD } from "@/lib/testing/test-auth";
 
 let t: ReturnType<typeof createTestAuth>;
@@ -293,5 +294,15 @@ describe("admin hanterar medlemmar", () => {
     expect(t.db.session.every((s) => s.userId === adminId)).toBe(true);
     // Samma hook som vid deleteUser – inte bara user.deleteUser.afterDelete.
     expect(t.cleanedUp).toEqual([userId]);
+  });
+});
+
+describe("inloggningens livslängd (står i integritetspolicyn)", () => {
+  it(`en ny inloggning går ut efter ${SESSION_EXPIRES_DAYS} dagar`, async () => {
+    const before = Date.now();
+    await t.signUp("anna@exempel.se");
+    const expiresAt = t.db.session[0].expiresAt as Date;
+    const days = (expiresAt.getTime() - before) / (24 * 60 * 60 * 1000);
+    expect(days).toBeCloseTo(SESSION_EXPIRES_DAYS, 2);
   });
 });

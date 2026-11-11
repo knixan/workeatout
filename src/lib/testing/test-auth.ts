@@ -11,6 +11,7 @@ import {
   adminPluginOptions,
   DISABLED_AUTH_PATHS,
 } from "@/lib/rules/permissions";
+import { sessionOptions } from "@/lib/rules/retention";
 
 type Row = Record<string, unknown>;
 
@@ -33,6 +34,7 @@ export function createTestAuth() {
     database: memoryAdapter(db),
     emailAndPassword: { enabled: true },
     disabledPaths: DISABLED_AUTH_PATHS,
+    session: sessionOptions,
     user: { deleteUser: { enabled: true } },
     databaseHooks: accountDeletionHooks(async (userId) => {
       cleanedUp.push(userId);
