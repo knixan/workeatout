@@ -98,29 +98,6 @@ function DropdownMenuItem({
   );
 }
 
-/**
- * En länk i menyn (Base UI `Menu.LinkItem`), med samma utseende som
- * DropdownMenuItem. Next:s Link skickas med `render={<Link href="…" />}`.
- * Tillagd för Workeatout – finns inte i shadcn.
- */
-function DropdownMenuLinkItem({
-  className,
-  closeOnClick = true,
-  ...props
-}: MenuPrimitive.LinkItem.Props) {
-  return (
-    <MenuPrimitive.LinkItem
-      data-slot="dropdown-menu-link-item"
-      closeOnClick={closeOnClick}
-      className={cn(
-        "relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
 function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
 }
@@ -282,7 +259,6 @@ export {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuLinkItem,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,

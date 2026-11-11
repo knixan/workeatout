@@ -24,6 +24,19 @@ describe("isActiveLink", () => {
     expect(isActiveLink("/", "/#maltider")).toBe(false);
   });
 
+  describe("Admin i huvudmenyn", () => {
+    it("är markerad på alla adminsidor", () => {
+      expect(isActiveLink("/admin", "/admin")).toBe(true);
+      expect(isActiveLink("/admin/recept", "/admin")).toBe(true);
+      expect(isActiveLink("/admin/medlemmar", "/admin")).toBe(true);
+    });
+
+    it("är inte markerad på medlemmens sidor", () => {
+      expect(isActiveLink("/recept", "/admin")).toBe(false);
+      expect(isActiveLink("/administration", "/admin")).toBe(false);
+    });
+  });
+
   describe("exact (adminmenyns Översikt)", () => {
     it("markerar bara sidan själv", () => {
       expect(isActiveLink("/admin", "/admin", { exact: true })).toBe(true);

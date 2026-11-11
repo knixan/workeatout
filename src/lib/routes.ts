@@ -19,7 +19,7 @@ export const ROUTES = {
   resetPassword: "/aterstall-losenord",
   /** Dit man kommer efter inloggningen. */
   week: "/vecka",
-  /** Mitt konto: namn, lösenord, logga ut överallt, radera kontot. */
+  /** Mitt konto (namnet i navbaren): logga ut, namn, lösenord, radera kontot. */
   account: "/konto",
   shoppingList: "/inkopslista",
   recipes: "/recept",

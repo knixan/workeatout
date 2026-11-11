@@ -1,31 +1,25 @@
-import Link from "next/link";
-
 import { AccountSection } from "@/components/account/account-section";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 import { ProfileForm } from "@/components/account/profile-form";
+import { SignOutButton } from "@/components/account/sign-out-button";
 import { SignOutEverywhereButton } from "@/components/account/sign-out-everywhere-button";
-import { ROUTES } from "@/lib/routes";
 
 type AccountOverviewProps = {
   name: string;
   email: string;
 };
 
-/** /konto: uppgifter, lösenord, inloggningar och radering. */
+/** /konto: logga ut, uppgifter, lösenord, inloggningar och radering. */
 export function AccountOverview({ name, email }: AccountOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
-      <div>
-        <Link
-          href={ROUTES.week}
-          className="text-sm font-medium text-primary underline underline-offset-4"
-        >
-          Tillbaka till min vecka
-        </Link>
-        <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight">
+      {/* Logga ut överst, där man letar – menyn har ingen egen knapp. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
           Mitt konto
         </h1>
+        <SignOutButton />
       </div>
 
       <AccountSection title="Mina uppgifter">

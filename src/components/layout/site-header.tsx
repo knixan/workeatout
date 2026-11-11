@@ -2,7 +2,7 @@ import { LogIn } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { AccountMenu } from "@/components/layout/account-menu";
+import { AccountLink } from "@/components/layout/account-link";
 import { MainNav } from "@/components/layout/main-nav";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROUTES } from "@/lib/routes";
@@ -40,12 +40,15 @@ export async function SiteHeader() {
           />
         </Link>
 
-        <MainNav variant={user ? "member" : "public"} />
+        <MainNav
+          variant={user ? "member" : "public"}
+          showAdmin={user?.isAdmin}
+        />
 
         <div className="flex items-center justify-end gap-1.5 sm:gap-2">
           <ThemeToggle />
           {user ? (
-            <AccountMenu name={user.name} isAdmin={user.isAdmin} />
+            <AccountLink name={user.name} />
           ) : (
             <>
               <Link
