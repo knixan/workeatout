@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+
 import { MealFilter } from "@/components/recipes/meal-filter";
 import { WeekTargetBanner } from "@/components/recipes/week-target-banner";
 import { RecipeCard } from "@/components/recipes/recipe-card";
@@ -48,6 +50,14 @@ export function RecipesOverview({
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {recipes.length} recept
+        </p>
+        {/* Tills riktiga foton finns: säg att bilderna inte är foton av rätten. */}
+        <p className="mx-auto mt-2 flex max-w-xl items-start justify-center gap-2 text-center text-sm text-muted-foreground">
+          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            Bilderna är AI-genererade tolkningar av recepten och visar ungefär
+            hur rätten kan se ut. Riktiga foton kommer längre fram.
+          </span>
         </p>
 
         {recipes.length > 0 ? (
