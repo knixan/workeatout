@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { dayKcalSpan, type DayKcalSpan } from "@/lib/rules/day-kcal";
 import type { Unit } from "@/lib/schemas/ingredient";
 import { MEALS, SLUG_PATTERN, type Meal } from "@/lib/schemas/recipe";
 
@@ -77,6 +78,18 @@ export async function listPublishedRecipes(
         MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal) ||
         byTitle(a.title, b.title),
     );
+}
+
+/**
+ * Snitt och spann i kcal för en hel dag med de publicerade recepten (guiden
+ * "Så använder du recepten"). Null om någon måltid saknar recept.
+ */
+export async function getDayKcalSpan(): Promise<DayKcalSpan | null> {
+  const recipes = await prisma.recipe.findMany({
+    where: { published: true },
+    select: { meal: true, kcal: true },
+  });
+  return dayKcalSpan(recipes);
 }
 
 /**

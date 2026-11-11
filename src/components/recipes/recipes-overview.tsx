@@ -8,6 +8,7 @@ import {
   RECIPE_GUIDES,
   RECIPE_USAGE_GUIDE,
 } from "@/components/recipes/recipe-guides-content";
+import { dayKcalSpanText, type DayKcalSpan } from "@/lib/rules/day-kcal";
 import { DATA_CONTROLLER } from "@/lib/schemas/legal";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
@@ -19,6 +20,8 @@ type RecipesOverviewProps = {
   meal: Meal | undefined;
   /** Platsen i veckan man väljer ett recept till, från Lägg till/Byt. */
   target?: WeekTarget;
+  /** Snitt och spann i kcal för en hel dag, till guiden. Null = inget stycke. */
+  daySpan: DayKcalSpan | null;
 };
 
 /** /recept: guiden, filtret per måltid, receptkorten och fler guider (som v1). */
@@ -26,7 +29,21 @@ export function RecipesOverview({
   recipes,
   meal,
   target,
+  daySpan,
 }: RecipesOverviewProps) {
+  // Stycket om en hel dag kommer efter guidens första stycke (om kcal och portioner).
+  const [firstParagraph, ...otherParagraphs] = RECIPE_USAGE_GUIDE.paragraphs;
+  const usageGuide = daySpan
+    ? {
+        ...RECIPE_USAGE_GUIDE,
+        paragraphs: [
+          firstParagraph,
+          dayKcalSpanText(daySpan),
+          ...otherParagraphs,
+        ],
+      }
+    : RECIPE_USAGE_GUIDE;
+
   return (
     <main className="flex-1">
       {/* Mörk i båda lägena, som v1:s sidhuvud. */}
@@ -43,7 +60,7 @@ export function RecipesOverview({
           {target ? (
             <WeekTargetBanner target={target} />
           ) : (
-            <RecipeGuide {...RECIPE_USAGE_GUIDE} />
+            <RecipeGuide {...usageGuide} />
           )}
         </div>
 

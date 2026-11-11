@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { RecipesOverview } from "@/components/recipes/recipes-overview";
 import { weekTargetSchema } from "@/lib/schemas/meal-plan";
 import { mealFilterSchema } from "@/lib/schemas/recipe";
-import { listPublishedRecipes } from "@/lib/services/recipes";
+import { getDayKcalSpan, listPublishedRecipes } from "@/lib/services/recipes";
 
 export const metadata: Metadata = {
   title: "Recept – Workeatout",
@@ -20,7 +20,18 @@ export default async function RecipesPage({
   const meal = mealFilterSchema.parse(maltid);
   const target = weekTargetSchema.parse({ dag, plats });
 
-  const recipes = await listPublishedRecipes(meal);
+  // Guiden (med dagens kcal-spann) visas bara när man inte väljer till veckan.
+  const [recipes, daySpan] = await Promise.all([
+    listPublishedRecipes(meal),
+    target ? null : getDayKcalSpan(),
+  ]);
 
-  return <RecipesOverview recipes={recipes} meal={meal} target={target} />;
+  return (
+    <RecipesOverview
+      recipes={recipes}
+      meal={meal}
+      target={target}
+      daySpan={daySpan}
+    />
+  );
 }
