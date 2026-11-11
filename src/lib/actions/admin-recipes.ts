@@ -23,8 +23,8 @@ import * as adminRecipes from "@/lib/services/admin-recipes";
 import { requireAdmin } from "@/lib/session";
 
 // Recept i admin (/admin/recept). Varje action kräver admin – inte bara
-// sidan (admin-guard.test.ts kontrollerar det). Bilden sparas för sig
-// (admin-recipe-images.ts).
+// sidan (admin-guard.test.ts kontrollerar det). Bilden sparas med receptet
+// (imageKey) – den har laddats upp till UploadThing från formuläret innan.
 //
 // Ordning: 1) admin, 2) zod, 3) service, 4) revalidatePath.
 

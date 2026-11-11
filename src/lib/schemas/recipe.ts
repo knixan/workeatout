@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { Meal } from "@/generated/prisma/enums";
 import { recipeIngredientSchema } from "@/lib/schemas/ingredient";
+import { uploadKeySchema } from "@/lib/schemas/upload";
 
 export { Meal };
 
@@ -89,6 +90,12 @@ export const recipeSchema = z
         `Instruktionerna får vara högst ${RECIPE_INSTRUCTIONS_MAX} tecken`,
       ),
     published: z.boolean().default(false),
+    /**
+     * Bilden: en fil som laddats upp i formuläret (tabellen Upload). Null =
+     * ingen egen bild – receptet visar måltidens bild. Servern kontrollerar
+     * att filen är registrerad och inte används av ett annat recept.
+     */
+    imageKey: uploadKeySchema.nullable().default(null),
     ingredients: z
       .array(recipeIngredientSchema)
       .min(1, "Lägg till minst en ingrediens")
@@ -136,6 +143,8 @@ export const RECIPE_ERRORS = {
     "En av ingredienserna finns inte längre. Ladda om sidan och välj den igen.",
   inMenu:
     "Receptet finns i en veckomeny och kan inte raderas. Avpublicera det i stället.",
+  imageNotFound: "Bilden hittades inte. Ladda upp den igen.",
+  imageInUse: "Bilden används redan av ett annat recept – ladda upp en egen",
 } as const;
 
 export type RecipeError = keyof typeof RECIPE_ERRORS;

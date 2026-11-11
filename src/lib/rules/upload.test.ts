@@ -7,8 +7,7 @@ import {
 } from "@/lib/rules/upload";
 import {
   RECIPE_IMAGE_MAX_BYTES,
-  removeRecipeImageSchema,
-  setRecipeImageSchema,
+  discardUploadSchema,
   uploadKeySchema,
 } from "@/lib/schemas/upload";
 
@@ -98,13 +97,9 @@ describe("uploadErrorMessage", () => {
 });
 
 describe("scheman för receptbilder", () => {
-  it("godkänner en nyckel och ett recept-id", () => {
-    expect(
-      setRecipeImageSchema.safeParse({ recipeId: "r1", key: KEY }).success,
-    ).toBe(true);
-    expect(removeRecipeImageSchema.safeParse({ recipeId: "r1" }).success).toBe(
-      true,
-    );
+  it("godkänner UploadThings nyckel", () => {
+    expect(uploadKeySchema.safeParse(KEY).success).toBe(true);
+    expect(discardUploadSchema.safeParse({ key: KEY }).success).toBe(true);
   });
 
   it("stoppar nycklar som inte kan vara UploadThings", () => {
@@ -119,10 +114,7 @@ describe("scheman för receptbilder", () => {
     }
   });
 
-  it("kräver ett recept-id", () => {
-    expect(setRecipeImageSchema.safeParse({ key: KEY }).success).toBe(false);
-    expect(removeRecipeImageSchema.safeParse({ recipeId: "" }).success).toBe(
-      false,
-    );
+  it("kräver en nyckel för att släppa en bild", () => {
+    expect(discardUploadSchema.safeParse({}).success).toBe(false);
   });
 });

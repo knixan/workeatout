@@ -7,6 +7,10 @@ import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { IngredientFormDialog } from "@/components/admin/ingredient-form-dialog";
 import { IngredientPickerDialog } from "@/components/admin/ingredient-picker-dialog";
 import {
+  RecipeImageField,
+  type RecipeImageValue,
+} from "@/components/admin/recipe-image-field";
+import {
   RecipeIngredientRow,
   type IngredientRowValue,
 } from "@/components/admin/recipe-ingredient-row";
@@ -42,6 +46,7 @@ import {
   RECIPE_INSTRUCTIONS_MAX,
   RECIPE_TITLE_MAX,
   recipeSchema,
+  type Meal,
   type RecipeInput,
 } from "@/lib/schemas/recipe";
 import type { AdminRecipeDetail } from "@/lib/services/admin-recipes";
@@ -70,9 +75,10 @@ function amountText(amount: string | null): string {
 }
 
 /**
- * Skapa eller ändra ett recept: titel, adress, måltid, tid, ingredienser,
- * Gör så här och näringsvärden. Samma zod-schema som servern (recipeSchema),
- * så att felen syns direkt under fälten. Servern kontrollerar allt igen.
+ * Skapa eller ändra ett recept: titel, adress, måltid, tid, bild,
+ * ingredienser, Gör så här och näringsvärden. Samma zod-schema som servern
+ * (recipeSchema), så att felen syns direkt under fälten. Servern kontrollerar
+ * allt igen.
  */
 export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
   const router = useRouter();
@@ -86,6 +92,18 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
   // Ett befintligt behåller sin – annars slutar delade länkar att fungera.
   const [slugEdited, setSlugEdited] = useState(editing);
   const [published, setPublished] = useState(false);
+  // Måltiden följs bara för bilden: utan egen bild visas måltidens.
+  const [meal, setMeal] = useState<Meal | null>(recipe?.meal ?? null);
+
+  const [image, setImage] = useState<RecipeImageValue>(
+    recipe?.imageKey && recipe.imageUrl
+      ? { key: recipe.imageKey, url: recipe.imageUrl }
+      : null,
+  );
+  // Bilden som är sparad på receptet. En annan bild i formuläret är osparad
+  // och raderas om admin byter den igen (RecipeImageField).
+  const [savedImageKey, setSavedImageKey] = useState(recipe?.imageKey ?? null);
+  const [uploading, setUploading] = useState(false);
 
   // Nycklar för React: de sparade raderna har varsin ingrediens (unik i
   // receptet), nya rader får ett löpnummer när de läggs till.
@@ -180,6 +198,9 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (uploading) {
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const input = {
       title,
@@ -192,6 +213,7 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
       carbs: data.get("carbs"),
       fat: data.get("fat"),
       published,
+      imageKey: image?.key ?? null,
       ingredients: rows.map(({ ingredientId, amount, note }) => ({
         ingredientId,
         amount,
@@ -234,7 +256,9 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
         // updateRecipeSchema tar bort published – publiceringen har en egen knapp.
         const result = await updateRecipe({ ...parsed.data, id: recipe.id });
         notifyResult(result);
-        if (!result.ok && result.error === RECIPE_ERRORS.slugTaken) {
+        if (result.ok) {
+          setSavedImageKey(parsed.data.imageKey);
+        } else if (result.error === RECIPE_ERRORS.slugTaken) {
           setErrors({ slug: result.error });
         }
         return;
@@ -243,7 +267,8 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
       const result = await createRecipe(parsed.data);
       notifyResult(result);
       if (result.ok) {
-        // Vidare till receptet, där bilden läggs till.
+        // Bilden är sparad – den ska inte raderas när formuläret byter sida.
+        setSavedImageKey(parsed.data.imageKey);
         router.replace(adminRecipePath(result.data.id));
       } else if (result.error === RECIPE_ERRORS.slugTaken) {
         setErrors({ slug: result.error });
@@ -305,6 +330,9 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
                   : [{ value: "", label: "Välj måltid" }, ...MEAL_OPTIONS]
               }
               defaultValue={recipe?.meal ?? ""}
+              onChange={(event) =>
+                setMeal(MEALS.find((m) => m === event.target.value) ?? null)
+              }
               required
               error={errors.meal}
             />
@@ -320,6 +348,15 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
             />
           </div>
         </section>
+
+        <RecipeImageField
+          value={image}
+          savedKey={savedImageKey}
+          onChange={setImage}
+          meal={meal}
+          disabled={pending}
+          onUploadingChange={setUploading}
+        />
 
         <section aria-labelledby={ingredientsHeadingId}>
           <h2
@@ -459,8 +496,7 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
                 Publicera direkt
               </FieldLabel>
               <FieldDescription className="text-sm">
-                Annars syns receptet bara i admin tills du publicerar det. Lägg
-                gärna till en bild först.
+                Annars syns receptet bara i admin tills du publicerar det.
               </FieldDescription>
             </FieldContent>
           </Field>
@@ -468,6 +504,8 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
 
         <SubmitButton
           pending={pending}
+          // Vänta på bilden – annars sparas receptet utan den.
+          disabled={pending || uploading}
           pendingText="Sparar …"
           className="sm:w-auto sm:self-start sm:px-8"
         >

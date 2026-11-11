@@ -1,14 +1,10 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { RecipeForm } from "@/components/admin/recipe-form";
-import { RecipeImageUpload } from "@/components/admin/recipe-image-upload";
 import { RecipeStatusActions } from "@/components/admin/recipe-status-actions";
-import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { ROUTES, recipePath } from "@/lib/routes";
-import { RECIPE_IMAGE_HINT } from "@/lib/schemas/upload";
 import type { AdminRecipeDetail } from "@/lib/services/admin-recipes";
 import type { IngredientOption } from "@/lib/services/ingredients";
 
@@ -21,8 +17,8 @@ const sectionClass = "rounded-xl border border-border bg-card p-4 sm:p-6";
 const headingClass = "font-heading text-lg font-semibold";
 
 /**
- * /admin/recept/<id>: bild, publicering och formuläret. Bilden och
- * publiceringen sparas direkt, var för sig – formuläret sparas med sin knapp.
+ * /admin/recept/<id>: publicering och formuläret. Publiceringen sparas
+ * direkt – formuläret (med bilden) sparas med sin knapp.
  */
 export function AdminRecipeEdit({ recipe, ingredients }: AdminRecipeEditProps) {
   return (
@@ -45,46 +41,19 @@ export function AdminRecipeEdit({ recipe, ingredients }: AdminRecipeEditProps) {
       />
 
       <div className="flex flex-col gap-6">
-        <div className="grid gap-6 md:grid-cols-2">
-          <section aria-labelledby="bild" className={sectionClass}>
-            <h2 id="bild" className={headingClass}>
-              Bild
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {RECIPE_IMAGE_HINT}. Utan egen bild visas måltidens bild.
-            </p>
-            <div className="relative mt-3 aspect-video overflow-hidden rounded-lg bg-surface-3">
-              <Image
-                src={recipeImageSrc(recipe)}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 400px, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="mt-3">
-              <RecipeImageUpload
-                recipeId={recipe.id}
-                recipeTitle={recipe.title}
-                hasImage={recipe.imageUrl !== null}
-              />
-            </div>
-          </section>
+        <section aria-labelledby="status" className={sectionClass}>
+          <h2 id="status" className={`${headingClass} mb-3`}>
+            Status
+          </h2>
+          <RecipeStatusActions
+            recipeId={recipe.id}
+            title={recipe.title}
+            published={recipe.published}
+            inMenu={recipe.inMenu}
+          />
+        </section>
 
-          <section aria-labelledby="status" className={sectionClass}>
-            <h2 id="status" className={`${headingClass} mb-3`}>
-              Status
-            </h2>
-            <RecipeStatusActions
-              recipeId={recipe.id}
-              title={recipe.title}
-              published={recipe.published}
-              inMenu={recipe.inMenu}
-            />
-          </section>
-        </div>
-
-        {/* Formulärets avsnitt har egna rubriker (h2). */}
+        {/* Formulärets avsnitt (även bilden) har egna rubriker (h2). */}
         <div className={sectionClass}>
           <RecipeForm recipe={recipe} ingredients={ingredients} />
         </div>
@@ -97,15 +66,12 @@ type AdminRecipeNewProps = {
   ingredients: IngredientOption[];
 };
 
-/** /admin/recept/nytt: formuläret. Bilden läggs till när receptet är skapat. */
+/** /admin/recept/nytt: formuläret, med bilden. */
 export function AdminRecipeNew({ ingredients }: AdminRecipeNewProps) {
   return (
     <>
       <BackLink />
-      <AdminPageHeader
-        title="Nytt recept"
-        description="Bilden lägger du till när receptet är skapat."
-      />
+      <AdminPageHeader title="Nytt recept" />
       <div className={sectionClass}>
         <RecipeForm ingredients={ingredients} />
       </div>

@@ -63,3 +63,33 @@ export async function deleteUnusedUpload(key: string): Promise<void> {
     console.error(`Kunde inte radera uppladdad fil ${key} hos UploadThing`);
   }
 }
+
+/** Hur länge en uppladdad fil får vänta på att receptformuläret sparas. */
+const ABANDONED_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Raderar filer som laddats upp i receptformuläret men aldrig sparats på ett
+ * recept (admin stängde fliken). Bara filer äldre än ett dygn – en admin som
+ * håller på med ett recept just nu ska inte bli av med sin bild. Anropas när
+ * ett recept sparas, några filer åt gången. Kastar aldrig.
+ */
+export async function deleteAbandonedUploads(): Promise<void> {
+  let uploads: { key: string }[];
+  try {
+    uploads = await prisma.upload.findMany({
+      where: {
+        recipe: null,
+        createdAt: { lt: new Date(Date.now() - ABANDONED_AFTER_MS) },
+      },
+      select: { key: true },
+      orderBy: { createdAt: "asc" },
+      take: 10,
+    });
+  } catch {
+    console.error("Kunde inte hämta övergivna uppladdningar");
+    return;
+  }
+  for (const { key } of uploads) {
+    await deleteUnusedUpload(key);
+  }
+}

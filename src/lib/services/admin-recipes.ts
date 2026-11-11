@@ -14,7 +14,10 @@ import {
   type RecipeError,
   type RecipeInput,
 } from "@/lib/schemas/recipe";
-import { deleteUnusedUpload } from "@/lib/services/uploads";
+import {
+  deleteAbandonedUploads,
+  deleteUnusedUpload,
+} from "@/lib/services/uploads";
 
 // Recepten i admin – alla, även opublicerade. Recept är gemensamt innehåll,
 // inte användardata – därför tar funktionerna inget userId. Anroparen
@@ -43,6 +46,8 @@ export type AdminRecipeIngredient = {
 
 /** Det formuläret för att ändra ett recept behöver. */
 export type AdminRecipeDetail = AdminRecipe & {
+  /** Bildens nyckel i Upload, eller null (måltidens bild). */
+  imageKey: string | null;
   prepTimeMinutes: number;
   instructions: string;
   kcal: number;
@@ -120,6 +125,7 @@ export async function getAdminRecipe(
       title: true,
       meal: true,
       published: true,
+      imageKey: true,
       image: { select: { url: true } },
       prepTimeMinutes: true,
       instructions: true,
@@ -204,16 +210,46 @@ async function toIngredientRows(
   return { ok: true, rows: result };
 }
 
+/**
+ * Kontrollerar bilden innan den sparas: filen ska finnas i Upload och inte
+ * vara ett annat recepts bild. Databasen stoppar samma sak (främmande nyckel,
+ * unik) om två admins hinner emellan – då ger toRecipeError felet.
+ */
+async function checkImage(
+  key: string | null,
+  recipeId?: string,
+): Promise<RecipeError | null> {
+  if (key === null) {
+    return null;
+  }
+  const upload = await prisma.upload.findUnique({
+    where: { key },
+    select: { recipe: { select: { id: true } } },
+  });
+  if (!upload) {
+    return "imageNotFound";
+  }
+  if (upload.recipe && upload.recipe.id !== recipeId) {
+    return "imageInUse";
+  }
+  return null;
+}
+
+/** Gäller felet kolumnen imageKey? Prisma lägger kolumnen i meta. */
+function isImageKeyError(error: Prisma.PrismaClientKnownRequestError) {
+  return JSON.stringify(error.meta ?? {}).includes("imageKey");
+}
+
 /** Översätter databasens fel till sådant admin kan åtgärda. Annars kastas felet vidare. */
 function toRecipeError(error: unknown): RecipeError {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    // Unik: adressen (slug) används redan.
+    // Unik: bilden används redan av ett annat recept, eller adressen (slug).
     if (error.code === "P2002") {
-      return "slugTaken";
+      return isImageKeyError(error) ? "imageInUse" : "slugTaken";
     }
-    // Främmande nyckel: en ingrediens finns inte (längre).
+    // Främmande nyckel: bilden eller en ingrediens finns inte (längre).
     if (error.code === "P2003") {
-      return "ingredientNotFound";
+      return isImageKeyError(error) ? "imageNotFound" : "ingredientNotFound";
     }
   }
   throw error;
@@ -231,13 +267,14 @@ function recipeColumns(input: Omit<RecipeInput, "published">) {
     protein: input.protein,
     carbs: input.carbs,
     fat: input.fat,
+    imageKey: input.imageKey,
   };
 }
 
 /**
- * Skapar ett recept med ingredienser. Bilden läggs till efteråt, när
- * receptet finns (setRecipeImage) – då blir ingen uppladdad fil kvar utan
- * recept om admin avbryter.
+ * Skapar ett recept med ingredienser och bild. Bilden har laddats upp i
+ * formuläret innan – avbryter admin blir filen kvar utan recept tills
+ * deleteAbandonedUploads städar bort den.
  */
 export async function createRecipe(
   input: RecipeInput,
@@ -245,6 +282,10 @@ export async function createRecipe(
   const checked = await toIngredientRows(input.ingredients);
   if (!checked.ok) {
     return checked;
+  }
+  const imageError = await checkImage(input.imageKey);
+  if (imageError) {
+    return { ok: false, error: imageError };
   }
 
   try {
@@ -256,6 +297,7 @@ export async function createRecipe(
       },
       select: { id: true },
     });
+    await deleteAbandonedUploads();
     return { ok: true, id: recipe.id };
   } catch (error) {
     return { ok: false, error: toRecipeError(error) };
@@ -263,9 +305,9 @@ export async function createRecipe(
 }
 
 /**
- * Ändrar ett recept och byter alla dess ingrediensrader – i en transaktion,
- * så att receptet aldrig sparas halvt. Publiceringen ändras inte här
- * (setRecipePublished).
+ * Ändrar ett recept, dess bild och alla dess ingrediensrader – i en
+ * transaktion, så att receptet aldrig sparas halvt. En bild som byts ut
+ * raderas efteråt. Publiceringen ändras inte här (setRecipePublished).
  */
 export async function updateRecipe(
   id: string,
@@ -275,26 +317,50 @@ export async function updateRecipe(
   if (!checked.ok) {
     return checked;
   }
+  const imageError = await checkImage(input.imageKey, id);
+  if (imageError) {
+    return { ok: false, error: imageError };
+  }
 
+  let saved: { oldImageKey: string | null } | null;
   try {
-    const found = await prisma.$transaction(async (tx) => {
-      const { count } = await tx.recipe.updateMany({
+    saved = await prisma.$transaction(async (tx) => {
+      const recipe = await tx.recipe.findUnique({
         where: { id },
+        select: { imageKey: true },
+      });
+      if (!recipe) {
+        return null;
+      }
+      // Villkoret på den gamla bilden ligger i UPDATE-frågan: har någon annan
+      // hunnit byta bild raderas aldrig deras nya bild av misstag.
+      const { count } = await tx.recipe.updateMany({
+        where: { id, imageKey: recipe.imageKey },
         data: recipeColumns(input),
       });
       if (count === 0) {
-        return false;
+        return null;
       }
       await tx.recipeIngredient.deleteMany({ where: { recipeId: id } });
       await tx.recipeIngredient.createMany({
         data: checked.rows.map((row) => ({ ...row, recipeId: id })),
       });
-      return true;
+      return { oldImageKey: recipe.imageKey };
     });
-    return found ? { ok: true, id } : { ok: false, error: "notFound" };
   } catch (error) {
     return { ok: false, error: toRecipeError(error) };
   }
+  if (!saved) {
+    return { ok: false, error: "notFound" };
+  }
+
+  // Efter transaktionen – en fil hos UploadThing går inte att rulla tillbaka.
+  const { oldImageKey } = saved;
+  if (oldImageKey && oldImageKey !== input.imageKey) {
+    await deleteUnusedUpload(oldImageKey);
+  }
+  await deleteAbandonedUploads();
+  return { ok: true, id };
 }
 
 /** Publicerar eller avpublicerar. Ett avpublicerat recept ligger kvar i menyerna. */

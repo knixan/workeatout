@@ -109,6 +109,23 @@ describe("recipeSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("har ingen bild som standard och godkänner en uppladdad bild", () => {
+    expect(recipeSchema.parse(kanelgrot).imageKey).toBeNull();
+    const key = "Hn3kVb9XqL2pZy7RtA1cW8sFgD4mJ6uE0oKiNxYvBlQhPa5T";
+    expect(recipeSchema.parse({ ...kanelgrot, imageKey: key }).imageKey).toBe(
+      key,
+    );
+  });
+
+  it("underkänner en bild som inte är en UploadThing-nyckel", () => {
+    expect(
+      recipeSchema.safeParse({
+        ...kanelgrot,
+        imageKey: "https://exempel.se/bild.jpg",
+      }).success,
+    ).toBe(false);
+  });
+
   it("underkänner en måltid som inte finns", () => {
     expect(
       recipeSchema.safeParse({ ...kanelgrot, meal: "brunch" }).success,

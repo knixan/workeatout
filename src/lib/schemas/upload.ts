@@ -24,29 +24,11 @@ export const uploadKeySchema = z
   .string("Bilden saknas")
   .regex(/^[A-Za-z0-9_-]{1,200}$/, "Bilden saknas");
 
-const recipeIdSchema = z
-  .string("Receptet finns inte")
-  .min(1, "Receptet finns inte");
-
-/** Byt receptets bild till en fil som just laddats upp. */
-export const setRecipeImageSchema = z.object({
-  recipeId: recipeIdSchema,
+/**
+ * Släpp en bild som laddats upp i receptformuläret men aldrig sparats (admin
+ * valde en annan eller tog bort den). Servern raderar bara filer som inget
+ * recept använder.
+ */
+export const discardUploadSchema = z.object({
   key: uploadKeySchema,
 });
-
-export type SetRecipeImageInput = z.infer<typeof setRecipeImageSchema>;
-
-/** Ta bort receptets bild (receptet visar då måltidens bild). */
-export const removeRecipeImageSchema = z.object({
-  recipeId: recipeIdSchema,
-});
-
-/** Fel vid byte av bild som admin kan åtgärda. */
-export const RECIPE_IMAGE_ERRORS = {
-  recipeNotFound: "Receptet finns inte längre. Ladda om sidan.",
-  uploadNotFound: "Bilden hittades inte. Ladda upp den igen.",
-  uploadInUse: "Bilden används redan av ett annat recept",
-  conflict: "Bilden ändrades samtidigt av någon annan. Ladda om sidan.",
-} as const;
-
-export type RecipeImageError = keyof typeof RECIPE_IMAGE_ERRORS;
