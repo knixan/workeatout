@@ -36,6 +36,9 @@ export const ROUTES = {
   training: "/traning",
   terms: "/villkor",
   privacy: "/integritet",
+  /** Artiklarna. Sammanfattningarna ligger på startsidan. */
+  kcalArticle: "/artiklar/vad-ar-en-kcal",
+  trainingArticle: "/artiklar/vad-hander-nar-vi-tranar",
 } as const;
 
 /** Platsen i veckan som `?dag=2&plats=frukost`, eller ingenting. */

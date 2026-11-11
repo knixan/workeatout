@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ArticlesSection } from "@/components/landing/articles-section";
 import { Hero } from "@/components/landing/hero";
 import { MealsSection } from "@/components/landing/meals-section";
 import { TrainingSection } from "@/components/landing/training-section";
@@ -28,6 +29,7 @@ export default async function HomePage() {
   return (
     <main className="flex-1">
       <Hero signedIn={session !== null} />
+      <ArticlesSection />
       <MealsSection />
       <TrainingSection />
     </main>
