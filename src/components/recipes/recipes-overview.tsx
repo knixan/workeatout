@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 
+import { EnergyNeedsGuide } from "@/components/recipes/energy-needs-guide";
 import { MealFilter } from "@/components/recipes/meal-filter";
 import { WeekTargetBanner } from "@/components/recipes/week-target-banner";
 import { RecipeCard } from "@/components/recipes/recipe-card";
@@ -55,12 +56,15 @@ export function RecipesOverview({
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-        {/* Kommer man från veckan vill man välja ett recept – guiden är i vägen. */}
-        <div className="mx-auto mb-8 max-w-3xl">
+        {/* Kommer man från veckan vill man välja ett recept – guiderna är i vägen. */}
+        <div className="mx-auto mb-8 flex max-w-3xl flex-col gap-4">
           {target ? (
             <WeekTargetBanner target={target} />
           ) : (
-            <RecipeGuide {...usageGuide} />
+            <>
+              <RecipeGuide {...usageGuide} />
+              <EnergyNeedsGuide />
+            </>
           )}
         </div>
 

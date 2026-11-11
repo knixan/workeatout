@@ -44,3 +44,34 @@ export const RECIPE_GUIDES: readonly RecipeGuide[] = [
     ],
   },
 ];
+
+/**
+ * Riktvärden för energi per dag, efter "Så använder du recepten".
+ * "Behålla vikten" bygger på NNR 2023 (referensvärden för energi, PAL 1,6,
+ * vuxna 18–70 år): kvinnor ca 1 960–2 250 kcal, män ca 2 410–2 820 kcal.
+ * "Gå ner" är ca 300–500 kcal under, "gå upp" ca 250–500 kcal över.
+ * Ändras referensvärdena, räkna om tabellen.
+ */
+export const ENERGY_NEEDS_GUIDE = {
+  title: "Hur mycket energi behöver du?",
+  intro: [
+    "Hur mycket energi du behöver beror på vikt, längd, ålder och hur mycket du rör dig, så det kan skilja flera hundra kcal mellan två personer. Värdena nedan är grova riktvärden för vuxna med måttlig aktivitet, alltså vardagsrörelse och träning några gånger i veckan.",
+  ],
+  rows: [
+    { goal: "Gå ner i vikt", women: "1 600–1 900", men: "2 000–2 400" },
+    { goal: "Behålla vikten", women: "2 000–2 300", men: "2 400–2 800" },
+    { goal: "Gå upp lite", women: "2 300–2 700", men: "2 700–3 200" },
+  ],
+  notes: [
+    "För många kvinnor stämmer ca 1 800 kcal om man vill gå ner i vikt. Män behöver ungefär 400–600 kcal mer per dag i alla tre fallen.",
+    "Att gå ner i vikt brukar räknas som ett underskott på ca 300–500 kcal per dag jämfört med det man behöver för att behålla vikten. Det ger ungefär 0,25–0,5 kg i veckan.",
+    "Att gå upp lite, till exempel i muskler tillsammans med styrketräning, brukar räknas som ett överskott på ca 250–500 kcal per dag.",
+    "Den som sitter still mycket hamnar i nedre delen av spannen. Den som tränar hårt eller har ett fysiskt jobb hamnar i övre delen, eller över.",
+    "Behöver du få i dig mer energi kan du ta en proteindrink före och efter träningen. Det är ett enkelt sätt att få i sig mer kcal och protein utan att äta större portioner.",
+    "För en egen uppskattning finns formler som Mifflin–St Jeor, som räknar med vikt, längd, ålder, kön och aktivitetsnivå.",
+  ],
+  source: {
+    label: "Nordiska näringsrekommendationer (NNR 2023) hos Livsmedelsverket",
+    url: "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/naringsrekommendationer",
+  },
+} as const;
