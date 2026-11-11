@@ -35,6 +35,11 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        <p className="mx-auto mb-8 max-w-3xl rounded-xl border border-border-strong bg-surface-2 p-4 text-center">
+          De här träningsuppläggen är tillfälliga. Fler upplägg kommer inom
+          kort.
+        </p>
+
         <div className="mx-auto mb-8 max-w-3xl">
           <Guide {...TRAINING_USAGE_GUIDE} />
         </div>
