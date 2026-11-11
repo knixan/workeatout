@@ -1,8 +1,20 @@
 # Workeatout
 
-Träning och kost i en app: välj träningsupplägg och kost för veckan och få en veckomeny och en inköpslista. Byggs som en PWA.
+Kost och träning i en app. Medlemmen väljer recept till sin meny för 1–7 dagar och får en sammanräknad inköpslista och en ungefärlig kcal-sammanställning per dag. En admin lägger till recept och ingredienser och ser medlemmarna. Träningsprogrammen är tills vidare hårdkodade från v1. Webben byggs som en PWA först.
 
-Next.js 16 · Prisma 7 (PostgreSQL/Neon) · better-auth · shadcn/Tailwind v4 · zod · Resend
+Next.js 16 · React 19 · Prisma 7 (PostgreSQL/Neon) · better-auth 1.7 · shadcn (Base UI) / Tailwind v4 · zod 4 · Resend · UploadThing · Vitest
+
+## Vad finns
+
+| Del     | Sidor                                                                       |
+| ------- | --------------------------------------------------------------------------- |
+| Publikt | Startsidan, `/recept` (filter, recept i dialog), `/traning`, `/artiklar/…`  |
+| Konto   | `/registrera`, `/logga-in`, e-postverifiering, glömt/återställ lösenord     |
+| Medlem  | `/vecka` (menyn), `/inkopslista`, `/konto` (namn, lösenord, radera konto)   |
+| Admin   | `/admin`: recept (skapa, ändra, avpublicera, bild), ingredienser, medlemmar |
+| Juridik | `/integritet`, `/villkor`                                                   |
+
+Inköpslistan räknas fram från menyn varje gång (en rad per ingrediens, grupperad per kategori). Det enda som sparas är medlemmens val: plockad, har hemma och egen mängd.
 
 ## Kom igång
 
@@ -10,7 +22,7 @@ Next.js 16 · Prisma 7 (PostgreSQL/Neon) · better-auth · shadcn/Tailwind v4 ·
 pnpm install
 cp .env.example .env    # fyll i värdena (se nedan)
 pnpm db:migrate
-pnpm db:seed            # v1:s recept och ingredienser (skapar bara det som saknas)
+pnpm db:seed            # recept och ingredienser (skapar bara det som saknas)
 pnpm dev                # http://localhost:3000
 ```
 
@@ -18,38 +30,55 @@ pnpm dev                # http://localhost:3000
 
 | Variabel             | Vad                                                                          |
 | -------------------- | ---------------------------------------------------------------------------- |
-| `DATABASE_URL`       | Neon, pooled-anslutning (`-pooler` i värdnamnet) – appen                     |
-| `DIRECT_URL`         | Neon, direkt anslutning – Prisma CLI (migreringar)                           |
+| `DATABASE_URL`       | Neon, pooled-anslutning (`-pooler` i värdnamnet), används av appen           |
+| `DIRECT_URL`         | Neon, direkt anslutning, används av Prisma CLI (migreringar och seed)        |
 | `BETTER_AUTH_SECRET` | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö |
 | `BETTER_AUTH_URL`    | better-auth: appens adress, t.ex. `http://localhost:3000`                    |
 | `RESEND_API_KEY`     | Resend: API-nyckel med bara "Sending access" för domänen                     |
 | `EMAIL_FROM`         | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                        |
 | `UPLOADTHING_TOKEN`  | UploadThing (receptbilder): token från dashboarden under API Keys            |
 
-Fler läggs till här, i `.env.example` och i `src/lib/env.ts` när de behövs.
+Nya variabler läggs till här, i `.env.example`, i `src/lib/env.ts` och som platshållare i `.github/workflows/ci.yml`.
 
 ## Första admin
 
-Rollerna är `user` (alla nya medlemmar) och `admin`. Rollen kan inte sättas vid registrering eller av användaren själv – den första admin skapas med better-auths CLI, mot databasen i `.env`:
+Rollerna är `user` (alla nya medlemmar) och `admin`. Rollen kan inte sättas vid registrering eller av användaren själv. Den första admin skapas med better-auths CLI, mot databasen i `.env`:
 
 ```bash
 pnpm dlx auth@1.7 create-admin --email du@exempel.se --name "Ditt namn" --role admin
 ```
 
-- Lösenordet frågas efter. Skriv det inte som `--password` – då hamnar det i skalhistoriken.
+- Lösenordet frågas efter. Skriv det inte som `--password`, då hamnar det i skalhistoriken.
 - E-posten blir verifierad direkt. Använd en adress som inte redan har ett konto.
 - Finns det redan användare frågar CLI:t om du är säker (`--yes` hoppar över frågan).
-- Ska en befintlig medlem bli admin: sätt `role` till `admin` i `pnpm db:studio`. Fler admins efter det kan en admin utse.
+- Ska en befintlig medlem bli admin: sätt `role` till `admin` i `pnpm db:studio`. Fler admins efter det kan en admin utse under `/admin/medlemmar`.
 
-Behörigheterna finns i `src/lib/rules/permissions.ts`. Admin kan inte impersonera medlemmar, byta deras lösenord eller e-post.
+Behörigheterna finns i `src/lib/rules/permissions.ts`. Admin kan inte impersonera medlemmar, byta deras lösenord eller e-post, och ser inte deras menyer.
 
 ## Kommandon
 
 ```bash
-pnpm dev | build | lint | typecheck | test | format
-pnpm db:generate | db:migrate | db:seed | db:studio
+pnpm dev | build | lint | typecheck | test | format | format:check
+pnpm db:generate | db:migrate | db:deploy | db:seed | db:studio
 ```
 
-**Seed** (`prisma/seed.ts`, data i `prisma/seed-data/`) skapar bara recept och ingredienser som saknas och ändrar aldrig befintliga rader. `pnpm db:seed -- --dry-run` visar vad som skulle skapas. Den körs aldrig automatiskt – mot produktion bara manuellt, med produktionens `DIRECT_URL`.
+- **Seed** (`prisma/seed.ts`, data i `prisma/seed-data/`) skapar bara recept och ingredienser som saknas och ändrar aldrig befintliga rader. `pnpm db:seed -- --dry-run` visar vad som skulle skapas. Den körs aldrig automatiskt. Mot produktion bara manuellt, med produktionens `DIRECT_URL`. När datan väl är inne ändras recept i admin, inte i seed-datan.
+- **Migreringar i produktion:** `pnpm db:deploy` (`prisma migrate deploy`).
+
+## Struktur
+
+```
+src/app/              sidor (route groups: (public), (member), (admin))
+src/components/       alla komponenter, per område (recipes/, week-plan/, shopping-list/, admin/ …)
+src/lib/services/     affärslogik mot databasen
+src/lib/actions/      server actions (session → zod → service → revalidate)
+src/lib/rules/        rena regler med tester (menyns dagar, inköpslista, kcal, behörighet)
+src/lib/schemas/      zod-scheman, delas av formulär och server
+prisma/               schema, migreringar, seed och seed-data
+```
+
+## CI och hosting
+
+GitHub Actions (`.github/workflows/ci.yml`) kör vid push och PR mot `main`: `format:check`, `lint`, `typecheck`, `test` och `build`, samt ett säkerhetsjobb (`prisma validate`, `pnpm audit --prod`, gitleaks). Appen körs på Vercel med databasen på Neon. Dependabot föreslår uppdateringar varje vecka (Prisma låst till 7.x).
 
 Regler för kod och AI-agenter: [AGENTS.md](AGENTS.md). Planering: [GitHub Project 19](https://github.com/users/knixan/projects/19/views/2).
