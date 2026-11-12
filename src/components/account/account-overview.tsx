@@ -1,6 +1,7 @@
 import { AccountSection } from "@/components/account/account-section";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
+import { DownloadDataLink } from "@/components/account/download-data-link";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { SignOutEverywhereButton } from "@/components/account/sign-out-everywhere-button";
@@ -38,6 +39,13 @@ export function AccountOverview({ name, email }: AccountOverviewProps) {
         description="Har du tappat bort en telefon eller loggat in på en dator som inte är din? Logga ut överallt – även här."
       >
         <SignOutEverywhereButton />
+      </AccountSection>
+
+      <AccountSection
+        title="Ladda ner mina uppgifter"
+        description="En fil med allt vi har sparat om dig: kontot, inloggningarna, veckomenyn och dina val i inköpslistan."
+      >
+        <DownloadDataLink />
       </AccountSection>
 
       <AccountSection

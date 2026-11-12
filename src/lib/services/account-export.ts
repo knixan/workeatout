@@ -1,0 +1,80 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import {
+  buildAccountExport,
+  type AccountExport,
+} from "@/lib/rules/account-export";
+
+// "Ladda ner mina uppgifter" (#43). En fråga, hittad på userId från sessionen,
+// med uttrycklig select: bara det filen visar. Aldrig lösenordshash (account),
+// sessionstoken, roll/spärr eller interna id. Innehållet är hälsorelaterat –
+// det loggas aldrig.
+
+/** Allt vi har sparat om användaren, eller null om kontot inte finns. */
+export async function getAccountExport(
+  userId: string,
+  exportedAt: Date = new Date(),
+): Promise<AccountExport | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      name: true,
+      email: true,
+      emailVerified: true,
+      createdAt: true,
+      sessions: {
+        select: {
+          createdAt: true,
+          updatedAt: true,
+          expiresAt: true,
+          ipAddress: true,
+          userAgent: true,
+        },
+      },
+      mealPlan: {
+        select: {
+          dayCount: true,
+          createdAt: true,
+          updatedAt: true,
+          entries: {
+            select: {
+              day: true,
+              slot: true,
+              recipe: { select: { title: true, kcal: true } },
+            },
+          },
+          itemStates: {
+            select: {
+              picked: true,
+              atHome: true,
+              customAmount: true,
+              ingredient: { select: { name: true, unit: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    return null;
+  }
+
+  const { sessions, mealPlan, ...account } = user;
+  return buildAccountExport(
+    {
+      user: account,
+      sessions,
+      mealPlan: mealPlan && {
+        ...mealPlan,
+        itemStates: mealPlan.itemStates.map((state) => ({
+          ...state,
+          customAmount:
+            state.customAmount === null ? null : state.customAmount.toString(),
+        })),
+      },
+    },
+    exportedAt,
+  );
+}

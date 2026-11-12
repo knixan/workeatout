@@ -1,0 +1,151 @@
+// "Ladda ner mina uppgifter" (#43, GDPR art. 15 och 20): allt vi har sparat
+// om användaren, som en JSON-fil som går att läsa och flytta. Regeln gör om
+// det servicen läst (getAccountExport) till filens innehåll. Varje fält i
+// filen väljs här uttryckligen – det som inte står här kommer aldrig med,
+// även om servicen skulle läsa mer (lösenordshash, sessionstoken, interna id).
+// Ny användardata → lägg till den här, i servicen och i integritetspolicyn.
+
+import { UNIT_LABELS, type Unit } from "@/lib/schemas/ingredient";
+import {
+  MEAL_SLOTS,
+  MEAL_SLOT_LABELS,
+  dayLabel,
+  type MealSlot,
+} from "@/lib/schemas/meal-plan";
+
+/** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
+export const ACCOUNT_EXPORT_VERSION = 1;
+
+/** Det servicen läser ur databasen. */
+export type AccountExportSource = {
+  user: {
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    createdAt: Date;
+  };
+  sessions: {
+    createdAt: Date;
+    updatedAt: Date;
+    expiresAt: Date;
+    ipAddress: string | null;
+    userAgent: string | null;
+  }[];
+  mealPlan: {
+    dayCount: number;
+    createdAt: Date;
+    updatedAt: Date;
+    entries: {
+      day: number;
+      slot: MealSlot;
+      recipe: { title: string; kcal: number };
+    }[];
+    itemStates: {
+      picked: boolean;
+      atHome: boolean;
+      /** Decimal som text, t.ex. "1.5". */
+      customAmount: string | null;
+      ingredient: { name: string; unit: Unit };
+    }[];
+  } | null;
+};
+
+/** Filens innehåll. Nycklarna är på svenska – filen ska gå att läsa. */
+export type AccountExport = {
+  tjanst: "Workeatout";
+  version: typeof ACCOUNT_EXPORT_VERSION;
+  exporterad: string;
+  konto: {
+    namn: string;
+    epost: string;
+    epostBekraftad: boolean;
+    registrerad: string;
+  };
+  inloggningar: {
+    inloggad: string;
+    senastAnvand: string;
+    gallerTill: string;
+    ipAdress: string | null;
+    webblasare: string | null;
+  }[];
+  veckomeny: {
+    antalDagar: number;
+    skapad: string;
+    andrad: string;
+    dagar: {
+      dag: string;
+      maltider: { maltid: string; recept: string; kcalCa: number }[];
+    }[];
+  } | null;
+  inkopslistansVal: {
+    ingrediens: string;
+    enhet: string;
+    plockad: boolean;
+    harHemma: boolean;
+    egenMangd: string | null;
+  }[];
+};
+
+/** Filens innehåll, med dagarna och måltiderna i samma ordning som i appen. */
+export function buildAccountExport(
+  source: AccountExportSource,
+  exportedAt: Date,
+): AccountExport {
+  const { user, sessions, mealPlan } = source;
+
+  return {
+    tjanst: "Workeatout",
+    version: ACCOUNT_EXPORT_VERSION,
+    exporterad: exportedAt.toISOString(),
+    konto: {
+      namn: user.name,
+      epost: user.email,
+      epostBekraftad: user.emailVerified,
+      registrerad: user.createdAt.toISOString(),
+    },
+    inloggningar: [...sessions]
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((session) => ({
+        inloggad: session.createdAt.toISOString(),
+        senastAnvand: session.updatedAt.toISOString(),
+        gallerTill: session.expiresAt.toISOString(),
+        ipAdress: session.ipAddress,
+        webblasare: session.userAgent,
+      })),
+    veckomeny: mealPlan && {
+      antalDagar: mealPlan.dayCount,
+      skapad: mealPlan.createdAt.toISOString(),
+      andrad: mealPlan.updatedAt.toISOString(),
+      dagar: Array.from({ length: mealPlan.dayCount }, (_, index) => {
+        const day = index + 1;
+        return {
+          dag: dayLabel(day),
+          maltider: mealPlan.entries
+            .filter((entry) => entry.day === day)
+            .sort(
+              (a, b) => MEAL_SLOTS.indexOf(a.slot) - MEAL_SLOTS.indexOf(b.slot),
+            )
+            .map((entry) => ({
+              maltid: MEAL_SLOT_LABELS[entry.slot],
+              recept: entry.recipe.title,
+              kcalCa: entry.recipe.kcal,
+            })),
+        };
+      }),
+    },
+    inkopslistansVal: (mealPlan?.itemStates ?? [])
+      .map((state) => ({
+        ingrediens: state.ingredient.name,
+        enhet: UNIT_LABELS[state.ingredient.unit],
+        plockad: state.picked,
+        harHemma: state.atHome,
+        egenMangd: state.customAmount,
+      }))
+      .sort((a, b) => a.ingrediens.localeCompare(b.ingrediens, "sv")),
+  };
+}
+
+/** "workeatout-mina-uppgifter-2026-11-12.json" (datum i UTC). */
+export function accountExportFileName(exportedAt: Date): string {
+  return `workeatout-mina-uppgifter-${exportedAt.toISOString().slice(0, 10)}.json`;
+}

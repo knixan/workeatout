@@ -1,0 +1,208 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  accountExportFileName,
+  buildAccountExport,
+  type AccountExportSource,
+} from "@/lib/rules/account-export";
+
+const exportedAt = new Date("2026-11-12T08:30:00Z");
+
+function source(
+  overrides: Partial<AccountExportSource> = {},
+): AccountExportSource {
+  return {
+    user: {
+      name: "Anna Andersson",
+      email: "anna@example.se",
+      emailVerified: true,
+      createdAt: new Date("2026-10-01T10:00:00Z"),
+    },
+    sessions: [],
+    mealPlan: null,
+    ...overrides,
+  };
+}
+
+describe("buildAccountExport", () => {
+  it("tar med kontot och när filen skapades", () => {
+    const result = buildAccountExport(source(), exportedAt);
+
+    expect(result).toEqual({
+      tjanst: "Workeatout",
+      version: 1,
+      exporterad: "2026-11-12T08:30:00.000Z",
+      konto: {
+        namn: "Anna Andersson",
+        epost: "anna@example.se",
+        epostBekraftad: true,
+        registrerad: "2026-10-01T10:00:00.000Z",
+      },
+      inloggningar: [],
+      veckomeny: null,
+      inkopslistansVal: [],
+    });
+  });
+
+  it("tar med inloggningarna, äldst först, utan token eller id", () => {
+    const newer = {
+      createdAt: new Date("2026-11-10T12:00:00Z"),
+      updatedAt: new Date("2026-11-11T12:00:00Z"),
+      expiresAt: new Date("2026-11-18T12:00:00Z"),
+      ipAddress: "203.0.113.7",
+      userAgent: "Telefonens webbläsare",
+    };
+    const older = {
+      ...newer,
+      createdAt: new Date("2026-11-01T12:00:00Z"),
+      ipAddress: null,
+      userAgent: null,
+    };
+
+    const result = buildAccountExport(
+      source({ sessions: [newer, older] }),
+      exportedAt,
+    );
+
+    expect(result.inloggningar).toEqual([
+      {
+        inloggad: "2026-11-01T12:00:00.000Z",
+        senastAnvand: "2026-11-11T12:00:00.000Z",
+        gallerTill: "2026-11-18T12:00:00.000Z",
+        ipAdress: null,
+        webblasare: null,
+      },
+      {
+        inloggad: "2026-11-10T12:00:00.000Z",
+        senastAnvand: "2026-11-11T12:00:00.000Z",
+        gallerTill: "2026-11-18T12:00:00.000Z",
+        ipAdress: "203.0.113.7",
+        webblasare: "Telefonens webbläsare",
+      },
+    ]);
+  });
+
+  it("visar menyns alla dagar, med måltiderna i dagens ordning", () => {
+    const result = buildAccountExport(
+      source({
+        mealPlan: {
+          dayCount: 2,
+          createdAt: new Date("2026-11-02T09:00:00Z"),
+          updatedAt: new Date("2026-11-03T09:00:00Z"),
+          entries: [
+            {
+              day: 1,
+              slot: "middag",
+              recipe: { title: "Kycklinggryta", kcal: 520 },
+            },
+            {
+              day: 1,
+              slot: "frukost",
+              recipe: { title: "Havregrynsgröt", kcal: 350 },
+            },
+          ],
+          itemStates: [],
+        },
+      }),
+      exportedAt,
+    );
+
+    expect(result.veckomeny).toEqual({
+      antalDagar: 2,
+      skapad: "2026-11-02T09:00:00.000Z",
+      andrad: "2026-11-03T09:00:00.000Z",
+      dagar: [
+        {
+          dag: "Dag 1",
+          maltider: [
+            { maltid: "Frukost", recept: "Havregrynsgröt", kcalCa: 350 },
+            { maltid: "Middag", recept: "Kycklinggryta", kcalCa: 520 },
+          ],
+        },
+        { dag: "Dag 2", maltider: [] },
+      ],
+    });
+  });
+
+  it("tar med inköpslistans val i bokstavsordning, med enheten", () => {
+    const result = buildAccountExport(
+      source({
+        mealPlan: {
+          dayCount: 1,
+          createdAt: exportedAt,
+          updatedAt: exportedAt,
+          entries: [],
+          itemStates: [
+            {
+              picked: false,
+              atHome: true,
+              customAmount: null,
+              ingredient: { name: "kanel", unit: "efter_smak" },
+            },
+            {
+              picked: true,
+              atHome: false,
+              customAmount: "1.5",
+              ingredient: { name: "havregryn", unit: "dl" },
+            },
+          ],
+        },
+      }),
+      exportedAt,
+    );
+
+    expect(result.inkopslistansVal).toEqual([
+      {
+        ingrediens: "havregryn",
+        enhet: "dl",
+        plockad: true,
+        harHemma: false,
+        egenMangd: "1.5",
+      },
+      {
+        ingrediens: "kanel",
+        enhet: "efter smak",
+        plockad: false,
+        harHemma: true,
+        egenMangd: null,
+      },
+    ]);
+  });
+
+  it("släpper fält som inte uttryckligen ska med, även om de skickas in", () => {
+    // Om servicen av misstag läser för mycket ska det ändå inte nå filen.
+    const leaky = {
+      ...source(),
+      user: {
+        ...source().user,
+        id: "user-1",
+        role: "admin",
+        password: "hemlig-hash",
+      },
+      sessions: [
+        {
+          createdAt: exportedAt,
+          updatedAt: exportedAt,
+          expiresAt: exportedAt,
+          ipAddress: null,
+          userAgent: null,
+          token: "hemlig-token",
+        },
+      ],
+    } as unknown as AccountExportSource;
+
+    const json = JSON.stringify(buildAccountExport(leaky, exportedAt));
+
+    expect(json).not.toContain("user-1");
+    expect(json).not.toContain("admin");
+    expect(json).not.toContain("hemlig");
+  });
+});
+
+describe("accountExportFileName", () => {
+  it("har datumet i namnet", () => {
+    expect(accountExportFileName(exportedAt)).toBe(
+      "workeatout-mina-uppgifter-2026-11-12.json",
+    );
+  });
+});

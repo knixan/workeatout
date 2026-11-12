@@ -21,6 +21,8 @@ export const ROUTES = {
   week: "/vecka",
   /** Mitt konto (namnet i navbaren): logga ut, namn, lösenord, radera kontot. */
   account: "/konto",
+  /** "Ladda ner mina uppgifter" (#43): JSON-filen från en route handler. */
+  accountExport: "/konto/mina-uppgifter",
   shoppingList: "/inkopslista",
   recipes: "/recept",
   /** Admin: översikten och dess undersidor (#23–#27). */

@@ -290,8 +290,11 @@ export function PrivacyPolicy() {
           </li>
           <li>
             <strong>Få ut dina uppgifter</strong> (registerutdrag och
-            dataportabilitet) – mejla {contactLink}, så skickar vi dem i en fil
-            som går att läsa och flytta.
+            dataportabilitet): välj <em>Ladda ner mina uppgifter</em> på{" "}
+            <Link href={ROUTES.account}>Mitt konto</Link>. Du får en fil (JSON)
+            med ditt konto, dina inloggningar, veckomenyn och inköpslistans val,
+            som går att läsa och flytta till en annan tjänst. Lösenordet finns
+            inte med, eftersom vi bara har det hashat.
           </li>
           <li>
             <strong>Invända eller begränsa</strong> – du kan invända mot det vi
