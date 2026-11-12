@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   INGREDIENT_CATEGORIES,
   INGREDIENT_CATEGORY_LABELS,
+  PORTION_ROLES,
+  PORTION_ROLE_DESCRIPTIONS,
+  PORTION_ROLE_LABELS,
   UNITS,
   UNIT_LABELS,
   amountSchema,
@@ -10,6 +13,7 @@ import {
   ingredientSchema,
   ingredientSearchSchema,
   normalizeIngredientName,
+  portionRoleFilterSchema,
   recipeIngredientSchema,
   updateIngredientSchema,
 } from "@/lib/schemas/ingredient";
@@ -29,6 +33,23 @@ describe("enheter och kategorier", () => {
   it("börjar inköpslistan med frukt & grönt och slutar med övrigt", () => {
     expect(INGREDIENT_CATEGORIES[0]).toBe("frukt_gront");
     expect(INGREDIENT_CATEGORIES.at(-1)).toBe("ovrigt");
+  });
+});
+
+describe("roller vid större portioner", () => {
+  it("har kolhydrat, protein och fast med etikett och förklaring", () => {
+    expect(PORTION_ROLES).toEqual(["kolhydrat", "protein", "fast"]);
+    for (const role of PORTION_ROLES) {
+      expect(PORTION_ROLE_LABELS[role]).toBeTruthy();
+      expect(PORTION_ROLE_DESCRIPTIONS[role]).toBeTruthy();
+    }
+  });
+
+  it("filtret (?roll=) godkänner en roll och ignorerar allt annat", () => {
+    expect(portionRoleFilterSchema.parse("protein")).toBe("protein");
+    expect(portionRoleFilterSchema.parse("fett")).toBeUndefined();
+    expect(portionRoleFilterSchema.parse(["protein", "fast"])).toBeUndefined();
+    expect(portionRoleFilterSchema.parse(undefined)).toBeUndefined();
   });
 });
 
@@ -56,7 +77,28 @@ describe("ingredientSchema", () => {
       unit: "dl",
       category: "skafferi",
       isStaple: false,
+      portionRole: "fast",
     });
+  });
+
+  it("tar emot en roll vid större portioner", () => {
+    const result = ingredientSchema.parse({
+      name: "ris",
+      unit: "g",
+      category: "skafferi",
+      portionRole: "kolhydrat",
+    });
+    expect(result.portionRole).toBe("kolhydrat");
+  });
+
+  it("underkänner en roll som inte finns", () => {
+    const result = ingredientSchema.safeParse({
+      name: "ris",
+      unit: "g",
+      category: "skafferi",
+      portionRole: "fett",
+    });
+    expect(result.success).toBe(false);
   });
 
   it("underkänner ett namn som bara är mellanslag", () => {
@@ -84,7 +126,7 @@ describe("updateIngredientSchema", () => {
     expect(updateIngredientSchema.safeParse(input).success).toBe(false);
     expect(
       updateIngredientSchema.parse({ ...input, id: "abc", isStaple: true }),
-    ).toEqual({ ...input, id: "abc", isStaple: true });
+    ).toEqual({ ...input, id: "abc", isStaple: true, portionRole: "fast" });
   });
 
   it("normaliserar namnet även vid ändring, så att dubbletter fångas", () => {

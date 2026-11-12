@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  PORTION_LEVELS,
+  PORTION_LEVEL_EXTRA_KCAL,
+  PORTION_LEVEL_GUIDE,
+  PORTION_LEVEL_LABELS,
+  setPortionLevelSchema,
+} from "@/lib/schemas/portion";
+
+describe("portionsnivåer", () => {
+  it("börjar med standard (som recepten) och växer", () => {
+    expect(PORTION_LEVELS[0]).toBe("standard");
+    expect(PORTION_LEVEL_EXTRA_KCAL.standard).toBe(0);
+    const extras = PORTION_LEVELS.map(
+      (level) => PORTION_LEVEL_EXTRA_KCAL[level],
+    );
+    expect(extras).toEqual([...extras].sort((a, b) => a - b));
+    expect(new Set(extras).size).toBe(extras.length);
+  });
+
+  it("har etikett och hjälptext för varje nivå, med ca-värden", () => {
+    for (const level of PORTION_LEVELS) {
+      expect(PORTION_LEVEL_LABELS[level]).toBeTruthy();
+      expect(PORTION_LEVEL_GUIDE[level].dayKcal).toMatch(/^ca /);
+      expect(PORTION_LEVEL_GUIDE[level].fits).toBeTruthy();
+    }
+  });
+});
+
+describe("setPortionLevelSchema", () => {
+  it("godkänner en nivå som finns", () => {
+    expect(setPortionLevelSchema.parse({ portionLevel: "storre" })).toEqual({
+      portionLevel: "storre",
+    });
+  });
+
+  it("underkänner en nivå som inte finns eller saknas", () => {
+    expect(
+      setPortionLevelSchema.safeParse({ portionLevel: "jatte" }).success,
+    ).toBe(false);
+    expect(setPortionLevelSchema.safeParse({}).success).toBe(false);
+  });
+});

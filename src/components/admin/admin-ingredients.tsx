@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminSearch } from "@/components/admin/admin-search";
 import { IngredientFormDialog } from "@/components/admin/ingredient-form-dialog";
+import { FilterChip } from "@/components/layout/filter-chip";
 import { ROUTES } from "@/lib/routes";
 import {
   groupIngredientsByCategory,
@@ -11,7 +12,10 @@ import {
 import {
   INGREDIENT_CATEGORY_LABELS,
   INGREDIENT_NAME_MAX,
+  PORTION_ROLES,
+  PORTION_ROLE_LABELS,
   UNIT_LABELS,
+  type PortionRole,
 } from "@/lib/schemas/ingredient";
 import type { AdminIngredient } from "@/lib/services/ingredients";
 
@@ -19,12 +23,26 @@ type AdminIngredientsProps = {
   ingredients: AdminIngredient[];
   /** Nuvarande sökning, eller undefined för alla. */
   search: string | undefined;
+  /** Nuvarande filter på roll, eller undefined för alla. */
+  portionRole: PortionRole | undefined;
 };
+
+/** Adressen med sökningen och rollen (utan tomma värden). */
+function ingredientsHref(search?: string, portionRole?: PortionRole) {
+  const params = new URLSearchParams();
+  if (search) params.set("sok", search);
+  if (portionRole) params.set("roll", portionRole);
+  const query = params.toString();
+  return query
+    ? `${ROUTES.adminIngredients}?${query}`
+    : ROUTES.adminIngredients;
+}
 
 /** /admin/ingredienser: sök, skapa och ändra – grupperat som inköpslistan. */
 export function AdminIngredients({
   ingredients,
   search,
+  portionRole,
 }: AdminIngredientsProps) {
   const groups = groupIngredientsByCategory(ingredients);
 
@@ -32,7 +50,7 @@ export function AdminIngredients({
     <>
       <AdminPageHeader
         title="Ingredienser"
-        description="Varje ingrediens har en fast enhet, så att inköpslistan kan räkna ihop veckan."
+        description="Varje ingrediens har en fast enhet, så att inköpslistan kan räkna ihop veckan, och en roll som avgör om den skalas när en medlem väljer större portioner."
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -43,10 +61,34 @@ export function AdminIngredients({
             id="ingrediens-sok"
             label="Sök ingrediens"
             maxLength={INGREDIENT_NAME_MAX}
+            keep={{ roll: portionRole }}
           />
         </div>
         <IngredientFormDialog />
       </div>
+
+      <nav aria-label="Filtrera på roll" className="mt-4">
+        <ul className="flex flex-wrap gap-2">
+          <li>
+            <FilterChip
+              href={ingredientsHref(search)}
+              active={portionRole === undefined}
+            >
+              Alla roller
+            </FilterChip>
+          </li>
+          {PORTION_ROLES.map((role) => (
+            <li key={role}>
+              <FilterChip
+                href={ingredientsHref(search, role)}
+                active={portionRole === role}
+              >
+                {PORTION_ROLE_LABELS[role]}
+              </FilterChip>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
         {search
@@ -74,7 +116,7 @@ export function AdminIngredients({
         </div>
       ) : (
         <p className="mt-6 rounded-xl border border-dashed border-border-strong bg-card p-6 text-muted-foreground">
-          {search
+          {search || portionRole
             ? "Ingen ingrediens matchar sökningen."
             : "Här finns inga ingredienser än."}
         </p>
@@ -84,7 +126,7 @@ export function AdminIngredients({
 }
 
 function IngredientRow({ ingredient }: { ingredient: AdminIngredient }) {
-  const { name, unit, isStaple, recipeCount } = ingredient;
+  const { name, unit, isStaple, portionRole, recipeCount } = ingredient;
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
@@ -104,6 +146,8 @@ function IngredientRow({ ingredient }: { ingredient: AdminIngredient }) {
             )}
             {UNIT_LABELS[unit]}
           </span>
+          <span aria-hidden>·</span>
+          <span>{PORTION_ROLE_LABELS[portionRole]}</span>
           <span aria-hidden>·</span>
           <span>
             {recipeCount > 0 ? `i ${recipeCount} recept` : "används inte"}

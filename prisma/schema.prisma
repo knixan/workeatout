@@ -50,15 +50,26 @@ enum IngredientCategory {
   ovrigt
 }
 
+/// Vilken del av receptet ingrediensen är när portionen görs större
+/// (PortionLevel). Kolhydrater skalas mest, protein lite och resten
+/// (grönsaker, frukt, kryddor, såser, fett) inte alls.
+enum PortionRole {
+  kolhydrat
+  protein
+  fast
+}
+
 model Ingredient {
-  id       String             @id @default(cuid())
+  id          String             @id @default(cuid())
   /// Normaliserat namn: trimmat, gemener, ett mellanslag (normalizeIngredientName).
-  name     String             @unique
+  name        String             @unique
   /// Får inte ändras när ingrediensen används i ett recept.
-  unit     Unit
-  category IngredientCategory
+  unit        Unit
+  category    IngredientCategory
   /// Basvara (t.ex. vatten) – kommer inte med i inköpslistan.
-  isStaple Boolean            @default(false)
+  isStaple    Boolean            @default(false)
+  /// Skalas den när en medlem väljer större portioner? Se PortionRole.
+  portionRole PortionRole        @default(fast)
 
   recipes        RecipeIngredient[]
   shoppingStates ShoppingItemState[]
@@ -150,6 +161,17 @@ model RecipeIngredient {
 // CHECK-villkor (dag och antal dagar 1–7) ligger i migreringen – Prisma kan
 // inte uttrycka dem i schemat.
 
+/// Hur stora portioner medlemmen vill ha. Recepten i admin är `standard`
+/// (ca 1 650 kcal för en hel dag). Påslaget per nivå: PORTION_LEVEL_EXTRA_KCAL
+/// i src/lib/schemas/portion.ts. Nivån säger inget om kön, vikt eller mål –
+/// medlemmen väljer själv med riktvärdena som hjälp.
+enum PortionLevel {
+  standard
+  storre
+  annu_storre
+  storst
+}
+
 /// En plats i dagens meny. Ordningen här är ordningen i UI:t (som dagen går).
 /// Vilka recept som passar på en plats: MEAL_SLOT_RECIPE_MEAL.
 /// lunch_sas och middag_sas är en valfri kall sås till lunchen och middagen.
@@ -165,12 +187,14 @@ enum MealSlot {
 }
 
 model MealPlan {
-  id        String   @id @default(cuid())
+  id           String       @id @default(cuid())
   /// Unik: en meny per användare.
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Hur många dagar användaren planerar och handlar för, 1–7.
-  dayCount  Int      @default(7)
+  dayCount     Int          @default(7)
+  /// Portionernas storlek. Ligger kvar när användaren börjar om.
+  portionLevel PortionLevel @default(standard)
 
   entries    MealPlanEntry[]
   itemStates ShoppingItemState[]
@@ -250,18 +274,18 @@ model User {
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
+  id             String   @id
+  expiresAt      DateTime
+  token          String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
   /// admin-pluginet. Impersonering är avstängd (ingen roll har behörigheten),
   /// men better-auth läser fältet ändå – därför finns kolumnen.
   impersonatedBy String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])

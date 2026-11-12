@@ -54,7 +54,7 @@ const PERSONAL_DATA = [
   {
     title: "Din veckomeny och inköpslista",
     description:
-      "Hur många dagar du planerar för, vilka recept du har valt till varje måltid och dina val i inköpslistan (plockad, har hemma, egen mängd).",
+      "Hur många dagar du planerar för, vilken portionsstorlek du har valt, vilka recept du har valt till varje måltid och dina val i inköpslistan (plockad, har hemma, egen mängd).",
     facts: [
       {
         label: "Varför",
@@ -65,7 +65,7 @@ const PERSONAL_DATA = [
       {
         label: "Hur länge",
         value:
-          "Tills du byter recept eller börjar om (då raderas valen i inköpslistan), och allt när du raderar kontot. Vi sparar inga gamla menyer.",
+          "Tills du byter recept eller börjar om (då raderas valen i inköpslistan), och allt när du raderar kontot. Portionsstorleken ligger kvar tills du ändrar den eller raderar kontot. Vi sparar inga gamla menyer.",
       },
     ],
   },
@@ -135,7 +135,7 @@ const PROCESSORS = [
   {
     name: "Neon",
     role: "Databasen där allt ovan sparas.",
-    data: "Konto, veckomeny, inköpslistans val, inloggningar och räknarna mot inloggningsförsök.",
+    data: "Konto, veckomeny, portionsstorlek, inköpslistans val, inloggningar och räknarna mot inloggningsförsök.",
     location: "Frankfurt, Tyskland (EU). Neon är ett amerikanskt företag.",
     transfer:
       "Datan lagras i EU. Om Neon behandlar den från USA gäller EU–US Data Privacy Framework.",
@@ -198,9 +198,11 @@ export function PrivacyPolicy() {
 
       <LegalSection id="halsodata" title="Hälsouppgifter">
         <p>
-          Vi frågar inte efter vikt, längd, sjukdomar eller allergier, och vi
-          loggar inte vad du äter. Näringsvärdena i recepten är ungefärliga och
-          räknas fram ur recepten – inte ur uppgifter om dig.
+          Vi frågar inte efter kön, vikt, längd, mål, sjukdomar eller allergier,
+          och vi loggar inte vad du äter. Näringsvärdena i recepten är
+          ungefärliga och räknas fram ur recepten – inte ur uppgifter om dig.
+          Väljer du större portioner sparar vi bara nivån (till exempel
+          ”Större”), inte varför du valde den.
         </p>
         <p>
           Om vi senare lägger till något som räknas som hälsouppgifter (till
@@ -212,10 +214,10 @@ export function PrivacyPolicy() {
 
       <LegalSection id="admin" title="Vem kan se dina uppgifter?">
         <p>
-          Bara du ser din veckomeny och din inköpslista. Den som administrerar
-          Workeatout ser medlemmarnas namn, e-postadress, när kontot skapades,
-          om e-posten är bekräftad och kontots roll – men inte menyer,
-          inköpslistor eller inloggningar.
+          Bara du ser din veckomeny, din portionsstorlek och din inköpslista.
+          Den som administrerar Workeatout ser medlemmarnas namn, e-postadress,
+          när kontot skapades, om e-posten är bekräftad och kontots roll – men
+          inte menyer, portionsstorlekar, inköpslistor eller inloggningar.
         </p>
         <p>
           Vi skriver aldrig ut dina uppgifter i felloggar, och vi lämnar inte ut
@@ -279,9 +281,9 @@ export function PrivacyPolicy() {
           <li>
             <strong>Radera kontot</strong> – på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Allt vi har sparat om
-            dig raderas direkt: kontot, veckomenyn, inköpslistans val och
-            inloggningarna. Mejl som Resend redan skickat ligger kvar hos dem i
-            högst {RESEND_EMAIL_RETENTION_DAYS} dagar.
+            dig raderas direkt: kontot, veckomenyn, portionsstorleken,
+            inköpslistans val och inloggningarna. Mejl som Resend redan skickat
+            ligger kvar hos dem i högst {RESEND_EMAIL_RETENTION_DAYS} dagar.
           </li>
           <li>
             <strong>Rätta dina uppgifter</strong> – byt namn på{" "}
@@ -292,9 +294,9 @@ export function PrivacyPolicy() {
             <strong>Få ut dina uppgifter</strong> (registerutdrag och
             dataportabilitet): välj <em>Ladda ner mina uppgifter</em> på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Du får en fil (JSON)
-            med ditt konto, dina inloggningar, veckomenyn och inköpslistans val,
-            som går att läsa och flytta till en annan tjänst. Lösenordet finns
-            inte med, eftersom vi bara har det hashat.
+            med ditt konto, dina inloggningar, veckomenyn, portionsstorleken och
+            inköpslistans val, som går att läsa och flytta till en annan tjänst.
+            Lösenordet finns inte med, eftersom vi bara har det hashat.
           </li>
           <li>
             <strong>Invända eller begränsa</strong> – du kan invända mot det vi

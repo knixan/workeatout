@@ -6,6 +6,7 @@
 // Ny användardata → lägg till den här, i servicen och i integritetspolicyn.
 
 import { UNIT_LABELS, type Unit } from "@/lib/schemas/ingredient";
+import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import {
   MEAL_SLOTS,
   MEAL_SLOT_LABELS,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 /** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
-export const ACCOUNT_EXPORT_VERSION = 1;
+export const ACCOUNT_EXPORT_VERSION = 2;
 
 /** Det servicen läser ur databasen. */
 export type AccountExportSource = {
@@ -33,6 +34,7 @@ export type AccountExportSource = {
   }[];
   mealPlan: {
     dayCount: number;
+    portionLevel: PortionLevel;
     createdAt: Date;
     updatedAt: Date;
     entries: {
@@ -70,6 +72,7 @@ export type AccountExport = {
   }[];
   veckomeny: {
     antalDagar: number;
+    portionsstorlek: string;
     skapad: string;
     andrad: string;
     dagar: {
@@ -114,6 +117,7 @@ export function buildAccountExport(
       })),
     veckomeny: mealPlan && {
       antalDagar: mealPlan.dayCount,
+      portionsstorlek: PORTION_LEVEL_LABELS[mealPlan.portionLevel],
       skapad: mealPlan.createdAt.toISOString(),
       andrad: mealPlan.updatedAt.toISOString(),
       dagar: Array.from({ length: mealPlan.dayCount }, (_, index) => {

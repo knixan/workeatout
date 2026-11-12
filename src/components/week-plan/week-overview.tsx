@@ -7,6 +7,7 @@ import { WeekDayCard } from "@/components/week-plan/week-day";
 import { ROUTES } from "@/lib/routes";
 import { buildWeekDays } from "@/lib/rules/week-plan";
 import { PLAN_DAYS_DEFAULT, dayLabel } from "@/lib/schemas/meal-plan";
+import { PORTION_LEVEL_LABELS, PortionLevel } from "@/lib/schemas/portion";
 import type { WeekPlan } from "@/lib/services/week-plan";
 
 type WeekOverviewProps = {
@@ -22,6 +23,7 @@ type WeekOverviewProps = {
 export function WeekOverview({ plan }: WeekOverviewProps) {
   const dayCount = plan?.dayCount ?? PLAN_DAYS_DEFAULT;
   const entries = plan?.entries ?? [];
+  const portionLevel = plan?.portionLevel ?? PortionLevel.standard;
   const days = buildWeekDays(entries, dayCount);
 
   return (
@@ -43,6 +45,16 @@ export function WeekOverview({ plan }: WeekOverviewProps) {
       </header>
 
       <DayCountPicker dayCount={dayCount} entries={entries} />
+
+      <p className="-mt-3 text-sm text-muted-foreground">
+        Portionsstorlek: {PORTION_LEVEL_LABELS[portionLevel]}.{" "}
+        <Link
+          href={ROUTES.account}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Ändra på Mitt konto
+        </Link>
+      </p>
 
       {entries.length === 0 && (
         <p className="text-muted-foreground">

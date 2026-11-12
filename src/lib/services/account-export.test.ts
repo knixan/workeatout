@@ -57,6 +57,15 @@ describe("getAccountExport", () => {
     }
   });
 
+  it("tar med portionsstorleken (GDPR: all användardata ska med)", async () => {
+    findUnique.mockResolvedValue(null);
+
+    await getAccountExport("anna-id", exportedAt);
+
+    const keys = selectedKeys(findUnique.mock.calls[0][0].select ?? {});
+    expect(keys).toContain("portionLevel");
+  });
+
   it("ger null när kontot inte finns", async () => {
     findUnique.mockResolvedValue(null);
 
@@ -72,6 +81,7 @@ describe("getAccountExport", () => {
       sessions: [],
       mealPlan: {
         dayCount: 1,
+        portionLevel: "standard",
         createdAt: exportedAt,
         updatedAt: exportedAt,
         entries: [],

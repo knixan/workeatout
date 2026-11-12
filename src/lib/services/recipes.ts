@@ -3,12 +3,16 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { dayKcalSpan, type DayKcalSpan } from "@/lib/rules/day-kcal";
-import type { Unit } from "@/lib/schemas/ingredient";
+import { scaleRecipe, scaledKcal } from "@/lib/rules/portion";
+import type { PortionRole, Unit } from "@/lib/schemas/ingredient";
+import { PortionLevel } from "@/lib/schemas/portion";
 import { MEALS, SLUG_PATTERN, type Meal } from "@/lib/schemas/recipe";
 
 // Recepten för besökare och medlemmar. Recept är gemensamt innehåll, inte
 // användardata – därför tar funktionerna inget userId. Bara publicerade recept
 // visas: ett avpublicerat recept finns inte här, inte heller via sin adress.
+// Med en portionsnivå (medlemmens val, #69) är mängder och näringsvärden
+// omräknade – utan gäller standard, som recepten är sparade.
 
 /** Det receptkortet visar. */
 export type RecipeSummary = {
@@ -24,6 +28,7 @@ export type RecipeSummary = {
 export type RecipeIngredientRow = {
   name: string;
   unit: Unit;
+  portionRole: PortionRole;
   /** Med punkt ("1.5"), så att inga decimaler tappas. Null för efter smak. */
   amount: string | null;
   note: string | null;
@@ -61,18 +66,36 @@ const byTitle = new Intl.Collator("sv-SE").compare;
 
 /**
  * Publicerade recept, i dagens ordning (frukost först) och sedan på titel.
- * Med `meal` bara recepten för den måltiden.
+ * Med `meal` bara recepten för den måltiden. kcal gäller `level`.
  */
 export async function listPublishedRecipes(
   meal?: Meal,
+  level: PortionLevel = PortionLevel.standard,
 ): Promise<RecipeSummary[]> {
   const recipes = await prisma.recipe.findMany({
     where: { published: true, meal },
-    select: summarySelect,
+    select: {
+      ...summarySelect,
+      protein: true,
+      carbs: true,
+      fat: true,
+      ingredients: {
+        select: { ingredient: { select: { portionRole: true } } },
+      },
+    },
   });
 
   return recipes
-    .map(withImageUrl)
+    .map(({ protein, carbs, fat, ingredients, ...recipe }) =>
+      withImageUrl({
+        ...recipe,
+        kcal: scaledKcal(
+          { kcal: recipe.kcal, protein, carbs, fat },
+          ingredients.map((row) => row.ingredient.portionRole),
+          level,
+        ),
+      }),
+    )
     .sort(
       (a, b) =>
         MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal) ||
@@ -93,11 +116,14 @@ export async function getDayKcalSpan(): Promise<DayKcalSpan | null> {
 }
 
 /**
- * Ett publicerat recept med ingredienser, eller null. `cache` gör att sidan
- * och dess metadata bara frågar databasen en gång per anrop.
+ * Ett publicerat recept med ingredienser för `level`, eller null. `cache` gör
+ * att sidan och dess metadata bara frågar databasen en gång per anrop.
  */
 export const getPublishedRecipe = cache(
-  async (slug: string): Promise<RecipeDetail | null> => {
+  async (
+    slug: string,
+    level: PortionLevel = PortionLevel.standard,
+  ): Promise<RecipeDetail | null> => {
     // Adressen kommer från URL:en – en ogiltig slug kan inte finnas i databasen.
     if (!SLUG_PATTERN.test(slug)) {
       return null;
@@ -116,7 +142,9 @@ export const getPublishedRecipe = cache(
           select: {
             amount: true,
             note: true,
-            ingredient: { select: { name: true, unit: true } },
+            ingredient: {
+              select: { name: true, unit: true, portionRole: true },
+            },
           },
         },
       },
@@ -126,15 +154,17 @@ export const getPublishedRecipe = cache(
       return null;
     }
 
-    return {
+    const detail: RecipeDetail = {
       ...withImageUrl(recipe),
       // Decimal går inte att skicka till klientkomponenter – en sträng gör det.
       ingredients: recipe.ingredients.map(({ amount, note, ingredient }) => ({
         name: ingredient.name,
         unit: ingredient.unit,
+        portionRole: ingredient.portionRole,
         amount: amount === null ? null : amount.toString(),
         note,
       })),
     };
+    return scaleRecipe(detail, level);
   },
 );

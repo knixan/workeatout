@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import {
   AddToWeekButton,
@@ -7,12 +8,16 @@ import {
 import { NutritionFacts } from "@/components/recipes/nutrition-facts";
 import { RecipeTags } from "@/components/recipes/recipe-tags";
 import { formatIngredientLine } from "@/lib/rules/recipe-format";
+import { ROUTES } from "@/lib/routes";
+import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import type { RecipeDetail } from "@/lib/services/recipes";
 
 type RecipeDetailsProps = {
   recipe: RecipeDetail;
   /** Lägg i veckan: menyn för inloggade, null för utloggade. */
   addToWeek: AddToWeekContext | null;
+  /** Medlemmens portionsstorlek – receptet är redan omräknat efter den. */
+  portionLevel: PortionLevel;
   /** h2 på den egna sidan (under h1), h3 i dialogen (under dialogens h2). */
   headingLevel: "h2" | "h3";
 };
@@ -24,6 +29,7 @@ type RecipeDetailsProps = {
 export function RecipeDetails({
   recipe,
   addToWeek,
+  portionLevel,
   headingLevel: Heading,
 }: RecipeDetailsProps) {
   return (
@@ -57,7 +63,22 @@ export function RecipeDetails({
         <Heading className="font-heading text-lg font-semibold text-primary">
           Ingredienser
         </Heading>
-        <p className="text-sm text-muted-foreground">1 portion</p>
+        <p className="text-sm text-muted-foreground">
+          {portionLevel === "standard" ? (
+            "1 portion"
+          ) : (
+            <>
+              1 portion, {PORTION_LEVEL_LABELS[portionLevel].toLowerCase()} (
+              <Link
+                href={ROUTES.account}
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                ändra
+              </Link>
+              ). Mer kolhydrater och lite mer protein än i grundreceptet.
+            </>
+          )}
+        </p>
         <ul className="mt-3 divide-y divide-divider">
           {recipe.ingredients.map((row) => {
             const line = formatIngredientLine(row);

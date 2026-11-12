@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { scaledKcal } from "@/lib/rules/portion";
 import {
   PLAN_DAYS_DEFAULT,
   recipeFitsSlot,
@@ -10,6 +11,7 @@ import {
   type MealSlot,
   type WeekPlanError,
 } from "@/lib/schemas/meal-plan";
+import type { PortionLevel } from "@/lib/schemas/portion";
 import type { Meal } from "@/lib/schemas/recipe";
 
 // Veckomenyn: en per användare, ingen historik. Varje funktion tar userId
@@ -27,6 +29,7 @@ export type WeekPlanEntry = {
     slug: string;
     title: string;
     meal: Meal;
+    /** För menyns portionsnivå. */
     kcal: number;
     /** Avpublicerade recept ligger kvar i menyn men kan inte öppnas. */
     published: boolean;
@@ -36,6 +39,8 @@ export type WeekPlanEntry = {
 export type WeekPlan = {
   /** Hur många dagar användaren planerar och handlar för, 1–7. */
   dayCount: number;
+  /** Portionernas storlek – kcal i menyn är omräknade efter den. */
+  portionLevel: PortionLevel;
   entries: WeekPlanEntry[];
 };
 
@@ -57,6 +62,7 @@ export const getWeekPlan = cache(
       where: { userId },
       select: {
         dayCount: true,
+        portionLevel: true,
         entries: {
           select: {
             id: true,
@@ -69,14 +75,40 @@ export const getWeekPlan = cache(
                 title: true,
                 meal: true,
                 kcal: true,
+                protein: true,
+                carbs: true,
+                fat: true,
                 published: true,
+                ingredients: {
+                  select: { ingredient: { select: { portionRole: true } } },
+                },
               },
             },
           },
         },
       },
     });
-    return plan;
+    if (!plan) {
+      return null;
+    }
+
+    return {
+      ...plan,
+      entries: plan.entries.map(({ recipe, ...entry }) => {
+        const { protein, carbs, fat, ingredients, ...rest } = recipe;
+        return {
+          ...entry,
+          recipe: {
+            ...rest,
+            kcal: scaledKcal(
+              { kcal: recipe.kcal, protein, carbs, fat },
+              ingredients.map((row) => row.ingredient.portionRole),
+              plan.portionLevel,
+            ),
+          },
+        };
+      }),
+    };
   },
 );
 

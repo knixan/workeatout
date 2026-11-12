@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { scaleRecipe } from "@/lib/rules/portion";
 import {
   buildShoppingList,
   type ShoppingList,
@@ -14,6 +15,8 @@ import type { ShoppingListError } from "@/lib/schemas/shopping-list";
 // ShoppingItemState. Varje funktion tar userId (från sessionen) och hittar
 // menyn på det – ett ingrediens-id från klienten kan bara ändra användarens
 // egen lista. Listan visar vad användaren äter: den loggas inte.
+// Mängderna gäller menyns portionsnivå: varje recept skalas (scaleRecipe)
+// innan raderna summeras – samma mängder som på receptsidan.
 
 export type ShoppingListResult =
   { ok: true } | { ok: false; error: ShoppingListError };
@@ -26,6 +29,7 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
   const plan = await prisma.mealPlan.findUnique({
     where: { userId },
     select: {
+      portionLevel: true,
       // Rader utanför menyns dagar finns inte – setDayCount tar bort dem.
       entries: {
         select: {
@@ -34,6 +38,10 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
               id: true,
               title: true,
               published: true,
+              kcal: true,
+              protein: true,
+              carbs: true,
+              fat: true,
               ingredients: {
                 select: {
                   amount: true,
@@ -44,6 +52,7 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
                       unit: true,
                       category: true,
                       isStaple: true,
+                      portionRole: true,
                     },
                   },
                 },
@@ -68,21 +77,34 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
   }
 
   return buildShoppingList(
-    plan.entries.map(({ recipe }) => ({
-      recipe: {
-        id: recipe.id,
-        title: recipe.title,
-        published: recipe.published,
-        ingredients: recipe.ingredients.map(({ amount, ingredient }) => ({
-          ingredientId: ingredient.id,
-          name: ingredient.name,
-          unit: ingredient.unit,
-          category: ingredient.category,
-          isStaple: ingredient.isStaple,
-          amount: amount === null ? null : amount.toString(),
-        })),
-      },
-    })),
+    plan.entries.map(({ recipe }) => {
+      const scaled = scaleRecipe(
+        {
+          kcal: recipe.kcal,
+          protein: recipe.protein,
+          carbs: recipe.carbs,
+          fat: recipe.fat,
+          ingredients: recipe.ingredients.map(({ amount, ingredient }) => ({
+            ingredientId: ingredient.id,
+            name: ingredient.name,
+            unit: ingredient.unit,
+            category: ingredient.category,
+            isStaple: ingredient.isStaple,
+            portionRole: ingredient.portionRole,
+            amount: amount === null ? null : amount.toString(),
+          })),
+        },
+        plan.portionLevel,
+      );
+      return {
+        recipe: {
+          id: recipe.id,
+          title: recipe.title,
+          published: recipe.published,
+          ingredients: scaled.ingredients,
+        },
+      };
+    }),
     plan.itemStates.map((state) => ({
       ...state,
       customAmount:

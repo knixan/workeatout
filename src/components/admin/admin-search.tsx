@@ -15,6 +15,8 @@ type AdminSearchProps = {
   /** Etiketten för skärmläsare och platshållaren, t.ex. "Sök ingrediens". */
   label: string;
   maxLength: number;
+  /** Andra filter som ska följa med sökningen, t.ex. { roll: "protein" }. */
+  keep?: Record<string, string | undefined>;
 };
 
 /**
@@ -28,6 +30,7 @@ export function AdminSearch({
   id,
   label,
   maxLength,
+  keep = {},
 }: AdminSearchProps) {
   return (
     <Form
@@ -35,6 +38,12 @@ export function AdminSearch({
       role="search"
       className="flex flex-wrap items-center gap-2"
     >
+      {Object.entries(keep).map(
+        ([name, value]) =>
+          value !== undefined && (
+            <input key={name} type="hidden" name={name} value={value} />
+          ),
+      )}
       <label htmlFor={id} className="sr-only">
         {label}
       </label>

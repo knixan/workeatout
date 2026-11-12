@@ -6,6 +6,7 @@ import type {
   IngredientCategory,
   IngredientError,
   IngredientInput,
+  PortionRole,
   Unit,
 } from "@/lib/schemas/ingredient";
 
@@ -19,6 +20,8 @@ export type AdminIngredient = {
   unit: Unit;
   category: IngredientCategory;
   isStaple: boolean;
+  /** Skalas den vid större portioner (kolhydrat, protein) eller inte (fast)? */
+  portionRole: PortionRole;
   /** Antal recept som använder ingrediensen. Fler än 0 = enheten är låst. */
   recipeCount: number;
 };
@@ -38,21 +41,27 @@ export type IngredientCreateResult =
   | { ok: false; error: IngredientError };
 
 /**
- * Alla ingredienser, eller bara de vars namn innehåller `search`. Sökningen
- * ska vara normaliserad (ingredientSearchSchema) – namnen sparas med gemener,
- * så det räcker med `contains`.
+ * Alla ingredienser, eller bara de vars namn innehåller `search` och/eller
+ * som har rollen `portionRole`. Sökningen ska vara normaliserad
+ * (ingredientSearchSchema) – namnen sparas med gemener, så det räcker med
+ * `contains`.
  */
 export async function listIngredients(
   search?: string,
+  portionRole?: PortionRole,
 ): Promise<AdminIngredient[]> {
   const ingredients = await prisma.ingredient.findMany({
-    where: search ? { name: { contains: search } } : undefined,
+    where: {
+      ...(search ? { name: { contains: search } } : {}),
+      ...(portionRole ? { portionRole } : {}),
+    },
     select: {
       id: true,
       name: true,
       unit: true,
       category: true,
       isStaple: true,
+      portionRole: true,
       _count: { select: { recipes: true } },
     },
   });
@@ -101,7 +110,7 @@ export async function createIngredient(
 }
 
 /**
- * Ändrar namn, kategori, basvara – och enheten, men bara om ingen använder
+ * Ändrar namn, kategori, basvara, roll – och enheten, men bara om ingen använder
  * ingrediensen. Villkoret ligger i själva UPDATE-frågan (inte en läsning
  * först), så att ett recept som får ingrediensen samtidigt inte hinner emellan.
  */

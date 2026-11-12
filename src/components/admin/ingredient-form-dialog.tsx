@@ -35,6 +35,9 @@ import {
   INGREDIENT_CATEGORIES,
   INGREDIENT_CATEGORY_LABELS,
   INGREDIENT_NAME_MAX,
+  PORTION_ROLES,
+  PORTION_ROLE_DESCRIPTIONS,
+  PORTION_ROLE_LABELS,
   UNITS,
   UNIT_LABELS,
   ingredientSchema,
@@ -70,9 +73,18 @@ const CATEGORY_OPTIONS = INGREDIENT_CATEGORIES.map((category) => ({
   label: INGREDIENT_CATEGORY_LABELS[category],
 }));
 
+const ROLE_OPTIONS = PORTION_ROLES.map((role) => ({
+  value: role,
+  label: PORTION_ROLE_LABELS[role],
+}));
+
+const ROLE_HELP = PORTION_ROLES.map(
+  (role) => `${PORTION_ROLE_LABELS[role]}: ${PORTION_ROLE_DESCRIPTIONS[role]}`,
+).join(" ");
+
 /**
- * Skapa eller ändra en ingrediens i en dialog: namn, enhet, kategori och
- * basvara. Enheten är låst när ingrediensen används i ett recept – servern
+ * Skapa eller ändra en ingrediens i en dialog: namn, enhet, kategori, roll
+ * vid större portioner och basvara. Enheten är låst när ingrediensen används i ett recept – servern
  * kontrollerar det också.
  */
 export function IngredientFormDialog({
@@ -117,6 +129,7 @@ export function IngredientFormDialog({
       // Ett avstängt fält skickas inte med – då gäller den sparade enheten.
       unit: unitLocked ? ingredient.unit : data.get("unit"),
       category: data.get("category"),
+      portionRole: data.get("portionRole"),
       isStaple,
     });
     if (!parsed.success) {
@@ -215,6 +228,14 @@ export function IngredientFormDialog({
             options={CATEGORY_OPTIONS}
             defaultValue={ingredient?.category ?? "skafferi"}
             error={errors.category}
+          />
+          <SelectField
+            name="portionRole"
+            label="Roll vid större portioner"
+            options={ROLE_OPTIONS}
+            defaultValue={ingredient?.portionRole ?? "fast"}
+            description={ROLE_HELP}
+            error={errors.portionRole}
           />
           <Field orientation="horizontal" className="items-start gap-3">
             <Checkbox

@@ -14,8 +14,13 @@
 // - Färska örter, citron, lime, vitlök m.m. är _efter smak_ – de kommer med i
 //   inköpslistan men utan mängd.
 // - Basvaror (isStaple) kommer inte med i inköpslistan.
+// - portionRole: det som skalas när en medlem väljer större portioner –
+//   kolhydrat (ris, pasta, potatis, havregryn, bröd) och protein (kött, fisk,
+//   ägg, kvarg, keso, proteinpulver). Utan = fast. Samma listor finns i
+//   migreringen 20261112120000_portioner, för databaser där raderna redan fanns.
 import type {
   IngredientCategory,
+  PortionRole,
   Unit,
 } from "../../src/generated/prisma/enums";
 
@@ -23,6 +28,7 @@ export type SeedIngredient = {
   unit: Unit;
   category: IngredientCategory;
   isStaple?: boolean;
+  portionRole?: PortionRole;
 };
 
 export const SEED_INGREDIENTS = {
@@ -53,8 +59,8 @@ export const SEED_INGREDIENTS = {
   morot: { unit: "g", category: "frukt_gront" },
   "gul lök": { unit: "g", category: "frukt_gront" },
   rödlök: { unit: "g", category: "frukt_gront" },
-  potatis: { unit: "g", category: "frukt_gront" },
-  sötpotatis: { unit: "g", category: "frukt_gront" },
+  potatis: { unit: "g", category: "frukt_gront", portionRole: "kolhydrat" },
+  sötpotatis: { unit: "g", category: "frukt_gront", portionRole: "kolhydrat" },
   blomkål: { unit: "g", category: "frukt_gront" },
   körsbärstomater: { unit: "g", category: "frukt_gront" },
 
@@ -69,29 +75,37 @@ export const SEED_INGREDIENTS = {
   mynta: { unit: "efter_smak", category: "frukt_gront" },
 
   // ─── Bröd ──────────────────────────────────────────────────────────────────
-  knäckebröd: { unit: "st", category: "brod" },
-  riskakor: { unit: "st", category: "brod" },
-  fullkornstortilla: { unit: "st", category: "brod" },
+  knäckebröd: { unit: "st", category: "brod", portionRole: "kolhydrat" },
+  riskakor: { unit: "st", category: "brod", portionRole: "kolhydrat" },
+  fullkornstortilla: { unit: "st", category: "brod", portionRole: "kolhydrat" },
 
   // ─── Kött & fisk ───────────────────────────────────────────────────────────
-  kycklingfilé: { unit: "g", category: "kott_fisk" },
-  kalkonfilé: { unit: "g", category: "kott_fisk" },
-  kalkonpålägg: { unit: "g", category: "kott_fisk" },
-  "mager kalkonfärs": { unit: "g", category: "kott_fisk" },
-  "nötfärs 5 %": { unit: "g", category: "kott_fisk" },
-  lövbiff: { unit: "g", category: "kott_fisk" },
-  viltskav: { unit: "g", category: "kott_fisk" },
-  fläskfilé: { unit: "g", category: "kott_fisk" },
-  lax: { unit: "g", category: "kott_fisk" },
-  torsk: { unit: "g", category: "kott_fisk" },
-  "skalade räkor": { unit: "g", category: "kott_fisk" },
+  kycklingfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  kalkonfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  kalkonpålägg: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  "mager kalkonfärs": {
+    unit: "g",
+    category: "kott_fisk",
+    portionRole: "protein",
+  },
+  "nötfärs 5 %": { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  lövbiff: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  viltskav: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  fläskfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  lax: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  torsk: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  "skalade räkor": { unit: "g", category: "kott_fisk", portionRole: "protein" },
 
   // ─── Mejeri & ägg ──────────────────────────────────────────────────────────
-  ägg: { unit: "st", category: "mejeri_agg" },
-  äggvita: { unit: "g", category: "mejeri_agg" },
-  lättkvarg: { unit: "g", category: "mejeri_agg" },
-  "grekisk yoghurt 0–2 %": { unit: "g", category: "mejeri_agg" },
-  keso: { unit: "g", category: "mejeri_agg" },
+  ägg: { unit: "st", category: "mejeri_agg", portionRole: "protein" },
+  äggvita: { unit: "g", category: "mejeri_agg", portionRole: "protein" },
+  lättkvarg: { unit: "g", category: "mejeri_agg", portionRole: "protein" },
+  "grekisk yoghurt 0–2 %": {
+    unit: "g",
+    category: "mejeri_agg",
+    portionRole: "protein",
+  },
+  keso: { unit: "g", category: "mejeri_agg", portionRole: "protein" },
   lättmjölk: { unit: "dl", category: "mejeri_agg" },
   parmesan: { unit: "g", category: "mejeri_agg" },
   "lätt matlagningsyoghurt": { unit: "msk", category: "mejeri_agg" },
@@ -107,15 +121,19 @@ export const SEED_INGREDIENTS = {
   lingon: { unit: "g", category: "frys" },
 
   // ─── Skafferi ──────────────────────────────────────────────────────────────
-  havregryn: { unit: "g", category: "skafferi" },
-  müsli: { unit: "g", category: "skafferi" },
-  quinoa: { unit: "g", category: "skafferi" },
-  råris: { unit: "g", category: "skafferi" },
-  fullkornsris: { unit: "g", category: "skafferi" },
-  "svart ris": { unit: "g", category: "skafferi" },
-  ris: { unit: "g", category: "skafferi" },
-  bönpasta: { unit: "g", category: "skafferi" },
-  "tonfisk i vatten": { unit: "g", category: "skafferi" },
+  havregryn: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  müsli: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  quinoa: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  råris: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  fullkornsris: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  "svart ris": { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  ris: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  bönpasta: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  "tonfisk i vatten": {
+    unit: "g",
+    category: "skafferi",
+    portionRole: "protein",
+  },
   "krossade tomater": { unit: "g", category: "skafferi" },
   chiafrön: { unit: "g", category: "skafferi" },
   sesamfrön: { unit: "tsk", category: "skafferi" },
@@ -161,8 +179,12 @@ export const SEED_INGREDIENTS = {
   svartpeppar: { unit: "efter_smak", category: "kryddor", isStaple: true },
 
   // ─── Proteinpulver ─────────────────────────────────────────────────────────
-  proteinpulver: { unit: "g", category: "proteinpulver" },
-  kasein: { unit: "g", category: "proteinpulver" },
+  proteinpulver: {
+    unit: "g",
+    category: "proteinpulver",
+    portionRole: "protein",
+  },
+  kasein: { unit: "g", category: "proteinpulver", portionRole: "protein" },
 
   // ─── Övrigt ────────────────────────────────────────────────────────────────
   vatten: { unit: "dl", category: "ovrigt", isStaple: true },

@@ -30,7 +30,7 @@ describe("buildAccountExport", () => {
 
     expect(result).toEqual({
       tjanst: "Workeatout",
-      version: 1,
+      version: 2,
       exporterad: "2026-11-12T08:30:00.000Z",
       konto: {
         namn: "Anna Andersson",
@@ -82,11 +82,12 @@ describe("buildAccountExport", () => {
     ]);
   });
 
-  it("visar menyns alla dagar, med måltiderna i dagens ordning", () => {
+  it("visar menyns alla dagar och portionsstorleken, med måltiderna i dagens ordning", () => {
     const result = buildAccountExport(
       source({
         mealPlan: {
           dayCount: 2,
+          portionLevel: "storre",
           createdAt: new Date("2026-11-02T09:00:00Z"),
           updatedAt: new Date("2026-11-03T09:00:00Z"),
           entries: [
@@ -109,6 +110,7 @@ describe("buildAccountExport", () => {
 
     expect(result.veckomeny).toEqual({
       antalDagar: 2,
+      portionsstorlek: "Större",
       skapad: "2026-11-02T09:00:00.000Z",
       andrad: "2026-11-03T09:00:00.000Z",
       dagar: [
@@ -129,6 +131,7 @@ describe("buildAccountExport", () => {
       source({
         mealPlan: {
           dayCount: 1,
+          portionLevel: "standard",
           createdAt: exportedAt,
           updatedAt: exportedAt,
           entries: [],

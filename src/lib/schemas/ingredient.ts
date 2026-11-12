@@ -3,9 +3,13 @@
 // så säger TypeScript till om en etikett saknas här.
 import { z } from "zod";
 
-import { IngredientCategory, Unit } from "@/generated/prisma/enums";
+import {
+  IngredientCategory,
+  PortionRole,
+  Unit,
+} from "@/generated/prisma/enums";
 
-export { IngredientCategory, Unit };
+export { IngredientCategory, PortionRole, Unit };
 
 /** Enheterna i den ordning de visas i formulär. */
 export const UNITS = Object.values(Unit);
@@ -34,6 +38,22 @@ export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
   ovrigt: "Övrigt",
 };
 
+/** Rollerna i den ordning de visas i formulär och filter. */
+export const PORTION_ROLES = Object.values(PortionRole);
+
+export const PORTION_ROLE_LABELS: Record<PortionRole, string> = {
+  kolhydrat: "Kolhydrat",
+  protein: "Protein",
+  fast: "Fast",
+};
+
+/** Förklaringen i admin: vad som händer med ingrediensen vid större portioner. */
+export const PORTION_ROLE_DESCRIPTIONS: Record<PortionRole, string> = {
+  kolhydrat: "Skalas mest, t.ex. ris, pasta, potatis, havregryn och bröd.",
+  protein: "Skalas lite, t.ex. kött, fisk, ägg, kvarg och proteinpulver.",
+  fast: "Skalas inte, t.ex. grönsaker, frukt, kryddor, såser och olja.",
+};
+
 export const INGREDIENT_NAME_MAX = 80;
 
 /**
@@ -60,6 +80,7 @@ export const ingredientSchema = z.object({
   unit: z.enum(Unit, "Välj en enhet"),
   category: z.enum(IngredientCategory, "Välj en kategori"),
   isStaple: z.boolean().default(false),
+  portionRole: z.enum(PortionRole, "Välj en roll").default(PortionRole.fast),
 });
 
 export type IngredientInput = z.infer<typeof ingredientSchema>;
@@ -70,6 +91,14 @@ export const updateIngredientSchema = ingredientSchema.extend({
 });
 
 export type UpdateIngredientInput = z.infer<typeof updateIngredientSchema>;
+
+/**
+ * Filtret på roll i admin (?roll=). Okänt, upprepat eller inget = alla roller.
+ */
+export const portionRoleFilterSchema = z
+  .enum(PortionRole)
+  .optional()
+  .catch(undefined);
 
 /**
  * Sökningen i admin (?sok=). Normaliseras som namnen, så att "Havregryn "

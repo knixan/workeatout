@@ -35,6 +35,7 @@ export async function getAccountExport(
       mealPlan: {
         select: {
           dayCount: true,
+          portionLevel: true,
           createdAt: true,
           updatedAt: true,
           entries: {

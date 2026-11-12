@@ -1,5 +1,8 @@
 // Seed-datan ska klara samma validering som admins formulär, så att det som
 // seedas är sådant som appen själv hade godkänt.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { slugify } from "@/lib/rules/slug";
@@ -43,6 +46,45 @@ describe("seed: ingredienskatalogen", () => {
       .filter((name) => !used.has(name));
     expect(unused).toEqual([]);
   });
+});
+
+describe("seed: roller vid större portioner", () => {
+  // Migreringen satte rollerna på ingredienser som redan fanns. Listorna där
+  // ska vara samma som i seed-datan, så att nya och gamla databaser blir lika.
+  const migration = readFileSync(
+    path.join(
+      process.cwd(),
+      "prisma/migrations/20261112120000_portioner/migration.sql",
+    ),
+    "utf8",
+  );
+
+  function namesInMigration(role: string): string[] {
+    const start = migration.indexOf(`SET "portionRole" = '${role}'`);
+    const list = migration.slice(start, migration.indexOf(");", start));
+    return [...list.matchAll(/'([^']+)'/g)]
+      .map((match) => match[1])
+      .filter((name) => name !== role)
+      .sort();
+  }
+
+  function namesInSeed(role: string): string[] {
+    return ingredientEntries
+      .filter(
+        ([, data]) =>
+          ("portionRole" in data ? data.portionRole : "fast") === role,
+      )
+      .map(([name]) => name)
+      .sort();
+  }
+
+  it.each(["kolhydrat", "protein"])(
+    "%s: samma ingredienser i seed-datan och migreringen",
+    (role) => {
+      expect(namesInSeed(role).length).toBeGreaterThan(0);
+      expect(namesInMigration(role)).toEqual(namesInSeed(role));
+    },
+  );
 });
 
 describe("seed: recepten", () => {

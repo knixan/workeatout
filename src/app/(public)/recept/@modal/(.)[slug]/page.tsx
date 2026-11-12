@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { RecipeDetails } from "@/components/recipes/recipe-details";
 import { RecipeDialog } from "@/components/recipes/recipe-dialog";
 import { weekTargetSchema } from "@/lib/schemas/meal-plan";
+import { getPortionLevelFor } from "@/lib/services/portion";
 import { getPublishedRecipe } from "@/lib/services/recipes";
 import { getWeekSlots } from "@/lib/services/week-plan";
 import { getSession } from "@/lib/session";
@@ -15,10 +16,10 @@ export default async function RecipeModalPage({
   searchParams,
 }: PageProps<"/recept/[slug]">) {
   const [{ slug }, { dag, plats }] = await Promise.all([params, searchParams]);
-  const [recipe, session] = await Promise.all([
-    getPublishedRecipe(slug),
-    getSession(),
-  ]);
+  // Inloggad: mängder och kcal efter medlemmens portionsstorlek (#69).
+  const session = await getSession();
+  const portionLevel = await getPortionLevelFor(session?.user.id);
+  const recipe = await getPublishedRecipe(slug, portionLevel);
   if (!recipe) {
     notFound();
   }
@@ -33,7 +34,12 @@ export default async function RecipeModalPage({
 
   return (
     <RecipeDialog title={recipe.title}>
-      <RecipeDetails recipe={recipe} addToWeek={addToWeek} headingLevel="h3" />
+      <RecipeDetails
+        recipe={recipe}
+        addToWeek={addToWeek}
+        portionLevel={portionLevel}
+        headingLevel="h3"
+      />
     </RecipeDialog>
   );
 }

@@ -69,6 +69,7 @@ export const ENERGY_NEEDS_GUIDE = {
     "Den som sitter still mycket hamnar i nedre delen av spannen. Den som tränar hårt eller har ett fysiskt jobb hamnar i övre delen, eller över.",
     "Behöver du få i dig mer energi kan du ta en proteindrink före och efter träningen. Det är ett enkelt sätt att få i sig mer kcal och protein utan att äta större portioner.",
     "För en egen uppskattning finns formler som Mifflin–St Jeor, som räknar med vikt, längd, ålder, kön och aktivitetsnivå.",
+    "Recepten är gjorda för ca 1 650 kcal om dagen. Som medlem kan du välja större portioner under Mitt konto. Då får recepten, veckan och inköpslistan mer kolhydrater och lite mer protein.",
   ],
   source: {
     label: "Nordiska näringsrekommendationer (NNR 2023) hos Livsmedelsverket",
