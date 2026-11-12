@@ -1,5 +1,4 @@
-import { Sparkles } from "lucide-react";
-
+import { BetaNotice } from "@/components/recipes/beta-notice";
 import { EnergyNeedsGuide } from "@/components/recipes/energy-needs-guide";
 import { MealFilter } from "@/components/recipes/meal-filter";
 import { MemberPortionBanner } from "@/components/recipes/member-portion-banner";
@@ -11,7 +10,6 @@ import {
   RECIPE_USAGE_GUIDE,
 } from "@/components/recipes/recipe-guides-content";
 import { dayKcalSpanText, type DayKcalSpan } from "@/lib/rules/day-kcal";
-import { DATA_CONTROLLER } from "@/lib/schemas/legal";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
 import type { RecipeSummary } from "@/lib/services/recipes";
@@ -67,6 +65,7 @@ export function RecipesOverview({
             <WeekTargetBanner target={target} />
           ) : (
             <>
+              <BetaNotice />
               <RecipeGuide {...usageGuide} />
               <EnergyNeedsGuide />
             </>
@@ -77,24 +76,6 @@ export function RecipesOverview({
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {recipes.length} recept
-        </p>
-        {/* Tills riktiga foton finns: säg att bilderna inte är foton av rätten. */}
-        <p className="mx-auto mt-2 flex max-w-xl items-start justify-center gap-2 text-center text-sm font-bold text-highlight">
-          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>
-            Bilderna är AI-genererade tolkningar av recepten och visar ungefär
-            hur rätten kan se ut. Riktiga foton kommer längre fram.
-          </span>
-        </p>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm italic">
-          Vill du dela med dig av foton på måltiderna? Skicka en bild till{" "}
-          <a
-            href={`mailto:${DATA_CONTROLLER.email}?subject=${encodeURIComponent("Foto på måltid")}`}
-            className="underline underline-offset-4 hover:text-primary"
-          >
-            {DATA_CONTROLLER.email}
-          </a>
-          . Vi kan redigera bilden i Photoshop.
         </p>
 
         {recipes.length > 0 ? (
