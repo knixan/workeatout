@@ -68,7 +68,6 @@ export const MEMBER_LINKS: NavLink[] = [
   {
     href: ROUTES.account,
     label: "Mitt konto",
-    shortLabel: "Konto",
     icon: Settings,
     show: "mobile",
   },
