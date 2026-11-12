@@ -53,7 +53,7 @@ function ArticleTeaser({
 }
 
 /**
- * Under hero på startsidan: sammanfattningar av artiklarna, med länk till
+ * Före Vanliga frågor på startsidan: sammanfattningar av artiklarna, med länk till
  * hela. Ändras budskapet i en artikel (src/components/articles/), ändra här också.
  */
 export function ArticlesSection() {
@@ -61,7 +61,7 @@ export function ArticlesSection() {
     <section
       id="artiklar"
       aria-labelledby="artiklar-rubrik"
-      className="scroll-mt-20 px-4 pt-12 sm:px-6 lg:scroll-mt-24"
+      className="scroll-mt-20 px-4 pt-4 pb-16 sm:px-6 lg:scroll-mt-24"
     >
       <SectionHeading
         id="artiklar-rubrik"

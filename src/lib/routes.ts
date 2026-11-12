@@ -34,6 +34,7 @@ export const ROUTES = {
   /** Avsnitt på startsidan (#18). */
   meals: "/#maltider",
   trainingPrograms: "/#traningsprogram",
+  articles: "/#artiklar",
   /** Träningssidorna (#34). */
   training: "/traning",
   terms: "/villkor",

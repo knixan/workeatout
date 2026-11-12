@@ -30,9 +30,9 @@ export default async function HomePage() {
   return (
     <main className="flex-1">
       <Hero signedIn={session !== null} />
-      <ArticlesSection />
       <MealsSection />
       <TrainingSection />
+      <ArticlesSection />
       <FaqSection />
     </main>
   );

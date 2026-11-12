@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Dumbbell,
   House,
+  Newspaper,
   ShoppingCart,
   Utensils,
   type LucideIcon,
@@ -31,6 +32,7 @@ export const PUBLIC_LINKS: NavLink[] = [
     shortLabel: "Program",
     icon: ClipboardList,
   },
+  { href: ROUTES.articles, label: "Artiklar", icon: Newspaper },
   { href: ROUTES.recipes, label: "Recept", icon: BookOpen },
 ];
 

@@ -7,6 +7,13 @@ import { MEMBER_LINKS, PUBLIC_LINKS } from "@/components/layout/nav-links";
 import { isActiveLink } from "@/lib/rules/nav";
 import { cn } from "@/lib/utils";
 
+/** Kolumner i mobilens ikonrad. Hela klassnamn, så att Tailwind hittar dem. */
+const GRID_COLS: Record<number, string> = {
+  4: "grid-cols-4",
+  5: "grid-cols-5",
+  6: "grid-cols-6",
+};
+
 type MainNavProps = {
   /**
    * Vilken meny. En sträng och inte själva listan: ikonerna är komponenter,
@@ -32,7 +39,7 @@ export function MainNav({ variant }: MainNavProps) {
       <ul
         className={cn(
           "grid font-heading text-[11px] font-medium text-nav-foreground lg:flex lg:items-center lg:gap-x-8 lg:text-sm xl:gap-x-10",
-          links.length === 5 ? "grid-cols-5" : "grid-cols-4",
+          GRID_COLS[links.length] ?? "grid-cols-4",
         )}
       >
         {links.map(({ href, label, shortLabel, icon: Icon }) => {
