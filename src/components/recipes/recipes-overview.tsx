@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 
 import { EnergyNeedsGuide } from "@/components/recipes/energy-needs-guide";
 import { MealFilter } from "@/components/recipes/meal-filter";
+import { MemberPortionBanner } from "@/components/recipes/member-portion-banner";
 import { WeekTargetBanner } from "@/components/recipes/week-target-banner";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { RecipeGuide } from "@/components/recipes/recipe-guide";
@@ -23,6 +24,8 @@ type RecipesOverviewProps = {
   target?: WeekTarget;
   /** Snitt och spann i kcal för en hel dag, till guiden. Null = inget stycke. */
   daySpan: DayKcalSpan | null;
+  /** Inloggad? Utloggade får rutan om att bli medlem överst. */
+  signedIn: boolean;
 };
 
 /** /recept: guiden, filtret per måltid, receptkorten och fler guider (som v1). */
@@ -31,6 +34,7 @@ export function RecipesOverview({
   meal,
   target,
   daySpan,
+  signedIn,
 }: RecipesOverviewProps) {
   // Stycket om en hel dag kommer efter guidens första stycke (om kcal och portioner).
   const [firstParagraph, ...otherParagraphs] = RECIPE_USAGE_GUIDE.paragraphs;
@@ -58,6 +62,7 @@ export function RecipesOverview({
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         {/* Kommer man från veckan vill man välja ett recept – guiderna är i vägen. */}
         <div className="mx-auto mb-8 flex max-w-3xl flex-col gap-4">
+          {!signedIn && <MemberPortionBanner />}
           {target ? (
             <WeekTargetBanner target={target} />
           ) : (

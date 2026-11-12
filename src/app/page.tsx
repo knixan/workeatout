@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ArticlesSection } from "@/components/landing/articles-section";
+import { FaqSection } from "@/components/landing/faq-section";
 import { Hero } from "@/components/landing/hero";
 import { MealsSection } from "@/components/landing/meals-section";
 import { TrainingSection } from "@/components/landing/training-section";
@@ -32,6 +33,7 @@ export default async function HomePage() {
       <ArticlesSection />
       <MealsSection />
       <TrainingSection />
+      <FaqSection />
     </main>
   );
 }

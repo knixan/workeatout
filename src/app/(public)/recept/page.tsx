@@ -39,6 +39,7 @@ export default async function RecipesPage({
       meal={meal}
       target={target}
       daySpan={daySpan}
+      signedIn={session !== null}
     />
   );
 }
