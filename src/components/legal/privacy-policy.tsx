@@ -127,10 +127,8 @@ const PROCESSORS = [
     name: "Vercel",
     role: "Driftar webbplatsen och servern som appen körs på.",
     data: "Allt som skickas mellan din webbläsare och appen, och din IP-adress i tekniska loggar som sparas en kort tid.",
-    location:
-      "Servern som appen körs på finns i EU. Vercel är ett amerikanskt företag, och sidorna kan också levereras från servrar närmare dig.",
-    transfer:
-      "Workeatout är i beta och använder Vercels gratisplan. Vercels biträdesavtal, med EU:s standardavtalsklausuler, gäller bara den betalda planen. Tills vidare skyddas uppgifterna av EU–US Data Privacy Framework, som Vercel är certifierat enligt.",
+    location: "Servern finns i EU. Vercel är ett amerikanskt företag.",
+    transfer: "Vercel är certifierat enligt EU–US Data Privacy Framework.",
   },
   {
     name: "Neon",
