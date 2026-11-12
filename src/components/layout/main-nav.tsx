@@ -39,13 +39,21 @@ export function MainNav({ variant }: MainNavProps) {
       <ul
         className={cn(
           "grid font-heading text-[11px] font-medium text-nav-foreground lg:flex lg:items-center lg:gap-x-8 lg:text-sm xl:gap-x-10",
-          GRID_COLS[links.length] ?? "grid-cols-4",
+          // Kolumnerna räknas på det som syns i mobilen.
+          GRID_COLS[links.filter((link) => link.show !== "desktop").length] ??
+            "grid-cols-4",
         )}
       >
-        {links.map(({ href, label, shortLabel, icon: Icon }) => {
+        {links.map(({ href, label, shortLabel, icon: Icon, show }) => {
           const active = isActiveLink(pathname, href);
           return (
-            <li key={href}>
+            <li
+              key={href}
+              className={cn(
+                show === "desktop" && "hidden lg:block",
+                show === "mobile" && "lg:hidden",
+              )}
+            >
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}

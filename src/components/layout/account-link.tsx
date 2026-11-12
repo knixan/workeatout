@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUser } from "lucide-react";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,8 +13,9 @@ type AccountLinkProps = {
 };
 
 /**
- * Namnet i navbaren – en länk direkt till Mitt konto. Bredvid ligger
- * NavSignOutButton. I mobilen syns bara ikonen, men skärmläsaren läser namnet.
+ * Namnet i navbaren – en länk direkt till Mitt konto, med kugghjul så att det
+ * syns att inställningarna finns där. Bredvid ligger NavSignOutButton. Bara på
+ * stor skärm: i mobilen ligger Konto i ikonraden längst ner (MEMBER_LINKS).
  */
 export function AccountLink({ name }: AccountLinkProps) {
   const pathname = usePathname();
@@ -26,12 +27,12 @@ export function AccountLink({ name }: AccountLinkProps) {
       aria-label={`Mitt konto – ${name}`}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex h-11 max-w-48 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium transition-colors outline-none hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight",
+        "hidden h-11 max-w-48 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium transition-colors outline-none hover:bg-nav-hover focus-visible:ring-2 focus-visible:ring-nav-highlight lg:inline-flex",
         active ? "text-nav-highlight" : "text-nav-foreground",
       )}
     >
-      <CircleUser aria-hidden className="size-6 shrink-0" />
-      <span className="hidden truncate lg:inline">{name}</span>
+      <Settings aria-hidden className="size-5 shrink-0" />
+      <span className="truncate">{name}</span>
     </Link>
   );
 }

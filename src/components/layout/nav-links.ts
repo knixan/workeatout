@@ -5,6 +5,7 @@ import {
   Dumbbell,
   House,
   Newspaper,
+  Settings,
   ShoppingCart,
   Utensils,
   type LucideIcon,
@@ -18,6 +19,11 @@ export type NavLink = {
   /** Kortare text i mobilens ikonrad, där det är trångt. */
   shortLabel?: string;
   icon: LucideIcon;
+  /**
+   * Bara på stor skärm (`desktop`) eller bara i mobilens ikonrad (`mobile`).
+   * Utelämnad: båda. Ikonraden har plats för högst fem.
+   */
+  show?: "desktop" | "mobile";
 };
 
 /** Utloggad: startsidans avsnitt, träningen och recepten (som i v1). */
@@ -32,8 +38,14 @@ export const PUBLIC_LINKS: NavLink[] = [
     shortLabel: "Program",
     icon: ClipboardList,
   },
-  { href: ROUTES.articles, label: "Artiklar", icon: Newspaper },
   { href: ROUTES.recipes, label: "Recept", icon: BookOpen },
+  // Inte i mobilens ikonrad, där det är trångt. Artiklarna nås från startsidan.
+  {
+    href: ROUTES.articles,
+    label: "Artiklar",
+    icon: Newspaper,
+    show: "desktop",
+  },
 ];
 
 /** Inloggad: det man gör i appen varje vecka. Loggan leder till startsidan. */
@@ -51,5 +63,13 @@ export const MEMBER_LINKS: NavLink[] = [
     label: "Träningsprogram",
     shortLabel: "Program",
     icon: Dumbbell,
+  },
+  // På stor skärm ligger Mitt konto i headern (AccountLink), med namnet.
+  {
+    href: ROUTES.account,
+    label: "Mitt konto",
+    shortLabel: "Konto",
+    icon: Settings,
+    show: "mobile",
   },
 ];
