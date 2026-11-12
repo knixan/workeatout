@@ -1,14 +1,16 @@
-import { Apple, Dumbbell, Heart, Leaf } from "lucide-react";
+import { CalendarDays, Dumbbell, Repeat, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
-const features = [
-  { icon: Apple, label: "Hälsosamma recept" },
-  { icon: Dumbbell, label: "Träningsprogram för alla" },
-  { icon: Leaf, label: "En balanserad livsstil" },
-  { icon: Heart, label: "Resultat du känner" },
+/** "Så funkar det": stegen i den ordning medlemmen går igenom dem, varje vecka. */
+const steps = [
+  { icon: CalendarDays, label: "Välj recept till menyn" },
+  { icon: ShoppingCart, label: "Få en färdig inköpslista" },
+  { icon: Dumbbell, label: "Laga, ät och träna" },
+  { icon: Repeat, label: "Upprepa" },
 ];
 
 type HeroProps = {
@@ -53,17 +55,38 @@ export function Hero({ signedIn }: HeroProps) {
             </Link>
           </div>
 
-          <ul className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-4">
-            {features.map(({ icon: Icon, label }) => (
-              <li
-                key={label}
-                className="flex flex-col items-center gap-2 text-center text-xs leading-snug 2xl:text-sm"
-              >
-                <Icon aria-hidden className="size-8 text-nav-secondary" />
-                {label}
-              </li>
-            ))}
-          </ul>
+          {/* Vänsterställt: första cirkeln börjar i linje med knapparna ovanför. */}
+          <ol aria-label="Så funkar det" className="mt-16 flex max-w-xl">
+            {steps.map(({ icon: Icon, label }, index) => {
+              const last = index === steps.length - 1;
+              return (
+                <li
+                  key={label}
+                  className={cn("flex items-start", !last && "flex-1")}
+                >
+                  {/* Lika bred som cirkeln, så att cirklarna ligger i linje med
+                      knappen. Texten är bredare och centreras under cirkeln. */}
+                  <div className="flex w-12 shrink-0 flex-col items-center gap-2 2xl:w-14">
+                    <span className="flex size-12 items-center justify-center rounded-full border-2 border-nav-secondary bg-nav-hover 2xl:size-14">
+                      <Icon aria-hidden className="size-6 text-nav-secondary" />
+                    </span>
+                    <span className="w-20 text-center text-xs leading-snug sm:w-24 2xl:w-28 2xl:text-sm">
+                      {label}
+                    </span>
+                  </div>
+                  {/* Rosa streck till nästa steg, i höjd med cirklarnas mitt. */}
+                  {!last && (
+                    <div
+                      aria-hidden
+                      className="flex h-12 flex-1 items-center px-2 2xl:h-14"
+                    >
+                      <span className="h-0.5 w-full rounded-full bg-highlight" />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
 
