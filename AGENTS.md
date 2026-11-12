@@ -41,7 +41,7 @@ src/app/                    bara Next-filer: sidor (route groups för publikt / 
 src/app/api/auth/[...all]/  better-auths route handler
 src/components/ui/          shadcn-komponenter (läggs till med `pnpm dlx shadcn@latest add`)
 src/components/<område>/    appens egna komponenter per område (recipes/, week-plan/, shopping-list/, layout/, admin/ …)
-src/lib/auth.ts             better-auth (server), auth-client.ts (klient)
+src/lib/auth.ts             better-auth, bara på servern (ingen auth-client: allt går via server actions, #56)
 src/lib/prisma.ts           Prisma-klienten (en instans, PrismaPg)
 src/lib/env.ts              miljövariabler validerade med zod
 src/lib/schemas/            zod-scheman – samma schema i formulär och på servern
