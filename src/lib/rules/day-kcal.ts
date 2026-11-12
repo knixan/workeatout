@@ -68,10 +68,9 @@ export function dayKcalSpanText(span: DayKcalSpan): string {
   const withSauces =
     span.maxWithSauces === null
       ? ""
-      : `, eller ${formatKcal(span.maxWithSauces)} med såser`;
+      : ` (${formatKcal(span.maxWithSauces)} med såser)`;
   return (
-    `En hel dag med frukost, två mellanmål, lunch, middag och kvällsmat ger i snitt ${formatKcal(span.average)}. ` +
-    `Spannet är stort. Den lättaste dagen landar på ${formatKcal(span.min)} och den tyngsta på ${formatKcal(span.max)}${withSauces}. ` +
-    "Vilka recept man väljer spelar alltså mer roll än snittet."
+    `En hel dag med alla måltider ger i snitt ${formatKcal(span.average)}, ` +
+    `men beroende på vilka recept du väljer kan det bli allt från ${formatKcal(span.min)} till ${formatKcal(span.max)}${withSauces}.`
   );
 }

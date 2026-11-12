@@ -46,15 +46,14 @@ export function EnergyNeedsGuide() {
       </ul>
 
       <p>
-        Bakgrunden finns i{" "}
+        Källa:{" "}
         <a
           href={source.url}
           className="font-medium text-primary underline underline-offset-4"
         >
           {source.label}
         </a>
-        . Riktvärdena är ungefärliga och ersätter inte råd från dietist eller
-        läkare.
+        . Riktvärdena ersätter inte råd från dietist eller läkare.
       </p>
     </RecipeGuide>
   );

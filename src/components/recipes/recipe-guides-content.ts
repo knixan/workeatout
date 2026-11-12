@@ -9,10 +9,10 @@ export type RecipeGuide = {
 export const RECIPE_USAGE_GUIDE: RecipeGuide = {
   title: "Så använder du recepten",
   paragraphs: [
-    "Välj en måltid i samma kategori som i ditt grundschema. Recepten är gjorda för ungefär liknande portionsstorlekar och måltidsnivåer, men exakta kcal beror på märke, fetthalt och tillagning. Väg pasta, ris och quinoa torrt; kött och fisk anges i rå vikt om inget annat står.",
-    "Potatis anges i rå vikt och grönsaker som ungefärlig vikt.",
-    "Tillaga utan extra olja, eller använd en liten mängd och räkna då med att fett och kalorier ökar. Välj osötad sylt och naturell lättkvarg omkring 0,1–0,3 % fett.",
-    "Recepten är tänkta som variationer inom din angivna måltidsstruktur – inte som en ny individuell kostordination. Om du har exakta makromål från din rådgivare bör de styra framför uppskattningarna här.",
+    "Välj ett recept i samma kategori som måltiden i ditt grundschema. Kcal är ungefärliga och beror på märke, fetthalt och tillagning.",
+    "Vikterna gäller okokt och rått: väg pasta, ris och quinoa torrt, och kött, fisk och potatis råa. Grönsaker är ungefärlig vikt.",
+    "Laga utan extra olja, annars blir det fler kcal. Välj osötad sylt och naturell lättkvarg (ca 0,1–0,3 % fett).",
+    "Har du egna makromål från en dietist eller rådgivare gäller de före uppskattningarna här.",
   ],
 };
 
@@ -55,7 +55,7 @@ export const RECIPE_GUIDES: readonly RecipeGuide[] = [
 export const ENERGY_NEEDS_GUIDE = {
   title: "Hur mycket energi behöver du?",
   intro: [
-    "Hur mycket energi du behöver beror på vikt, längd, ålder och hur mycket du rör dig, så det kan skilja flera hundra kcal mellan två personer. Värdena nedan är grova riktvärden för vuxna med måttlig aktivitet, alltså vardagsrörelse och träning några gånger i veckan.",
+    "Det beror på vikt, längd, ålder och hur mycket du rör dig. Tabellen visar grova riktvärden för vuxna som rör sig måttligt, till exempel tränar några gånger i veckan.",
   ],
   rows: [
     { goal: "Gå ner i vikt", women: "1 600–1 900", men: "2 000–2 400" },
@@ -63,13 +63,11 @@ export const ENERGY_NEEDS_GUIDE = {
     { goal: "Gå upp lite", women: "2 300–2 700", men: "2 700–3 200" },
   ],
   notes: [
-    "För många kvinnor gäller ca 1 800 kcal om man vill gå ner i vikt. Män behöver ungefär 400–600 kcal mer per dag i alla tre fallen.",
-    "Att gå ner i vikt brukar räknas som ett underskott på ca 300–500 kcal per dag jämfört med det man behöver för att behålla vikten. Det ger ungefär 0,25–0,5 kg i veckan.",
-    "Att gå upp lite, till exempel i muskler tillsammans med styrketräning, brukar räknas som ett överskott på ca 250–500 kcal per dag.",
-    "Den som sitter still mycket hamnar i nedre delen av spannen. Den som tränar hårt eller har ett fysiskt jobb hamnar i övre delen, eller över.",
-    "Behöver du få i dig mer energi kan du ta en proteindrink före och efter träningen. Det är ett enkelt sätt att få i sig mer kcal och protein utan att äta större portioner.",
-    "För en egen uppskattning finns formler som Mifflin–St Jeor, som räknar med vikt, längd, ålder, kön och aktivitetsnivå.",
-    "Recepten är gjorda för ca 1 650 kcal om dagen. Som medlem kan du välja större portioner under Mitt konto. Då får recepten, veckan och inköpslistan mer kolhydrater och lite mer protein.",
+    "Sitter du still mycket hamnar du lägre i spannet. Tränar du hårt eller har ett fysiskt jobb hamnar du högre.",
+    "Gå ner: ca 300–500 kcal mindre per dag än för att behålla vikten, vilket ger ungefär 0,25–0,5 kg i veckan.",
+    "Gå upp, till exempel i muskler med styrketräning: ca 250–500 kcal mer per dag.",
+    "Recepten är gjorda för ca 1 650 kcal om dagen. Behöver du mer kan du välja större portioner under Mitt konto, eller ta en proteindrink i samband med träningen.",
+    "Vill du räkna själv finns formler som Mifflin–St Jeor.",
   ],
   source: {
     label: "Nordiska näringsrekommendationer (NNR 2023) hos Livsmedelsverket",

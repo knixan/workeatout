@@ -56,9 +56,8 @@ describe("dayKcalSpanText", () => {
       maxWithSauces: 2205,
     });
     expect(text).toBe(
-      "En hel dag med frukost, två mellanmål, lunch, middag och kvällsmat ger i snitt ca 1 640 kcal. " +
-        "Spannet är stort. Den lättaste dagen landar på ca 1 275 kcal och den tyngsta på ca 2 055 kcal, eller ca 2 205 kcal med såser. " +
-        "Vilka recept man väljer spelar alltså mer roll än snittet.",
+      "En hel dag med alla måltider ger i snitt ca 1 640 kcal, " +
+        "men beroende på vilka recept du väljer kan det bli allt från ca 1 275 kcal till ca 2 055 kcal (ca 2 205 kcal med såser).",
     );
   });
 
@@ -69,7 +68,7 @@ describe("dayKcalSpanText", () => {
       max: 2055,
       maxWithSauces: null,
     });
-    expect(text).toContain("den tyngsta på ca 2 055 kcal. Vilka recept");
+    expect(text).toMatch(/till ca 2 055 kcal.$/);
     expect(text).not.toContain("såser");
   });
 });
