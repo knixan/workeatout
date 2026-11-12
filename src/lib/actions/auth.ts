@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { authErrorMessage, type AuthForm } from "@/lib/rules/auth-errors";
 import { clientIp, type RateLimitedAction } from "@/lib/rules/rate-limit";
+import { safeReturnTo, withReturnTo } from "@/lib/rules/return-to";
 import { withMinimumDuration } from "@/lib/rules/timing";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -34,6 +35,14 @@ import { checkRateLimit } from "@/lib/services/rate-limit";
 const VERIFY_CALLBACK_URL = ROUTES.verifyEmail;
 
 /**
+ * Bekräftelselänken med ?till=… så att man efter bekräftelsen kommer tillbaka
+ * dit man var. `returnTo` kommer från klienten och kontrolleras här igen.
+ */
+function verifyCallbackUrl(returnTo: unknown): string {
+  return withReturnTo(VERIFY_CALLBACK_URL, safeReturnTo(returnTo));
+}
+
+/**
  * Minsta svarstid för "Glömt lösenord". Finns kontot gör better-auth en
  * databasskrivning till – utan golvet kan svarstiden avslöja vem som är medlem.
  */
@@ -59,7 +68,10 @@ function authFailure(form: AuthForm, error: unknown): ActionResult {
   return failure(authErrorMessage(form, error.statusCode, error.body?.code));
 }
 
-export async function signUp(input: unknown): Promise<ActionResult> {
+export async function signUp(
+  input: unknown,
+  returnTo?: unknown,
+): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
@@ -75,7 +87,12 @@ export async function signUp(input: unknown): Promise<ActionResult> {
     // Svarar likadant om e-posten redan finns (requireEmailVerification i auth.ts).
     // Headers ger better-auth IP och user agent till sessionen.
     await auth.api.signUpEmail({
-      body: { name, email, password, callbackURL: VERIFY_CALLBACK_URL },
+      body: {
+        name,
+        email,
+        password,
+        callbackURL: verifyCallbackUrl(returnTo),
+      },
       headers: await headers(),
     });
   } catch (error) {
@@ -86,7 +103,10 @@ export async function signUp(input: unknown): Promise<ActionResult> {
   return success("Vi har skickat ett mejl till dig");
 }
 
-export async function signIn(input: unknown): Promise<ActionResult> {
+export async function signIn(
+  input: unknown,
+  returnTo?: unknown,
+): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) {
     return failure(parsed.error.issues[0].message);
@@ -100,7 +120,7 @@ export async function signIn(input: unknown): Promise<ActionResult> {
   try {
     // callbackURL används bara om e-posten inte är bekräftad – då skickas en ny länk.
     await auth.api.signInEmail({
-      body: { ...parsed.data, callbackURL: VERIFY_CALLBACK_URL },
+      body: { ...parsed.data, callbackURL: verifyCallbackUrl(returnTo) },
       headers: await headers(),
     });
   } catch (error) {

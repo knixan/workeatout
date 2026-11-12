@@ -5,16 +5,27 @@ import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { ROUTES } from "@/lib/routes";
+import {
+  RETURN_TO_PARAM,
+  safeReturnTo,
+  withReturnTo,
+} from "@/lib/rules/return-to";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Bli medlem – Workeatout",
 };
 
-export default async function SignUpPage() {
+export default async function SignUpPage({
+  searchParams,
+}: PageProps<"/registrera">) {
+  // ?till= följer med i bekräftelselänken, så att man efter bekräftelsen
+  // kommer tillbaka dit man var (t.ex. receptet).
+  const returnTo = safeReturnTo((await searchParams)[RETURN_TO_PARAM]);
+
   // Redan inloggad – då finns redan ett konto.
   if (await getSession()) {
-    redirect(ROUTES.week);
+    redirect(returnTo);
   }
 
   return (
@@ -25,7 +36,7 @@ export default async function SignUpPage() {
         <>
           Har du redan ett konto?{" "}
           <Link
-            href={ROUTES.signIn}
+            href={withReturnTo(ROUTES.signIn, returnTo)}
             className="font-medium text-primary underline underline-offset-4"
           >
             Logga in
@@ -33,7 +44,7 @@ export default async function SignUpPage() {
         </>
       }
     >
-      <SignUpForm />
+      <SignUpForm returnTo={returnTo} />
     </AuthCard>
   );
 }

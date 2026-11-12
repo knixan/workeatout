@@ -6,6 +6,7 @@ import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { ROUTES } from "@/lib/routes";
 import { isAdmin } from "@/lib/rules/permissions";
+import { withReturnTo } from "@/lib/rules/return-to";
 
 // Den riktiga inloggningskontrollen. Anropas i varje inloggad sida och i
 // varje server action – proxy.ts ger inget skydd, den omdirigerar bara.
@@ -21,11 +22,13 @@ export const getSession = cache(async () => {
 /**
  * Kräver inloggning: ger sessionen eller skickar till inloggningen.
  * Användar-id ska alltid tas härifrån – aldrig från formulär eller URL.
+ * Sidor skickar med sin adress (`returnTo`), så att man kommer tillbaka dit
+ * efter inloggningen. Actions anropar utan – där finns ingen sida att återvända till.
  */
-export async function requireUser() {
+export async function requireUser(returnTo?: string) {
   const session = await getSession();
   if (!session) {
-    redirect(ROUTES.signIn);
+    redirect(withReturnTo(ROUTES.signIn, returnTo));
   }
   return session;
 }

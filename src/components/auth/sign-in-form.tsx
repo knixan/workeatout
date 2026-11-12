@@ -12,7 +12,12 @@ import { ROUTES } from "@/lib/routes";
 import { signInSchema, type SignInInput } from "@/lib/schemas/auth";
 import { firstFieldErrors, type FieldErrors } from "@/lib/schemas/field-errors";
 
-export function SignInForm() {
+type SignInFormProps = {
+  /** Dit man skickas efter inloggningen – redan kontrollerad på servern (safeReturnTo). */
+  returnTo: string;
+};
+
+export function SignInForm({ returnTo }: SignInFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<SignInInput>>({});
@@ -31,10 +36,10 @@ export function SignInForm() {
 
     startTransition(async () => {
       // Servern validerar igen – klientens kontroll går att kringgå.
-      const result = await signIn(parsed.data);
+      const result = await signIn(parsed.data, returnTo);
       notifyResult(result);
       if (result.ok) {
-        router.replace(ROUTES.week);
+        router.replace(returnTo);
       }
     });
   }

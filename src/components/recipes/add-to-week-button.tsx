@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { addToWeekButtonClass } from "@/components/recipes/add-to-week-class";
 import { AddToWeekForm } from "@/components/week-plan/add-to-week-form";
-import { ROUTES } from "@/lib/routes";
+import { recipePath, ROUTES } from "@/lib/routes";
+import { withReturnTo } from "@/lib/rules/return-to";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
 import type { WeekSlots } from "@/lib/services/week-plan";
@@ -14,7 +15,7 @@ export type AddToWeekContext = {
 };
 
 type AddToWeekButtonProps = {
-  recipe: { id: string; meal: Meal };
+  recipe: { id: string; slug: string; meal: Meal };
   /** null = utloggad. */
   context: AddToWeekContext | null;
 };
@@ -31,15 +32,21 @@ export function AddToWeekButton({ recipe, context }: AddToWeekButtonProps) {
     );
   }
 
+  // Tillbaka till receptet efter inloggningen – även från dialogen i listan.
+  const returnTo = recipePath(recipe.slug);
+
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-      <Link href={ROUTES.signUp} className={addToWeekButtonClass}>
+      <Link
+        href={withReturnTo(ROUTES.signUp, returnTo)}
+        className={addToWeekButtonClass}
+      >
         Bli medlem och planera veckan
       </Link>
       <p className="text-center text-sm text-muted-foreground sm:text-left">
         Redan medlem?{" "}
         <Link
-          href={ROUTES.signIn}
+          href={withReturnTo(ROUTES.signIn, returnTo)}
           className="font-medium text-primary underline underline-offset-4"
         >
           Logga in

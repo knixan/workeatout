@@ -18,7 +18,12 @@ import {
 } from "@/lib/schemas/auth";
 import { firstFieldErrors, type FieldErrors } from "@/lib/schemas/field-errors";
 
-export function SignUpForm() {
+type SignUpFormProps = {
+  /** Följer med i bekräftelselänken – redan kontrollerad på servern (safeReturnTo). */
+  returnTo: string;
+};
+
+export function SignUpForm({ returnTo }: SignUpFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<SignUpInput>>({});
@@ -38,7 +43,7 @@ export function SignUpForm() {
 
     startTransition(async () => {
       // Servern validerar igen – klientens kontroll går att kringgå.
-      const result = await signUp(parsed.data);
+      const result = await signUp(parsed.data, returnTo);
       notifyResult(result);
       if (result.ok) {
         router.push(ROUTES.checkEmail);

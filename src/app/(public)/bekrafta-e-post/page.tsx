@@ -6,6 +6,11 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 import { verificationLinkError } from "@/lib/rules/auth-errors";
 import { ROUTES } from "@/lib/routes";
+import {
+  RETURN_TO_PARAM,
+  safeReturnTo,
+  withReturnTo,
+} from "@/lib/rules/return-to";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -14,17 +19,22 @@ export const metadata: Metadata = {
 
 // Hit leder länken i bekräftelsemejlet, via better-auths /api/auth/verify-email.
 // Fungerade länken är man inloggad (autoSignInAfterVerification) och skickas
-// vidare. Annars har better-auth lagt till ?error=… i adressen.
+// vidare – till ?till=… om man registrerade sig från t.ex. ett recept.
+// Annars har better-auth lagt till ?error=… i adressen.
 export default async function VerifyEmailPage({
   searchParams,
 }: PageProps<"/bekrafta-e-post">) {
-  const { error } = await searchParams;
+  const params = await searchParams;
+  const { error } = params;
+  // Från bekräftelselänken, som vem som helst kan ändra – kontrolleras här.
+  const returnTo = safeReturnTo(params[RETURN_TO_PARAM]);
+  const signInHref = withReturnTo(ROUTES.signIn, returnTo);
   const linkError = verificationLinkError(
     typeof error === "string" ? error : undefined,
   );
 
   if (!linkError && (await getSession())) {
-    redirect(ROUTES.week);
+    redirect(returnTo);
   }
 
   if (linkError) {
@@ -34,7 +44,7 @@ export default async function VerifyEmailPage({
         description={linkError.description}
         footer={
           <Link
-            href={ROUTES.signIn}
+            href={signInHref}
             className="font-medium text-primary underline underline-offset-4"
           >
             Till inloggningen
@@ -53,7 +63,7 @@ export default async function VerifyEmailPage({
       description="Du kan nu logga in med din e-post och ditt lösenord."
     >
       <Link
-        href={ROUTES.signIn}
+        href={signInHref}
         className="flex h-11 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
       >
         Logga in
