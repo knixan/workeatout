@@ -128,9 +128,9 @@ const PROCESSORS = [
     role: "Driftar webbplatsen och servern som appen körs på.",
     data: "Allt som skickas mellan din webbläsare och appen, och din IP-adress i tekniska loggar som sparas en kort tid.",
     location:
-      "USA (företag och server). Sidorna kan också levereras från servrar närmare dig.",
+      "Servern som appen körs på finns i EU. Vercel är ett amerikanskt företag, och sidorna kan också levereras från servrar närmare dig.",
     transfer:
-      "EU:s standardavtalsklausuler, som ingår i Vercels biträdesavtal.",
+      "Workeatout är i beta och använder Vercels gratisplan. Vercels biträdesavtal, med EU:s standardavtalsklausuler, gäller bara den betalda planen. Tills vidare skyddas uppgifterna av EU–US Data Privacy Framework, som Vercel är certifierat enligt.",
   },
   {
     name: "Neon",
@@ -227,9 +227,9 @@ export function PrivacyPolicy() {
 
       <LegalSection id="tjanster" title="Tjänster vi använder">
         <p>
-          De här företagen behandlar uppgifter åt oss (personuppgiftsbiträden).
-          Vi har biträdesavtal med dem, och de får bara använda uppgifterna för
-          att utföra tjänsten åt oss.
+          De här företagen behandlar uppgifter åt oss (personuppgiftsbiträden)
+          och får bara använda uppgifterna för att utföra tjänsten åt oss. Hur
+          uppgifterna skyddas står under varje tjänst.
         </p>
         <div className="flex flex-col gap-4">
           {PROCESSORS.map((processor) => (
