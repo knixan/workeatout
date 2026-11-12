@@ -13,6 +13,35 @@ beforeEach(() => {
   t = createTestAuth();
 });
 
+describe("registrering", () => {
+  it("går inte att göra över HTTP utan att godkänna villkoren", async () => {
+    // Bocken för villkoren kontrolleras i vår action signUp. better-auths egen
+    // väg skulle skapa kontot ändå, därför är den avstängd (DISABLED_AUTH_PATHS).
+    const response = await t.auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-up/email", {
+        method: "POST",
+        headers: {
+          origin: "http://localhost:3000",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "anna@exempel.se",
+          password: TEST_PASSWORD,
+          name: "Anna",
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(404);
+    expect(t.findUser("anna@exempel.se")).toBeUndefined();
+  });
+
+  it("fungerar från servern, som i vår action", async () => {
+    await t.signUp("anna@exempel.se");
+    expect(t.findUser("anna@exempel.se")).toBeDefined();
+  });
+});
+
 describe("roller", () => {
   it("nya medlemmar får rollen user", async () => {
     await t.signUp("anna@exempel.se");

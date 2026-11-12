@@ -174,8 +174,10 @@ export function PrivacyPolicy() {
     >
       <LegalSection id="ansvarig" title="Vem ansvarar för dina uppgifter?">
         <p>
-          {DATA_CONTROLLER.name} är personuppgiftsansvarig. Har du frågor eller
-          vill använda dina rättigheter – mejla {contactLink}.
+          {DATA_CONTROLLER.name} drivs just nu av en privatperson, inte av ett
+          företag, och det är den personen som är personuppgiftsansvarig. GDPR
+          gäller fullt ut ändå, och du har alla rättigheter som står här. Har du
+          frågor eller vill använda dina rättigheter, mejla {contactLink}.
         </p>
       </LegalSection>
 

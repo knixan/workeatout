@@ -1,7 +1,12 @@
 // Integritetspolicyn och villkoren (#36): uppgifter som båda sidorna använder.
 // Ingen server-only – inga hemligheter här.
 
-/** Personuppgiftsansvarig. Lägg till namn/org.nr när det finns. */
+/**
+ * Personuppgiftsansvarig. Just nu en privatperson som driver Workeatout, och
+ * det står i båda texterna. Startas ett företag: lägg till namn och org.nr här
+ * och skriv om avsnitten "Vem står bakom Workeatout?" (villkoren) och "Vem
+ * ansvarar för dina uppgifter?" (integritetspolicyn).
+ */
 export const DATA_CONTROLLER = {
   name: "Workeatout",
   email: "kontakt@workeatout.se",
@@ -11,8 +16,8 @@ export const DATA_CONTROLLER = {
  * När texterna senast ändrades (ÅÅÅÅ-MM-DD). Ändras villkoren eller policyn på
  * ett sätt som spelar roll för medlemmarna – mejla dem innan det börjar gälla.
  */
-export const PRIVACY_UPDATED_AT = "2026-11-11";
-export const TERMS_UPDATED_AT = "2026-11-11";
+export const PRIVACY_UPDATED_AT = "2026-11-12";
+export const TERMS_UPDATED_AT = "2026-11-12";
 
 const dateFormat = new Intl.DateTimeFormat("sv-SE", {
   dateStyle: "long",

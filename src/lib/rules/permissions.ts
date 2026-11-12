@@ -43,8 +43,14 @@ export const roles = { user: userRole, admin: adminRole } satisfies Record<
  * från våra server actions via `auth.api`. `/delete-user` släpper annars
  * igenom en radering utan lösenord om sessionen är yngre än ett dygn, så en
  * upplåst inloggad telefon skulle räcka. Vår action kräver alltid lösenordet.
+ * `/sign-up/email` skapar annars ett konto utan att villkoren är godkända.
+ * Vår action signUp kräver bocken (signUpSchema.acceptTerms).
  */
-export const DISABLED_AUTH_PATHS = ["/delete-user", "/delete-user/callback"];
+export const DISABLED_AUTH_PATHS = [
+  "/delete-user",
+  "/delete-user/callback",
+  "/sign-up/email",
+];
 
 /** Samma inställningar på servern (`admin()`) och i testerna. */
 export const adminPluginOptions = {
