@@ -68,7 +68,7 @@ export function RecipeDetails({
             "1 portion"
           ) : (
             <>
-              1 portion, {PORTION_LEVEL_LABELS[portionLevel].toLowerCase()} (
+              1 portion, storlek {PORTION_LEVEL_LABELS[portionLevel]} (
               <Link
                 href={ROUTES.account}
                 className="font-medium text-foreground underline underline-offset-4"

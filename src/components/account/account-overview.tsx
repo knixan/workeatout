@@ -36,7 +36,7 @@ export function AccountOverview({
 
       <AccountSection
         title="Portionsstorlek"
-        description="Recepten är gjorda för ca 1 650 kcal om dagen. Väljer du större portioner blir det mer kolhydrater och lite mer protein i recepten, veckan och inköpslistan. Kcal-värdena är ungefärliga, och vi sparar bara nivån – inte kön, vikt eller mål."
+        description="Recepten är gjorda för ca 1 650 kcal om dagen. Väljer du större portioner blir det mer kolhydrater och lite mer protein i recepten, veckan och inköpslistan. Kcal-värdena är ungefärliga, och vi sparar bara storleken, inte kön, vikt eller mål."
       >
         <PortionLevelForm portionLevel={portionLevel} />
       </AccountSection>

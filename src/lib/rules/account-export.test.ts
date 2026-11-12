@@ -110,7 +110,7 @@ describe("buildAccountExport", () => {
 
     expect(result.veckomeny).toEqual({
       antalDagar: 2,
-      portionsstorlek: "Större",
+      portionsstorlek: "Medium",
       skapad: "2026-11-02T09:00:00.000Z",
       andrad: "2026-11-03T09:00:00.000Z",
       dagar: [

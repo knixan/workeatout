@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   PORTION_LEVELS,
   PORTION_LEVEL_EXTRA_KCAL,
-  PORTION_LEVEL_GUIDE,
+  PORTION_LEVEL_EXAMPLES,
   PORTION_LEVEL_LABELS,
   setPortionLevelSchema,
 } from "@/lib/schemas/portion";
@@ -19,11 +19,18 @@ describe("portionsnivåer", () => {
     expect(new Set(extras).size).toBe(extras.length);
   });
 
-  it("har etikett och hjälptext för varje nivå, med ca-värden", () => {
+  it("heter Smal, Medium, Large och XL", () => {
+    expect(PORTION_LEVELS.map((level) => PORTION_LEVEL_LABELS[level])).toEqual([
+      "Smal",
+      "Medium",
+      "Large",
+      "XL",
+    ]);
+  });
+
+  it("har minst ett exempel för varje nivå", () => {
     for (const level of PORTION_LEVELS) {
-      expect(PORTION_LEVEL_LABELS[level]).toBeTruthy();
-      expect(PORTION_LEVEL_GUIDE[level].dayKcal).toMatch(/^ca /);
-      expect(PORTION_LEVEL_GUIDE[level].fits).toBeTruthy();
+      expect(PORTION_LEVEL_EXAMPLES[level].length).toBeGreaterThan(0);
     }
   });
 });

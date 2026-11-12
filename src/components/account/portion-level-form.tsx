@@ -7,7 +7,7 @@ import { setPortionLevel } from "@/lib/actions/portion";
 import { notifyResult } from "@/lib/notify";
 import {
   PORTION_LEVELS,
-  PORTION_LEVEL_GUIDE,
+  PORTION_LEVEL_EXAMPLES,
   PORTION_LEVEL_LABELS,
   setPortionLevelSchema,
   type PortionLevel,
@@ -20,7 +20,7 @@ type PortionLevelFormProps = {
 };
 
 /**
- * Portionsstorlek: fyra nivåer med ungefärliga kcal per dag och vem de brukar
+ * Portionsstorlek: fyra nivåer (Smal–XL) med exempel på vem de brukar
  * passa. Vanliga radioknappar – stora tryckytor och fungerar med tangentbord.
  */
 export function PortionLevelForm({ portionLevel }: PortionLevelFormProps) {
@@ -41,9 +41,10 @@ export function PortionLevelForm({ portionLevel }: PortionLevelFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2" disabled={pending}>
-        <legend className="sr-only">Portionsstorlek</legend>
+        <legend className="mb-1 text-sm font-medium">
+          Välj den portionsstorlek som passar dig
+        </legend>
         {PORTION_LEVELS.map((level) => {
-          const { dayKcal, fits } = PORTION_LEVEL_GUIDE[level];
           const checked = selected === level;
           return (
             <label
@@ -66,16 +67,12 @@ export function PortionLevelForm({ portionLevel }: PortionLevelFormProps) {
               <span className="flex flex-col gap-0.5">
                 <span className="font-medium">
                   {PORTION_LEVEL_LABELS[level]}
-                  {level === "standard" && (
-                    <span className="font-normal text-muted-foreground">
-                      {" "}
-                      (som recepten)
-                    </span>
-                  )}
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {dayKcal}. Brukar passa: {fits.toLowerCase()}.
-                </span>
+                {PORTION_LEVEL_EXAMPLES[level].map((example) => (
+                  <span key={example} className="text-sm text-muted-foreground">
+                    {example}
+                  </span>
+                ))}
               </span>
             </label>
           );

@@ -30,33 +30,21 @@ export const PORTION_LEVEL_EXTRA_KCAL: Record<PortionLevel, number> = {
 };
 
 export const PORTION_LEVEL_LABELS: Record<PortionLevel, string> = {
-  standard: "Standard",
-  storre: "Större",
-  annu_storre: "Ännu större",
-  storst: "Störst",
+  standard: "Smal",
+  storre: "Medium",
+  annu_storre: "Large",
+  storst: "XL",
 };
 
-/** Hjälpen i väljaren: ungefär hur mycket en dag blir och vem det brukar passa. */
-export const PORTION_LEVEL_GUIDE: Record<
-  PortionLevel,
-  { dayKcal: string; fits: string }
-> = {
-  standard: {
-    dayKcal: "ca 1 600–1 900 kcal per dag",
-    fits: "Kvinna som vill gå ner i vikt",
-  },
-  storre: {
-    dayKcal: "ca 2 000–2 400 kcal per dag",
-    fits: "Kvinna som vill behålla vikten, man som vill gå ner i vikt",
-  },
-  annu_storre: {
-    dayKcal: "ca 2 300–2 800 kcal per dag",
-    fits: "Kvinna som vill gå upp lite, man som vill behålla vikten",
-  },
-  storst: {
-    dayKcal: "ca 2 700–3 200 kcal per dag",
-    fits: "Man som vill gå upp lite",
-  },
+/**
+ * Exempel i väljaren: vem nivån brukar passa, efter riktvärdena i
+ * ENERGY_NEEDS_GUIDE. En rad per exempel.
+ */
+export const PORTION_LEVEL_EXAMPLES: Record<PortionLevel, readonly string[]> = {
+  standard: ["Kvinna som vill gå ner i vikt"],
+  storre: ["Kvinna som vill behålla vikten", "Man som vill gå ner i vikt"],
+  annu_storre: ["Kvinna som vill gå upp i vikt", "Man som vill behålla vikten"],
+  storst: ["Man som vill gå upp i vikt"],
 };
 
 export const setPortionLevelSchema = z.object({

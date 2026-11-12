@@ -202,7 +202,7 @@ export function PrivacyPolicy() {
           och vi loggar inte vad du äter. Näringsvärdena i recepten är
           ungefärliga och räknas fram ur recepten – inte ur uppgifter om dig.
           Väljer du större portioner sparar vi bara nivån (till exempel
-          ”Större”), inte varför du valde den.
+          ”Medium”), inte varför du valde den.
         </p>
         <p>
           Om vi senare lägger till något som räknas som hälsouppgifter (till
