@@ -24,7 +24,7 @@ describe("isActiveLink", () => {
     expect(isActiveLink("/", "/#maltider")).toBe(false);
   });
 
-  describe("Admin i huvudmenyn", () => {
+  describe("Admin i navbaren", () => {
     it("är markerad på alla adminsidor", () => {
       expect(isActiveLink("/admin", "/admin")).toBe(true);
       expect(isActiveLink("/admin/recept", "/admin")).toBe(true);

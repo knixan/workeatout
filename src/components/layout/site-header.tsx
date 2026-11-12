@@ -4,6 +4,8 @@ import Link from "next/link";
 
 import { AccountLink } from "@/components/layout/account-link";
 import { MainNav } from "@/components/layout/main-nav";
+import { NavAdminLink } from "@/components/layout/nav-admin-link";
+import { NavSignOutButton } from "@/components/layout/nav-sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROUTES } from "@/lib/routes";
 import { isAdmin } from "@/lib/rules/permissions";
@@ -40,15 +42,16 @@ export async function SiteHeader() {
           />
         </Link>
 
-        <MainNav
-          variant={user ? "member" : "public"}
-          showAdmin={user?.isAdmin}
-        />
+        <MainNav variant={user ? "member" : "public"} />
 
         <div className="flex items-center justify-end gap-1.5 sm:gap-2">
           <ThemeToggle />
           {user ? (
-            <AccountLink name={user.name} />
+            <>
+              {user.isAdmin && <NavAdminLink />}
+              <AccountLink name={user.name} />
+              <NavSignOutButton />
+            </>
           ) : (
             <>
               <Link

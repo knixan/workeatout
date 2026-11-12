@@ -230,4 +230,10 @@
   html {
     @apply font-sans;
   }
+  /* Rubriker i Poppins även utan klassen font-heading. */
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
 }

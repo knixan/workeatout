@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  ADMIN_LINK,
-  MEMBER_LINKS,
-  PUBLIC_LINKS,
-} from "@/components/layout/nav-links";
+import { MEMBER_LINKS, PUBLIC_LINKS } from "@/components/layout/nav-links";
 import { isActiveLink } from "@/lib/rules/nav";
 import { cn } from "@/lib/utils";
 
@@ -17,21 +13,15 @@ type MainNavProps = {
    * och de kan inte skickas från en serverkomponent till en klientkomponent.
    */
   variant: "public" | "member";
-  /** Lägger till Admin sist i medlemsmenyn. Bara en genväg – inget skydd. */
-  showAdmin?: boolean;
 };
 
 /**
  * Huvudmenyn. På stor skärm i mitten av navbaren. I mobilen en fast ikonrad
  * längst ner, nära tummen – med plats för hemknappen på iPhone (safe-area).
  */
-export function MainNav({ variant, showAdmin = false }: MainNavProps) {
-  const links =
-    variant === "member"
-      ? showAdmin
-        ? [...MEMBER_LINKS, ADMIN_LINK]
-        : MEMBER_LINKS
-      : PUBLIC_LINKS;
+export function MainNav({ variant }: MainNavProps) {
+  // Admin ligger inte här utan bredvid namnet (NavAdminLink).
+  const links = variant === "member" ? MEMBER_LINKS : PUBLIC_LINKS;
   const pathname = usePathname();
 
   return (

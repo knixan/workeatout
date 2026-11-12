@@ -4,7 +4,6 @@ import {
   ClipboardList,
   Dumbbell,
   House,
-  Shield,
   ShoppingCart,
   Utensils,
   type LucideIcon,
@@ -46,13 +45,3 @@ export const MEMBER_LINKS: NavLink[] = [
   },
   { href: ROUTES.training, label: "Träning", icon: Dumbbell },
 ];
-
-/**
- * Admin, sist i menyn för admins. Bara en genväg – skyddet sitter i varje
- * adminsida och action (requireAdmin). Markeras på alla sidor under /admin.
- */
-export const ADMIN_LINK: NavLink = {
-  href: ROUTES.admin,
-  label: "Admin",
-  icon: Shield,
-};

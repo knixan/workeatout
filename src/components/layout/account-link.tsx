@@ -13,8 +13,8 @@ type AccountLinkProps = {
 };
 
 /**
- * Namnet i navbaren – en länk direkt till Mitt konto, där man också loggar
- * ut. I mobilen syns bara ikonen, men skärmläsaren läser namnet.
+ * Namnet i navbaren – en länk direkt till Mitt konto. Bredvid ligger
+ * NavSignOutButton. I mobilen syns bara ikonen, men skärmläsaren läser namnet.
  */
 export function AccountLink({ name }: AccountLinkProps) {
   const pathname = usePathname();
