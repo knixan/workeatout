@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Camera, Sparkles } from "lucide-react";
 
 import { DATA_CONTROLLER } from "@/lib/schemas/legal";
 
@@ -32,15 +32,18 @@ export function BetaNotice() {
           rätten kan se ut. Riktiga foton kommer längre fram.
         </span>
       </p>
-      <p className="mt-3 italic">
-        Vill du dela med dig av foton på måltiderna? Skicka en bild till{" "}
-        <a
-          href={`mailto:${DATA_CONTROLLER.email}?subject=${encodeURIComponent("Foto på måltid")}`}
-          className="underline underline-offset-4 hover:text-primary"
-        >
-          {DATA_CONTROLLER.email}
-        </a>
-        . Vi kan redigera bilden i Photoshop.
+      <p className="mt-3 flex items-start justify-center gap-2 italic">
+        <Camera aria-hidden className="mt-0.5 size-4 shrink-0 text-secondary" />
+        <span>
+          Vill du dela med dig av foton på måltiderna? Skicka en bild till{" "}
+          <a
+            href={`mailto:${DATA_CONTROLLER.email}?subject=${encodeURIComponent("Foto på måltid")}`}
+            className="underline underline-offset-4 hover:text-primary"
+          >
+            {DATA_CONTROLLER.email}
+          </a>
+          . Vi kan redigera bilden i Photoshop.
+        </span>
       </p>
     </aside>
   );
