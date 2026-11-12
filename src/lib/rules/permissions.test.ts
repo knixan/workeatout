@@ -30,10 +30,26 @@ describe("isAdmin", () => {
 });
 
 describe("rollernas behörigheter", () => {
-  it("admin kan lista medlemmar och byta roll", () => {
+  it("admin kan det som admin-sidan behöver", () => {
     expect(
-      adminRole.authorize({ user: ["list", "get", "set-role"] }).success,
+      adminRole.authorize({
+        user: ["set-role", "ban", "delete"],
+        session: ["revoke"],
+      }).success,
     ).toBe(true);
+  });
+
+  it("admin kan inte hämta medlemmar eller sessioner via better-auth", () => {
+    // Medlemmarna hämtas med Prisma och select (services/members.ts).
+    expect(adminRole.authorize({ user: ["list"] }).success).toBe(false);
+    expect(adminRole.authorize({ user: ["get"] }).success).toBe(false);
+    expect(adminRole.authorize({ session: ["list"] }).success).toBe(false);
+  });
+
+  it("admin kan inte skapa eller ändra konton", () => {
+    expect(adminRole.authorize({ user: ["create"] }).success).toBe(false);
+    expect(adminRole.authorize({ user: ["update"] }).success).toBe(false);
+    expect(adminRole.authorize({ session: ["delete"] }).success).toBe(false);
   });
 
   it("admin kan inte impersonera någon", () => {

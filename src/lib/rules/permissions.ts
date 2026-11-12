@@ -1,5 +1,5 @@
-// Roller och behörigheter för better-auths admin-plugin. Används både på
-// servern (src/lib/auth.ts) och i klienten (src/lib/auth-client.ts), så filen
+// Roller och behörigheter för better-auths admin-plugin. Används av
+// src/lib/auth.ts och av testerna (src/lib/testing/test-auth.ts), så filen
 // får inte importera prisma, auth eller env.
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/admin/access";
@@ -15,16 +15,23 @@ export const ADMIN_ROLES: Role[] = ["admin"];
 export const ac = createAccessControl(defaultStatements);
 
 /**
- * Admin hanterar medlemmar men kan inte ta över deras konton. Därför saknas:
+ * Minsta behörighet: bara det som src/lib/actions/admin-members.ts använder,
+ * alltså byta roll (setRole), spärra och häva spärren (banUser, unbanUser),
+ * radera (removeUser) och logga ut medlemmen överallt (revokeUserSessions).
+ *
+ * Därför saknas bland annat:
+ * - `list`, `get` och `session: list` – medlemmarna hämtas med Prisma och
+ *   `select` (src/lib/services/members.ts). better-auth lämnar ut hela
+ *   user-objektet och sessionernas IP-adress, webbläsare och token,
+ * - `create`, `update` – appen har inget flöde för att skapa eller ändra konton,
  * - `impersonate`, `impersonate-admins` – logga in som någon annan (och se
  *   deras veckomeny, som är hälsodata),
  * - `set-password`, `set-email` – byta lösenord eller e-post åt någon, vilket
- *   också ger tillgång till kontot,
- * - `set-phone` – vi har inga telefonnummer.
+ *   också ger tillgång till kontot.
  */
 export const adminRole = ac.newRole({
-  user: ["create", "list", "get", "update", "set-role", "ban", "delete"],
-  session: ["list", "revoke", "delete"],
+  user: ["set-role", "ban", "delete"],
+  session: ["revoke"],
 });
 
 /** Vanliga medlemmar får inget i admin-API:t. */
@@ -37,20 +44,6 @@ export const roles = { user: userRole, admin: adminRole } satisfies Record<
   Role,
   unknown
 >;
-
-/**
- * better-auth-vägar som inte går att anropa över HTTP (/api/auth/*) – bara
- * från våra server actions via `auth.api`. `/delete-user` släpper annars
- * igenom en radering utan lösenord om sessionen är yngre än ett dygn, så en
- * upplåst inloggad telefon skulle räcka. Vår action kräver alltid lösenordet.
- * `/sign-up/email` skapar annars ett konto utan att villkoren är godkända.
- * Vår action signUp kräver bocken (signUpSchema.acceptTerms).
- */
-export const DISABLED_AUTH_PATHS = [
-  "/delete-user",
-  "/delete-user/callback",
-  "/sign-up/email",
-];
 
 /** Samma inställningar på servern (`admin()`) och i testerna. */
 export const adminPluginOptions = {

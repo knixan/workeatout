@@ -17,19 +17,11 @@ import {
   PASSWORD_RESET_LINK_HOURS,
   VERIFICATION_LINK_HOURS,
 } from "@/lib/rules/email-content";
-import {
-  adminPluginOptions,
-  DISABLED_AUTH_PATHS,
-} from "@/lib/rules/permissions";
-import { RATE_LIMITS, type RateLimitRule } from "@/lib/rules/rate-limit";
+import { publicAuthRoutesOnly } from "@/lib/rules/auth-http";
+import { adminPluginOptions } from "@/lib/rules/permissions";
 import { sessionOptions } from "@/lib/rules/retention";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 import { deleteAccountLeftovers } from "@/lib/services/account";
-
-/** Våra gränser i better-auths format (window i sekunder). */
-function toBetterAuthRule(rule: RateLimitRule) {
-  return { window: rule.windowSeconds, max: rule.max };
-}
 
 // better-auth på servern. Tabellerna (user, session, account, verification)
 // genereras till prisma/schema.prisma med `pnpm dlx auth@1.7 generate`.
@@ -53,27 +45,16 @@ export const auth = betterAuth({
     transaction: true,
   }),
 
-  // Rate limiting för anrop direkt till /api/auth/* (t.ex. ett skript som
-  // hoppar över våra formulär). Gäller inte auth.api från server actions – de
-  // har egna gränser (src/lib/services/rate-limit.ts). Databasen i stället för
-  // minnet: på Vercel delar instanserna inte minne.
+  // Rate limiting för anrop direkt till /api/auth/*. Räknas även för vägar
+  // som sedan svarar 404 (publicAuthRoutesOnly körs efter räknaren). Gäller
+  // inte auth.api från server actions – de har egna gränser
+  // (src/lib/services/rate-limit.ts). Databasen i stället för minnet: på
+  // Vercel delar instanserna inte minne.
   rateLimit: {
     enabled: true,
     storage: "database",
     window: 60,
     max: 100,
-    customRules: {
-      "/sign-in/*": toBetterAuthRule(RATE_LIMITS["sign-in"].ip),
-      "/sign-up/*": toBetterAuthRule(RATE_LIMITS["sign-up"].ip),
-      "/request-password-reset": toBetterAuthRule(
-        RATE_LIMITS["forgot-password"].ip,
-      ),
-      "/send-verification-email": toBetterAuthRule(
-        RATE_LIMITS["resend-verification"].ip,
-      ),
-      "/reset-password": toBetterAuthRule(RATE_LIMITS["reset-password"].ip),
-      "/change-password": toBetterAuthRule(RATE_LIMITS["change-password"].ip),
-    },
   },
 
   advanced: {
@@ -107,9 +88,6 @@ export const auth = betterAuth({
     // Byter man lösenord loggas alla inloggningar ut – även en angripares.
     revokeSessionsOnPasswordReset: true,
   },
-
-  // Bara via våra server actions, inte över HTTP – se DISABLED_AUTH_PATHS.
-  disabledPaths: DISABLED_AUTH_PATHS,
 
   // Hur länge en inloggning gäller. Står i integritetspolicyn – ändra i
   // src/lib/rules/retention.ts, inte här.
@@ -154,6 +132,10 @@ export const auth = betterAuth({
     // eller via updateUser – bara av en admin (setRole) eller med CLI:t
     // (create-admin, se README).
     admin(adminPluginOptions),
+    // Över HTTP (/api/auth/*) går bara länkarna i mejlen att öppna. Allt annat
+    // (registrering, inloggning, /delete-user, /update-user, /admin/* …) går
+    // bara via våra server actions, med zod, rate limiting och lösenord.
+    publicAuthRoutesOnly(),
     // nextCookies måste ligga sist: den sätter kakorna när better-auth anropas
     // från en server action (t.ex. inloggning och utloggning).
     nextCookies(),

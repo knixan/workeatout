@@ -7,10 +7,8 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { admin } from "better-auth/plugins";
 
 import { accountDeletionHooks } from "@/lib/rules/account-deletion";
-import {
-  adminPluginOptions,
-  DISABLED_AUTH_PATHS,
-} from "@/lib/rules/permissions";
+import { publicAuthRoutesOnly } from "@/lib/rules/auth-http";
+import { adminPluginOptions } from "@/lib/rules/permissions";
 import { sessionOptions } from "@/lib/rules/retention";
 
 type Row = Record<string, unknown>;
@@ -33,7 +31,6 @@ export function createTestAuth() {
     baseURL: "http://localhost:3000",
     database: memoryAdapter(db),
     emailAndPassword: { enabled: true },
-    disabledPaths: DISABLED_AUTH_PATHS,
     session: sessionOptions,
     user: { deleteUser: { enabled: true } },
     databaseHooks: accountDeletionHooks(async (userId) => {
@@ -42,7 +39,7 @@ export function createTestAuth() {
     rateLimit: { enabled: false },
     logger: { disabled: true },
     telemetry: { enabled: false },
-    plugins: [admin(adminPluginOptions)],
+    plugins: [admin(adminPluginOptions), publicAuthRoutesOnly()],
   });
 
   /** Headers med kakan från ett svar – "inloggad som" i nästa anrop. */

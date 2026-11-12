@@ -16,7 +16,7 @@ beforeEach(() => {
 describe("registrering", () => {
   it("går inte att göra över HTTP utan att godkänna villkoren", async () => {
     // Bocken för villkoren kontrolleras i vår action signUp. better-auths egen
-    // väg skulle skapa kontot ändå, därför är den avstängd (DISABLED_AUTH_PATHS).
+    // väg skulle skapa kontot ändå, därför är den stängd (publicAuthRoutesOnly).
     const response = await t.auth.handler(
       new Request("http://localhost:3000/api/auth/sign-up/email", {
         method: "POST",
@@ -214,7 +214,7 @@ describe("radera konto", () => {
 
   it("går inte att anropa över HTTP – bara från vår action med lösenord", async () => {
     // En färsk session räcker annars för better-auth: utan lösenord raderas
-    // kontot. Därför är vägen avstängd (DISABLED_AUTH_PATHS).
+    // kontot. Därför är vägen stängd (publicAuthRoutesOnly).
     const headers = await t.signUp("anna@exempel.se");
     headers.set("origin", "http://localhost:3000");
     headers.set("content-type", "application/json");
@@ -333,5 +333,95 @@ describe("inloggningens livslängd (står i integritetspolicyn)", () => {
     const expiresAt = t.db.session[0].expiresAt as Date;
     const days = (expiresAt.getTime() - before) / (24 * 60 * 60 * 1000);
     expect(days).toBeCloseTo(SESSION_EXPIRES_DAYS, 2);
+  });
+});
+
+describe("HTTP-vägarna (/api/auth/*)", () => {
+  const BASE = "http://localhost:3000/api/auth";
+
+  function request(path: string, init: RequestInit = {}): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set("origin", "http://localhost:3000");
+    if (init.body) headers.set("content-type", "application/json");
+    return t.auth.handler(new Request(`${BASE}${path}`, { ...init, headers }));
+  }
+
+  it("länken i bekräftelsemejlet fungerar", async () => {
+    const response = await request(
+      "/verify-email?token=ogiltig&callbackURL=%2Fbekrafta-e-post",
+    );
+
+    // Ogiltig token: better-auth skickar vidare till vår sida med ett fel – inte 404.
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toContain("/bekrafta-e-post");
+  });
+
+  it("länken för nytt lösenord fungerar", async () => {
+    const response = await request(
+      "/reset-password/ogiltig?callbackURL=%2Faterstall-losenord",
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toContain(
+      "/aterstall-losenord?error=INVALID_TOKEN",
+    );
+  });
+
+  it("admin kan inte hämta medlemmars sessioner eller hela user-objektet", async () => {
+    const adminHeaders = await t.signUp("admin@exempel.se");
+    t.makeAdmin("admin@exempel.se");
+    await t.signUp("anna@exempel.se");
+    const userId = t.findUser("anna@exempel.se")?.id as string;
+
+    const sessions = await request("/admin/list-user-sessions", {
+      method: "POST",
+      headers: adminHeaders,
+      body: JSON.stringify({ userId }),
+    });
+    const users = await request("/admin/list-users", {
+      headers: adminHeaders,
+    });
+    const user = await request(`/admin/get-user?id=${userId}`, {
+      headers: adminHeaders,
+    });
+
+    expect(sessions.status).toBe(404);
+    expect(users.status).toBe(404);
+    expect(user.status).toBe(404);
+  });
+
+  it("namnet går inte att ändra förbi vårt formulär", async () => {
+    const headers = await t.signUp("anna@exempel.se");
+
+    const response = await request("/update-user", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ name: "x".repeat(10_000) }),
+    });
+
+    expect(response.status).toBe(404);
+    expect(t.findUser("anna@exempel.se")?.name).toBe("Anna");
+  });
+
+  it.each([
+    ["POST", "/sign-in/email"],
+    ["POST", "/sign-out"],
+    ["POST", "/change-password"],
+    ["POST", "/request-password-reset"],
+    ["POST", "/reset-password"],
+    ["POST", "/send-verification-email"],
+    ["GET", "/list-sessions"],
+    ["POST", "/revoke-sessions"],
+    ["GET", "/get-session"],
+    ["POST", "/admin/create-user"],
+    ["POST", "/admin/update-user"],
+    ["POST", "/admin/set-role"],
+    ["POST", "/admin/ban-user"],
+  ])("%s %s svarar 404", async (method, path) => {
+    const response = await request(path, {
+      method,
+      body: method === "POST" ? "{}" : undefined,
+    });
+    expect(response.status).toBe(404);
   });
 });
