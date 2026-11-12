@@ -23,13 +23,14 @@ export type NavLink = {
 export const PUBLIC_LINKS: NavLink[] = [
   { href: ROUTES.home, label: "Hem", icon: House },
   { href: ROUTES.meals, label: "Måltider", icon: Utensils },
+  // Startsidans avsnitt heter Träning och sidan /traning Träningsprogram.
+  { href: ROUTES.trainingPrograms, label: "Träning", icon: Dumbbell },
   {
-    href: ROUTES.trainingPrograms,
+    href: ROUTES.training,
     label: "Träningsprogram",
     shortLabel: "Program",
     icon: ClipboardList,
   },
-  { href: ROUTES.training, label: "Träning", icon: Dumbbell },
   { href: ROUTES.recipes, label: "Recept", icon: BookOpen },
 ];
 
@@ -43,5 +44,10 @@ export const MEMBER_LINKS: NavLink[] = [
     shortLabel: "Handla",
     icon: ShoppingCart,
   },
-  { href: ROUTES.training, label: "Träning", icon: Dumbbell },
+  {
+    href: ROUTES.training,
+    label: "Träningsprogram",
+    shortLabel: "Program",
+    icon: Dumbbell,
+  },
 ];

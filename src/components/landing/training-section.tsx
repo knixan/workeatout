@@ -17,7 +17,7 @@ const FORM_ICONS: Record<TrainingForm, LucideIcon> = {
   "muskler-kondition": Footprints,
 };
 
-/** "Träningsprogram": ett kort per träningsform, som i v1. */
+/** "Träning": ett kort per träningsform, som leder till Träningsprogram (/traning). */
 export function TrainingSection() {
   return (
     <section
@@ -28,7 +28,7 @@ export function TrainingSection() {
       <SectionHeading
         id="traningsprogram-rubrik"
         icon={Dumbbell}
-        title="Träningsprogram"
+        title="Träning"
         subtitle="Välj din träningsform och träna 3, 4 eller 5 dagar i veckan"
       />
       <ul className="mx-auto mt-8 grid max-w-5xl gap-6 md:grid-cols-3">

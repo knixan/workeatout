@@ -1,3 +1,5 @@
+import { CalendarDays, Target } from "lucide-react";
+
 import { RecipeGuide as Guide } from "@/components/recipes/recipe-guide";
 import { TrainingDayCard } from "@/components/training/training-day-card";
 import { TrainingFilter } from "@/components/training/training-filter";
@@ -27,7 +29,7 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
       {/* Mörk i båda lägena, som v1:s sidhuvud. */}
       <header className="bg-nav px-4 py-10 text-center text-nav-foreground sm:px-6 lg:py-14">
         <h1 className="font-heading text-4xl font-semibold md:text-5xl">
-          Träning
+          Träningsprogram
         </h1>
         <p className="mt-3">
           9 upplägg för styrka, muskler, former och kondition
@@ -36,8 +38,11 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         <p className="mx-auto mb-8 max-w-3xl rounded-xl border border-border-strong bg-surface-2 p-4 text-center">
-          De här träningsuppläggen är tillfälliga. Fler upplägg kommer inom
-          kort.
+          <strong className="font-semibold">
+            Appen är fortfarande i beta.
+          </strong>{" "}
+          Fler träningsupplägg kommer senare, och snart kan du också lägga in
+          dina egna upplägg på Mitt konto.
         </p>
 
         <div className="mx-auto mb-8 max-w-3xl">
@@ -55,10 +60,35 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
               {formLabel} – {daysPerWeek} dagar/vecka
             </h2>
 
-            <div className="mt-5 space-y-5 rounded-2xl bg-nav p-6 font-heading leading-relaxed text-nav-foreground md:p-10 md:text-lg">
-              <p>Fokus: {program.focus}</p>
-              <p>Exempel på veckorytm: {TRAINING_WEEK_RHYTHMS[daysPerWeek]}</p>
-            </div>
+            {/* Ljus ruta med rosa kant i stället för den mörka: lugnare, och passen syns mer. */}
+            <dl className="mx-auto mt-5 grid max-w-4xl gap-4 rounded-xl border border-l-4 border-border border-l-highlight bg-card p-4 text-sm leading-relaxed text-card-foreground shadow-sm sm:p-5 md:grid-cols-2 md:gap-6">
+              <div className="flex gap-3">
+                <Target
+                  aria-hidden
+                  className="mt-0.5 size-5 shrink-0 text-highlight"
+                />
+                <div>
+                  <dt className="font-heading font-semibold">Fokus</dt>
+                  <dd className="mt-0.5 text-muted-foreground">
+                    {program.focus}
+                  </dd>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <CalendarDays
+                  aria-hidden
+                  className="mt-0.5 size-5 shrink-0 text-highlight"
+                />
+                <div>
+                  <dt className="font-heading font-semibold">
+                    Exempel på veckorytm
+                  </dt>
+                  <dd className="mt-0.5 text-muted-foreground">
+                    {TRAINING_WEEK_RHYTHMS[daysPerWeek]}
+                  </dd>
+                </div>
+              </div>
+            </dl>
 
             <ul className="mt-6 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
               {program.days.map((day) => (
