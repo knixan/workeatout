@@ -84,7 +84,10 @@ jobs:
       - name: Granska beroenden (pnpm audit)
         run: pnpm audit --prod --audit-level=high
 
+      # Körs även när ett steg ovanför har fallit, så att ett fel inte döljer
+      # ett annat (#49). Bara en avbruten körning hoppar över den.
       - name: Leta efter hemligheter (gitleaks)
+        if: ${{ !cancelled() }}
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

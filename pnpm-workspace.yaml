@@ -8,3 +8,13 @@ allowBuilds:
   prisma: true
   sharp: false
   unrs-resolver: false
+
+# Säkerhetsfix (#49): UploadThing 7.7.4 låser effect till 3.17.7 och
+# @effect/platform till 0.90.3, som har kända sårbarheter (GHSA-38f7-945m-qr2g,
+# high, och GHSA-chp3-j5qr-2vfr). Gäller bara UploadThings kopior, eftersom
+# Prisma har sin egen effect. Ta bort när UploadThing själva kräver effect ≥ 3.20.0 och
+# @effect/platform ≥ 0.97.1 (kolla med `pnpm why effect`).
+overrides:
+  "uploadthing>effect": ^3.22.4
+  "@uploadthing/shared>effect": ^3.22.4
+  "uploadthing>@effect/platform": ^0.97.3
