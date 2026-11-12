@@ -140,12 +140,14 @@ describe("buildAccountExport", () => {
               picked: false,
               atHome: true,
               customAmount: null,
+              doneAmount: null,
               ingredient: { name: "kanel", unit: "efter_smak" },
             },
             {
               picked: true,
               atHome: false,
               customAmount: "1.5",
+              doneAmount: "1.5",
               ingredient: { name: "havregryn", unit: "dl" },
             },
           ],
@@ -161,6 +163,7 @@ describe("buildAccountExport", () => {
         plockad: true,
         harHemma: false,
         egenMangd: "1.5",
+        mangdNarDenBockadesAv: "1.5",
       },
       {
         ingrediens: "kanel",
@@ -168,6 +171,7 @@ describe("buildAccountExport", () => {
         plockad: false,
         harHemma: true,
         egenMangd: null,
+        mangdNarDenBockadesAv: null,
       },
     ]);
   });

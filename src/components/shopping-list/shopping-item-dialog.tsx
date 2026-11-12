@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   formatShoppingAmount,
+  isItemAtHome,
   itemAmountLabel,
   sourceLabel,
   type ShoppingItem,
@@ -86,7 +87,7 @@ export function ShoppingItemDialog({
 
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
                 <Checkbox
-                  checked={item.atHome}
+                  checked={isItemAtHome(item)}
                   onCheckedChange={(checked) => onAtHomeChange(checked)}
                   className="size-6 rounded-md"
                 />

@@ -3,7 +3,14 @@
 import { ChevronRight } from "lucide-react";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { itemAmountLabel, type ShoppingItem } from "@/lib/rules/shopping-list";
+import {
+  isItemAtHome,
+  isItemDone,
+  isItemPicked,
+  itemAmountLabel,
+  missingAmountLabel,
+  type ShoppingItem,
+} from "@/lib/rules/shopping-list";
 import { cn } from "@/lib/utils";
 
 type ShoppingItemRowProps = {
@@ -23,14 +30,16 @@ export function ShoppingItemRow({
   onOpen,
 }: ShoppingItemRowProps) {
   const amount = itemAmountLabel(item);
-  const done = item.picked || item.atHome;
+  const done = isItemDone(item);
+  // Bockad men mängden har ökat sedan dess: raden är en vara att handla igen.
+  const missing = missingAmountLabel(item);
 
   return (
     <li className="flex min-h-14 items-stretch">
       {/* Hela rutan är tryckyta – etiketten skickar trycket till bocken. */}
       <label className="flex w-14 shrink-0 cursor-pointer items-center justify-center">
         <Checkbox
-          checked={item.picked}
+          checked={isItemPicked(item)}
           onCheckedChange={(checked) => onPickedChange(checked)}
           aria-label={`Plockad: ${item.name}`}
           className="size-6 rounded-md"
@@ -51,9 +60,14 @@ export function ShoppingItemRow({
           >
             {item.name}
           </span>
-          {item.atHome && (
+          {isItemAtHome(item) && (
             <span className="block text-sm text-muted-foreground">
               Har hemma
+            </span>
+          )}
+          {missing && (
+            <span className="block text-sm font-medium text-secondary">
+              Mängden har ökat: {missing}
             </span>
           )}
         </span>

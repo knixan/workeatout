@@ -54,7 +54,7 @@ const PERSONAL_DATA = [
   {
     title: "Din veckomeny och inköpslista",
     description:
-      "Hur många dagar du planerar för, vilken portionsstorlek du har valt, vilka recept du har valt till varje måltid och dina val i inköpslistan (plockad, har hemma, egen mängd).",
+      "Hur många dagar du planerar för, vilken portionsstorlek du har valt, vilka recept du har valt till varje måltid och dina val i inköpslistan (plockad, har hemma, egen mängd och mängden när du bockade av en vara).",
     facts: [
       {
         label: "Varför",

@@ -4,7 +4,13 @@ import {
   arrangeShoppingList,
   buildShoppingList,
   formatShoppingAmount,
+  isItemAtHome,
+  isItemDone,
+  isItemPicked,
   itemAmountLabel,
+  missingAmount,
+  missingAmountLabel,
+  shownAmount,
   remainingLabel,
   sourceLabel,
   type ShoppingIngredientInput,
@@ -177,12 +183,14 @@ describe("buildShoppingList", () => {
           picked: true,
           atHome: false,
           customAmount: "2",
+          doneAmount: null,
         },
         {
           ingredientId: "mjolk",
           picked: false,
           atHome: true,
           customAmount: null,
+          doneAmount: null,
         },
       ],
     );
@@ -191,12 +199,14 @@ describe("buildShoppingList", () => {
       atHome: false,
       computedAmount: "1",
       customAmount: "2",
+      doneAmount: null,
     });
     expect(item(list, "mjolk")).toMatchObject({ picked: false, atHome: true });
     expect(item(list, "kanel")).toMatchObject({
       picked: false,
       atHome: false,
       customAmount: null,
+      doneAmount: null,
     });
   });
 
@@ -209,6 +219,7 @@ describe("buildShoppingList", () => {
           picked: true,
           atHome: false,
           customAmount: null,
+          doneAmount: null,
         },
       ],
     );
@@ -224,6 +235,7 @@ describe("buildShoppingList", () => {
           picked: false,
           atHome: false,
           customAmount: "3",
+          doneAmount: null,
         },
       ],
     );
@@ -242,12 +254,14 @@ describe("arrangeShoppingList", () => {
         picked: true,
         atHome: false,
         customAmount: null,
+        doneAmount: null,
       },
       {
         ingredientId: "mjolk",
         picked: false,
         atHome: true,
         customAmount: null,
+        doneAmount: null,
       },
     ],
   );
@@ -284,6 +298,173 @@ describe("arrangeShoppingList", () => {
       remaining: 0,
       total: 0,
     });
+  });
+});
+
+// ─── Mängden ökar efter avbockning (#53) ─────────────────────────────────────
+
+describe("en avbockad rad vars mängd ändras", () => {
+  const frukost = entry("frukost", "Gröt", [row(havregryn, "40")]);
+  const gram = { ...havregryn, unit: "g" } as const;
+  const grot = entry("grot", "Gröt", [row(gram, "40")]);
+
+  function picked(
+    doneAmount: string | null,
+    customAmount: string | null = null,
+  ) {
+    return [
+      {
+        ingredientId: "havregryn",
+        picked: true,
+        atHome: false,
+        customAmount,
+        doneAmount,
+      },
+    ];
+  }
+
+  it("är klar när mängden är oförändrad", () => {
+    const list = buildShoppingList(Array(3).fill(grot), picked("120"));
+    const havre = item(list, "havregryn");
+    expect(isItemDone(havre)).toBe(true);
+    expect(isItemPicked(havre)).toBe(true);
+    expect(missingAmount(havre)).toBeNull();
+  });
+
+  it("är klar när mängden minskar", () => {
+    const list = buildShoppingList(Array(2).fill(grot), picked("120"));
+    expect(isItemDone(item(list, "havregryn"))).toBe(true);
+  });
+
+  it("är inte klar när mängden ökar, och visar det som fattas", () => {
+    // 3 frukostar bockades av (120 g), sedan 2 till → 200 g.
+    const list = buildShoppingList(Array(5).fill(grot), picked("120"));
+    const havre = item(list, "havregryn");
+    expect(havre.picked).toBe(true); // valet ligger kvar …
+    expect(isItemDone(havre)).toBe(false); // … men raden är inte klar
+    expect(isItemPicked(havre)).toBe(false);
+    expect(missingAmount(havre)).toBe("80");
+    expect(missingAmountLabel(havre)).toBe("80 g till");
+    expect(arrangeShoppingList(list.items).remaining).toBe(1);
+  });
+
+  it("gäller också har hemma", () => {
+    const list = buildShoppingList(Array(5).fill(grot), [
+      {
+        ingredientId: "havregryn",
+        picked: false,
+        atHome: true,
+        customAmount: null,
+        doneAmount: "120",
+      },
+    ]);
+    const havre = item(list, "havregryn");
+    expect(isItemDone(havre)).toBe(false);
+    expect(isItemAtHome(havre)).toBe(false);
+    expect(missingAmountLabel(havre)).toBe("80 g till");
+  });
+
+  it("jämför den visade mängden, så att en ökning som inte syns inte räknas", () => {
+    // Bockad vid 1,25 dl (visas 1,5 dl), nu 1,4 dl – visas också 1,5 dl.
+    const list = buildShoppingList(
+      [entry("a", "A", [row(havregryn, "1.4")])],
+      picked("1.5"),
+    );
+    expect(isItemDone(item(list, "havregryn"))).toBe(true);
+  });
+
+  it("visar det som fattas i halvor för dl", () => {
+    const list = buildShoppingList(
+      [entry("a", "A", [row(havregryn, "2.25")])],
+      picked("1.5"),
+    );
+    expect(missingAmountLabel(item(list, "havregryn"))).toBe("1 dl till");
+  });
+
+  it("utgår från den egna mängden när det finns en", () => {
+    const menu = Array(5).fill(grot); // 200 g beräknat
+    expect(
+      isItemDone(
+        item(buildShoppingList(menu, picked("150", "150")), "havregryn"),
+      ),
+    ).toBe(true);
+    const larger = item(
+      buildShoppingList(menu, picked("150", "250")),
+      "havregryn",
+    );
+    expect(missingAmountLabel(larger)).toBe("100 g till");
+  });
+
+  it("efter smak är klar oavsett", () => {
+    const list = buildShoppingList(Array(3).fill(kanelgrot), [
+      {
+        ingredientId: "kanel",
+        picked: true,
+        atHome: false,
+        customAmount: null,
+        doneAmount: "5",
+      },
+    ]);
+    const kanelRad = item(list, "kanel");
+    expect(kanelRad.doneAmount).toBeNull();
+    expect(isItemDone(kanelRad)).toBe(true);
+    expect(missingAmountLabel(kanelRad)).toBeNull();
+  });
+
+  it("en bock utan sparad mängd räknas som klar", () => {
+    const list = buildShoppingList(Array(5).fill(grot), picked(null));
+    expect(isItemDone(item(list, "havregryn"))).toBe(true);
+  });
+
+  it("en vara som försvann ur menyn och kommer tillbaka jämförs med mängden då", () => {
+    // Bockad vid 120 g, receptet togs bort och lades tillbaka två gånger.
+    const tillbaka = buildShoppingList([grot, grot], picked("120"));
+    expect(isItemDone(item(tillbaka, "havregryn"))).toBe(true);
+    const mer = buildShoppingList(Array(4).fill(grot), picked("120"));
+    expect(missingAmountLabel(item(mer, "havregryn"))).toBe("40 g till");
+  });
+
+  it("en rad som inte är bockad saknar inget", () => {
+    const list = buildShoppingList(
+      [frukost],
+      [
+        {
+          ingredientId: "havregryn",
+          picked: false,
+          atHome: false,
+          customAmount: null,
+          doneAmount: "1",
+        },
+      ],
+    );
+    expect(missingAmount(item(list, "havregryn"))).toBeNull();
+  });
+});
+
+describe("shownAmount", () => {
+  it("avrundar den beräknade uppåt som den visas", () => {
+    expect(
+      shownAmount({ unit: "dl", computedAmount: "1.25", customAmount: null }),
+    ).toBe("1.5");
+    expect(
+      shownAmount({ unit: "g", computedAmount: "349.2", customAmount: null }),
+    ).toBe("350");
+  });
+
+  it("tar den egna mängden som den skrevs", () => {
+    expect(
+      shownAmount({ unit: "dl", computedAmount: "7.5", customAmount: "1.25" }),
+    ).toBe("1.25");
+  });
+
+  it("ger null för efter smak", () => {
+    expect(
+      shownAmount({
+        unit: "efter_smak",
+        computedAmount: null,
+        customAmount: null,
+      }),
+    ).toBeNull();
   });
 });
 

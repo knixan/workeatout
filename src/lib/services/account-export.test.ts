@@ -90,6 +90,7 @@ describe("getAccountExport", () => {
             picked: false,
             atHome: false,
             customAmount: { toString: () => "2.5" },
+            doneAmount: { toString: () => "2" },
             ingredient: { name: "mjölk", unit: "dl" },
           },
         ],
@@ -99,5 +100,6 @@ describe("getAccountExport", () => {
     const result = await getAccountExport("anna-id", exportedAt);
 
     expect(result?.inkopslistansVal[0].egenMangd).toBe("2.5");
+    expect(result?.inkopslistansVal[0].mangdNarDenBockadesAv).toBe("2");
   });
 });

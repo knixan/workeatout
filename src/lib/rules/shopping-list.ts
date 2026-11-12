@@ -1,7 +1,7 @@
 // Inköpslistan: räknas fram ur menyns recept varje gång – den lagras inte.
 // En rad per ingrediens för alla dagar, grupperad per kategori. Det enda som
-// sparas är användarens val per ingrediens (plockad, har hemma, egen mängd),
-// och de läggs på här. Rena funktioner – ingen databas. Används både på
+// sparas är användarens val per ingrediens (plockad, har hemma, egen mängd och
+// mängden när raden bockades av), och de läggs på här. Rena funktioner – ingen databas. Används både på
 // servern (servicen) och i klienten (listan räknar om ordningen direkt när
 // en rad bockas av, med useOptimistic).
 import {
@@ -41,6 +41,8 @@ export type ShoppingItemStateInput = {
   atHome: boolean;
   /** Egen mängd med punkt ("2"), eller null = den beräknade. */
   customAmount: string | null;
+  /** Mängden som visades när raden bockades av (shownAmount), eller null. */
+  doneAmount: string | null;
 };
 
 /** Ett recept som raden kommer från: "Kanelgröt ×5". */
@@ -65,8 +67,11 @@ export type ShoppingItem = {
   /** Användarens egen mängd – ersätter den beräknade. */
   customAmount: string | null;
   sources: ShoppingItemSource[];
+  /** Sparade val. Om raden är klar avgör isItemDone – mängden kan ha ökat. */
   picked: boolean;
   atHome: boolean;
+  /** Mängden som visades när raden bockades av (shownAmount), eller null. */
+  doneAmount: string | null;
 };
 
 export type ShoppingList = {
@@ -164,6 +169,7 @@ export function buildShoppingList(
         ),
         picked: state?.picked ?? false,
         atHome: state?.atHome ?? false,
+        doneAmount: tasteOnly ? null : (state?.doneAmount ?? null),
       };
     },
   );
@@ -182,9 +188,49 @@ function sortItems(items: ShoppingItem[]): ShoppingItem[] {
   );
 }
 
-/** Raden är klar: plockad eller finns hemma. */
-export function isItemDone(item: Pick<ShoppingItem, "picked" | "atHome">) {
-  return item.picked || item.atHome;
+type ItemAmounts = Pick<
+  ShoppingItem,
+  "unit" | "computedAmount" | "customAmount"
+>;
+type ItemDoneState = ItemAmounts &
+  Pick<ShoppingItem, "picked" | "atHome" | "doneAmount">;
+
+/**
+ * Hur mycket som fattas sedan raden bockades av: mängden som visas nu minus
+ * mängden som visades då, med punkt ("80"). Null om inget fattas – raden är
+ * inte avbockad, mängden är densamma eller mindre, efter smak, eller en bock
+ * utan sparad mängd. Jämför det som visas (avrundat), så att en ökning som
+ * inte syns på raden (120,2 → 120,6 g, båda "121 g") inte väcker raden.
+ */
+export function missingAmount(item: ItemDoneState): string | null {
+  if (!(item.picked || item.atHome) || item.doneAmount === null) {
+    return null;
+  }
+  const shown = shownAmount(item);
+  if (shown === null) {
+    return null;
+  }
+  const missing = toHundredths(shown) - toHundredths(item.doneAmount);
+  return missing > 0 ? fromHundredths(missing) : null;
+}
+
+/**
+ * Raden är klar: plockad eller finns hemma – och mängden har inte ökat
+ * sedan dess. En ökning (fler dagar i menyn, en större egen mängd) gör raden
+ * till en vara att handla igen, med det som fattas ("80 g till").
+ */
+export function isItemDone(item: ItemDoneState): boolean {
+  return (item.picked || item.atHome) && missingAmount(item) === null;
+}
+
+/** Plockad och inget fattas – bocken på raden. */
+export function isItemPicked(item: ItemDoneState): boolean {
+  return item.picked && missingAmount(item) === null;
+}
+
+/** Har hemma och inget fattas – reglaget i detaljerna. */
+export function isItemAtHome(item: ItemDoneState): boolean {
+  return item.atHome && missingAmount(item) === null;
 }
 
 export type ShoppingCategoryGroup = {
@@ -266,19 +312,50 @@ export function formatShoppingAmount(
 }
 
 /**
+ * Mängden som visas på raden, med punkt: den egna som den skrevs (ingen
+ * avrundning), annars den beräknade avrundad uppåt. Null för efter smak.
+ * Sparas som doneAmount när raden bockas av.
+ */
+export function shownAmount(item: ItemAmounts): string | null {
+  if (item.unit === Unit.efter_smak) {
+    return null;
+  }
+  if (item.customAmount !== null) {
+    return item.customAmount;
+  }
+  if (item.computedAmount === null) {
+    return null;
+  }
+  const step = DISPLAY_STEP[item.unit];
+  return fromHundredths(
+    Math.ceil(toHundredths(item.computedAmount) / step) * step,
+  );
+}
+
+/**
  * Mängden på raden: den egna som den skrevs (ingen avrundning), annars den
  * beräknade avrundad. Efter smak → "efter smak".
  */
-export function itemAmountLabel(
-  item: Pick<ShoppingItem, "unit" | "computedAmount" | "customAmount">,
-): string {
+export function itemAmountLabel(item: ItemAmounts): string {
   if (item.unit === Unit.efter_smak) {
     return UNIT_LABELS.efter_smak;
   }
-  if (item.customAmount !== null) {
-    return `${amountFormat.format(Number(item.customAmount))} ${UNIT_LABELS[item.unit]}`;
+  const amount = shownAmount(item);
+  return amount === null
+    ? ""
+    : `${amountFormat.format(Number(amount))} ${UNIT_LABELS[item.unit]}`;
+}
+
+/**
+ * Det som fattas sedan raden bockades av: "80 g till", "0,5 dl till". Null
+ * om inget fattas. Skillnaden mellan två visade mängder – ingen ny avrundning.
+ */
+export function missingAmountLabel(item: ItemDoneState): string | null {
+  const missing = missingAmount(item);
+  if (missing === null || item.unit === Unit.efter_smak) {
+    return null;
   }
-  return formatShoppingAmount(item.computedAmount, item.unit) ?? "";
+  return `${amountFormat.format(Number(missing))} ${UNIT_LABELS[item.unit]} till`;
 }
 
 /** "Kanelgröt ×5" – ×1 skrivs inte ut. */

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { scaleRecipe } from "@/lib/rules/portion";
 import {
   buildShoppingList,
+  shownAmount,
   type ShoppingList,
 } from "@/lib/rules/shopping-list";
 import { Unit } from "@/lib/schemas/ingredient";
@@ -67,6 +68,7 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
           picked: true,
           atHome: true,
           customAmount: true,
+          doneAmount: true,
         },
       },
     },
@@ -109,6 +111,8 @@ export async function getShoppingList(userId: string): Promise<ShoppingList> {
       ...state,
       customAmount:
         state.customAmount === null ? null : state.customAmount.toString(),
+      doneAmount:
+        state.doneAmount === null ? null : state.doneAmount.toString(),
     })),
   );
 }
@@ -144,16 +148,41 @@ type ItemStatePatch = {
   customAmount?: string | null;
 };
 
-/** Sparar ett val för en rad. Raden skapas första gången något väljs. */
+/**
+ * Mängden som visas på raden just nu (shownAmount) – sparas som doneAmount
+ * när raden bockas av. Räknas fram här på servern, inte i klienten: servern
+ * har sista ordet om vad som visades. Null för efter smak.
+ */
+async function currentShownAmount(
+  userId: string,
+  ingredientId: string,
+): Promise<string | null> {
+  const { items } = await getShoppingList(userId);
+  const item = items.find((i) => i.ingredientId === ingredientId);
+  return item ? shownAmount(item) : null;
+}
+
+/**
+ * Sparar ett val för en rad. Raden skapas första gången något väljs. När
+ * raden bockas av (plockad eller har hemma) sparas mängden som visas, så att
+ * listan ser om mängden ökar efteråt.
+ */
 async function saveItemState(
   userId: string,
   ingredientId: string,
-  patch: ItemStatePatch,
+  choice: ItemStatePatch,
 ): Promise<ShoppingListResult> {
   const plan = await findPlanWithItem(userId, ingredientId);
   if (!plan) {
     return { ok: false, error: "notInList" };
   }
+  const markedDone = choice.picked === true || choice.atHome === true;
+  const patch = markedDone
+    ? {
+        ...choice,
+        doneAmount: await currentShownAmount(userId, ingredientId),
+      }
+    : choice;
   try {
     await prisma.shoppingItemState.upsert({
       where: {
@@ -224,6 +253,6 @@ export async function setItemAmount(
 export async function resetShoppingList(userId: string): Promise<void> {
   await prisma.shoppingItemState.updateMany({
     where: { mealPlan: { userId } },
-    data: { picked: false, atHome: false },
+    data: { picked: false, atHome: false, doneAmount: null },
   });
 }

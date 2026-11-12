@@ -47,6 +47,8 @@ export type AccountExportSource = {
       atHome: boolean;
       /** Decimal som text, t.ex. "1.5". */
       customAmount: string | null;
+      /** Mängden när raden bockades av, som text. */
+      doneAmount: string | null;
       ingredient: { name: string; unit: Unit };
     }[];
   } | null;
@@ -86,6 +88,8 @@ export type AccountExport = {
     plockad: boolean;
     harHemma: boolean;
     egenMangd: string | null;
+    /** Mängden som visades när varan bockades av. */
+    mangdNarDenBockadesAv: string | null;
   }[];
 };
 
@@ -144,6 +148,7 @@ export function buildAccountExport(
         plockad: state.picked,
         harHemma: state.atHome,
         egenMangd: state.customAmount,
+        mangdNarDenBockadesAv: state.doneAmount,
       }))
       .sort((a, b) => a.ingrediens.localeCompare(b.ingrediens, "sv")),
   };

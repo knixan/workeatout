@@ -235,6 +235,10 @@ model ShoppingItemState {
   atHome       Boolean  @default(false)
   /// Egen mängd i ingrediensens enhet. Tom = mängden som räknas fram ur menyn.
   customAmount Decimal? @db.Decimal(7, 2)
+  /// Mängden som visades när raden bockades av (plockad eller har hemma), i
+  /// ingrediensens enhet. Blir mängden större efteråt är raden inte klar
+  /// längre ("80 g till"). Tom = efter smak, eller en bock från innan fältet fanns.
+  doneAmount   Decimal? @db.Decimal(7, 2)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

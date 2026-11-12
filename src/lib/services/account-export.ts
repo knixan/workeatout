@@ -50,6 +50,7 @@ export async function getAccountExport(
               picked: true,
               atHome: true,
               customAmount: true,
+              doneAmount: true,
               ingredient: { select: { name: true, unit: true } },
             },
           },
@@ -73,6 +74,8 @@ export async function getAccountExport(
           ...state,
           customAmount:
             state.customAmount === null ? null : state.customAmount.toString(),
+          doneAmount:
+            state.doneAmount === null ? null : state.doneAmount.toString(),
         })),
       },
     },
