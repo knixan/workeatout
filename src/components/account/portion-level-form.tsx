@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { setPortionLevel } from "@/lib/actions/portion";
 import { notifyResult } from "@/lib/notify";
 import {
+  formatPortionLevelDayKcal,
   PORTION_LEVELS,
   PORTION_LEVEL_EXAMPLES,
   PORTION_LEVEL_LABELS,
@@ -65,8 +66,13 @@ export function PortionLevelForm({ portionLevel }: PortionLevelFormProps) {
                 className="mt-1 size-5 shrink-0 accent-secondary"
               />
               <span className="flex flex-col gap-0.5">
-                <span className="font-medium">
-                  {PORTION_LEVEL_LABELS[level]}
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium">
+                    {PORTION_LEVEL_LABELS[level]}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {formatPortionLevelDayKcal(level)}
+                  </span>
                 </span>
                 {PORTION_LEVEL_EXAMPLES[level].map((example) => (
                   <span key={example} className="text-sm text-muted-foreground">

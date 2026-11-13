@@ -29,6 +29,16 @@ export const PORTION_LEVEL_EXTRA_KCAL: Record<PortionLevel, number> = {
   storst: 1300,
 };
 
+/** Ungefärligt snitt i kcal per dag för en hel dag med recepten på nivån. */
+export function portionLevelDayKcal(level: PortionLevel): number {
+  return STANDARD_DAY_KCAL + PORTION_LEVEL_EXTRA_KCAL[level];
+}
+
+/** Snittet som text i väljaren, t.ex. "ca 1 650 kcal/dag" (alltid ungefärligt). */
+export function formatPortionLevelDayKcal(level: PortionLevel): string {
+  return `ca ${portionLevelDayKcal(level).toLocaleString("sv-SE")} kcal/dag`;
+}
+
 export const PORTION_LEVEL_LABELS: Record<PortionLevel, string> = {
   standard: "Smal",
   storre: "Medium",

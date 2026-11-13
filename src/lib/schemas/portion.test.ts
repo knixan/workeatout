@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatPortionLevelDayKcal,
+  portionLevelDayKcal,
   PORTION_LEVELS,
   PORTION_LEVEL_EXTRA_KCAL,
   PORTION_LEVEL_EXAMPLES,
@@ -26,6 +28,14 @@ describe("portionsnivåer", () => {
       "Large",
       "XL",
     ]);
+  });
+
+  it("visar ungefärligt snitt i kcal per dag för varje nivå", () => {
+    expect(PORTION_LEVELS.map((level) => portionLevelDayKcal(level))).toEqual([
+      1650, 2150, 2550, 2950,
+    ]);
+    expect(formatPortionLevelDayKcal("standard")).toBe("ca 1 650 kcal/dag");
+    expect(formatPortionLevelDayKcal("storst")).toBe("ca 2 950 kcal/dag");
   });
 
   it("har minst ett exempel för varje nivå", () => {
