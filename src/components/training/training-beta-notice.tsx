@@ -32,7 +32,9 @@ export function TrainingBetaNotice() {
           aria-hidden
           className="mt-0.5 size-4 shrink-0 text-secondary"
         />
-        <span>Snart kan du också lägga in dina egna upplägg på Mitt konto.</span>
+        <span>
+          Snart kan du också lägga in dina egna upplägg på Mitt konto.
+        </span>
       </p>
     </aside>
   );
