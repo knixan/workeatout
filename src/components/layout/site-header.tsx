@@ -56,7 +56,7 @@ export async function SiteHeader() {
             <>
               <Link
                 href={ROUTES.signUp}
-                className="inline-flex h-11 items-center rounded-md bg-highlight px-3 font-heading text-sm font-semibold whitespace-nowrap text-highlight-foreground transition-colors hover:bg-highlight-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none sm:h-10 sm:px-4"
+                className="inline-flex h-11 items-center rounded-md bg-nav-cta px-3 font-heading text-sm font-semibold whitespace-nowrap text-nav-cta-foreground transition-colors hover:bg-nav-cta-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none sm:h-10 sm:px-4"
               >
                 Bli medlem!
               </Link>

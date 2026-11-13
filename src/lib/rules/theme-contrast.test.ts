@@ -49,8 +49,11 @@ const PAIRS: [string, string, number][] = [
   ["nav-highlight", "nav", AA_TEXT],
   ["nav-foreground", "nav-hover", AA_TEXT],
   ["nav-secondary", "nav", AA_LARGE],
+  // Mörkrosa knappar i navbaren och heron, samma i båda lägena
+  ["nav-cta-foreground", "nav-cta", AA_TEXT],
+  ["nav-cta-foreground", "nav-cta-hover", AA_TEXT],
   // "LEV BÄTTRE!" i heron är stor text
-  ["highlight", "nav", AA_LARGE],
+  ["nav-cta", "nav", AA_LARGE],
 ];
 
 describe.each([

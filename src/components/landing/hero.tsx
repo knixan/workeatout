@@ -32,7 +32,7 @@ export function Hero({ signedIn }: HeroProps) {
             <br />
             TRÄNA SMART.
             <br />
-            <span className="text-highlight">LEV BÄTTRE!</span>
+            <span className="text-nav-cta">LEV BÄTTRE!</span>
           </h1>
 
           <p className="mt-6 max-w-md leading-relaxed 2xl:text-lg">
@@ -43,7 +43,7 @@ export function Hero({ signedIn }: HeroProps) {
           <div className="mt-8 flex flex-wrap gap-4 font-heading text-sm font-semibold">
             <Link
               href={signedIn ? ROUTES.week : ROUTES.signUp}
-              className="inline-flex h-12 items-center rounded-lg bg-highlight px-6 text-highlight-foreground transition-colors hover:bg-highlight-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none"
+              className="inline-flex h-12 items-center rounded-lg bg-nav-cta px-6 text-nav-cta-foreground transition-colors hover:bg-nav-cta-hover focus-visible:ring-2 focus-visible:ring-nav-foreground focus-visible:outline-none"
             >
               Kom igång idag!
             </Link>
@@ -85,7 +85,7 @@ export function Hero({ signedIn }: HeroProps) {
                       aria-hidden
                       className="flex h-12 flex-1 items-center px-2 2xl:h-14"
                     >
-                      <span className="h-0.5 w-full rounded-full bg-highlight" />
+                      <span className="h-0.5 w-full rounded-full bg-nav-cta" />
                     </div>
                   )}
                 </li>

@@ -67,6 +67,9 @@
   --color-nav-hover: var(--nav-hover);
   --color-nav-highlight: var(--nav-highlight);
   --color-nav-secondary: var(--nav-secondary);
+  --color-nav-cta: var(--nav-cta);
+  --color-nav-cta-foreground: var(--nav-cta-foreground);
+  --color-nav-cta-hover: var(--nav-cta-hover);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -159,6 +162,12 @@
   --nav-hover: #1c3826;
   --nav-highlight: #f078a5;
   --nav-secondary: #8ebb42;
+  /* Mörkrosa i båda lägena på de mörka ytorna: "Bli medlem!", "Kom igång
+     idag!" och "LEV BÄTTRE!" i heron. Vit text 5,3:1. Som text mot nav bara
+     3,1:1, alltså bara stor text (rubriker). Annars nav-highlight. */
+  --nav-cta: #c92565;
+  --nav-cta-foreground: #ffffff;
+  --nav-cta-hover: #b01e57;
 }
 
 /* Färgtema – mörkt. Knapptext är mörk eftersom knappfärgerna är ljusa. */
