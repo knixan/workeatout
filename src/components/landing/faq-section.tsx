@@ -101,7 +101,7 @@ export function FaqSection() {
       />
       {/* Två egna kolumner (inte ett grid), så att en utfälld fråga bara
           skjuter ner frågorna under sig och inte lämnar hål i den andra. */}
-      <div className="mx-auto mt-8 grid max-w-5xl items-start gap-x-10 gap-y-3 md:grid-cols-2">
+      <div className="mx-auto mt-8 grid max-w-6xl items-start gap-x-10 gap-y-3 md:grid-cols-2">
         {COLUMNS.map((column, index) => (
           <div key={index} className="flex flex-col gap-3">
             {column.map((item) => (

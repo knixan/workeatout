@@ -45,7 +45,7 @@ export function TrainingSection() {
         title="Träning"
         subtitle="Välj din träningsform och träna 3, 4 eller 5 dagar i veckan"
       />
-      <ul className="mx-auto mt-8 grid max-w-5xl gap-6 md:grid-cols-3">
+      <ul className="mx-auto mt-8 grid max-w-6xl gap-6 md:grid-cols-3">
         {TRAINING_FORMS.map(({ id, label, description }) => {
           const Icon = FORM_ICONS[id];
           const image = FORM_IMAGES[id];
@@ -60,7 +60,7 @@ export function TrainingSection() {
                     src={image.src}
                     alt=""
                     fill
-                    sizes="(min-width: 1024px) 330px, (min-width: 768px) 33vw, 100vw"
+                    sizes="(min-width: 1024px) 370px, (min-width: 768px) 33vw, 100vw"
                     className="object-cover"
                     style={{ objectPosition: image.position }}
                   />

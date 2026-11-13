@@ -31,7 +31,7 @@ function ArticleTeaser({
           src={image.src}
           alt=""
           fill
-          sizes="(min-width: 1024px) 200px, (min-width: 768px) 20vw, 40vw"
+          sizes="(min-width: 1024px) 230px, (min-width: 768px) 20vw, 40vw"
           className="object-cover"
           style={{ objectPosition: image.position }}
         />
@@ -76,7 +76,7 @@ export function ArticlesSection() {
         title="Artiklar"
         subtitle="Om mat, energi och vad träning gör med kroppen"
       />
-      <ul className="mx-auto mt-8 grid max-w-5xl gap-6 md:grid-cols-2">
+      <ul className="mx-auto mt-8 grid max-w-6xl gap-6 md:grid-cols-2">
         <ArticleTeaser
           label="Kost"
           title="Vad är en kcal? Och spelar det roll vad vi äter?"
