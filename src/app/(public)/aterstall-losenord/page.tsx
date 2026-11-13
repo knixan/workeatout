@@ -7,6 +7,8 @@ import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Välj nytt lösenord – Workeatout",
+  // Ett steg i ett flöde, inget att hitta via sökmotorer.
+  robots: { index: false, follow: false },
   // Länkens token står i adressen – skicka den aldrig vidare i Referer.
   referrer: "no-referrer",
 };

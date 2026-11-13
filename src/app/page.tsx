@@ -12,6 +12,7 @@ const description =
 
 export const metadata: Metadata = {
   title: "Workeatout! – Ät bra. Träna smart. Lev bättre!",
+  alternates: { canonical: "/" },
   description,
   openGraph: {
     title: "Workeatout! – Ät bra. Träna smart. Lev bättre!",

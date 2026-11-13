@@ -9,6 +9,8 @@ import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Recept – Workeatout",
+  // ?maltid= är samma lista filtrerad – en adress för sökmotorn.
+  alternates: { canonical: "/recept" },
   description:
     "Näringsrika recept till frukost, mellanmål, lunch, middag och kvällsmat – med ungefärliga kcal per portion.",
 };

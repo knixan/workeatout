@@ -7,6 +7,7 @@ const description =
 
 export const metadata: Metadata = {
   title: "Vad är en kcal? – Workeatout",
+  alternates: { canonical: "/artiklar/vad-ar-en-kcal" },
   description,
   openGraph: {
     title: "Vad är en kcal? – Workeatout",

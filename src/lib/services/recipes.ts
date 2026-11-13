@@ -103,6 +103,18 @@ export async function listPublishedRecipes(
     );
 }
 
+/** Adress och senaste ändring för varje publicerat recept (sitemapen). */
+export async function listPublishedRecipeSlugs(): Promise<
+  { slug: string; updatedAt: Date; imageUrl: string | null }[]
+> {
+  const recipes = await prisma.recipe.findMany({
+    where: { published: true },
+    select: { slug: true, updatedAt: true, image: { select: { url: true } } },
+    orderBy: { slug: "asc" },
+  });
+  return recipes.map(withImageUrl);
+}
+
 /**
  * Snitt och spann i kcal för en hel dag med de publicerade recepten (guiden
  * "Så använder du recepten"). Null om någon måltid saknar recept.

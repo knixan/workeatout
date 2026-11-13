@@ -8,6 +8,8 @@ import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Glömt lösenord – Workeatout",
+  // Ett steg i ett flöde, inget att hitta via sökmotorer.
+  robots: { index: false, follow: false },
 };
 
 export default function ForgotPasswordPage() {

@@ -8,6 +8,8 @@ import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Kolla din e-post – Workeatout",
+  // Ett steg i ett flöde, inget att hitta via sökmotorer.
+  robots: { index: false, follow: false },
 };
 
 // Samma sida oavsett om kontot skapades eller redan fanns – den säger inget

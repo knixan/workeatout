@@ -14,6 +14,9 @@ import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Bli medlem – Workeatout",
+  description:
+    "Bli medlem i Workeatout: välj recept till din veckomeny och få en färdig inköpslista.",
+  alternates: { canonical: "/registrera" },
 };
 
 export default async function SignUpPage({

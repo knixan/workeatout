@@ -15,6 +15,8 @@ import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Bekräfta e-post – Workeatout",
+  // Ett steg i ett flöde, inget att hitta via sökmotorer.
+  robots: { index: false, follow: false },
 };
 
 // Hit leder länken i bekräftelsemejlet, via better-auths /api/auth/verify-email.
