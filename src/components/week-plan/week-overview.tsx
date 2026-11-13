@@ -1,4 +1,4 @@
-import { ShoppingCart } from "lucide-react";
+import { CalendarDays, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
 import { DayCountPicker } from "@/components/week-plan/day-count-picker";
@@ -29,7 +29,8 @@ export function WeekOverview({ plan }: WeekOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+          <CalendarDays aria-hidden className="size-9 shrink-0 text-primary" />
           Min vecka
         </h1>
         <div className="flex gap-2">

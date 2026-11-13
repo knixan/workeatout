@@ -1,4 +1,4 @@
-import { CalendarDays, Target } from "lucide-react";
+import { CalendarDays, Dumbbell, Target } from "lucide-react";
 
 import { RecipeGuide as Guide } from "@/components/recipes/recipe-guide";
 import { TrainingDayCard } from "@/components/training/training-day-card";
@@ -26,12 +26,13 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
 
   return (
     <main className="flex-1">
-      {/* Mörk i båda lägena, som v1:s sidhuvud. */}
-      <header className="bg-nav px-4 py-10 text-center text-nav-foreground sm:px-6 lg:py-14">
-        <h1 className="font-heading text-4xl font-semibold md:text-5xl">
+      {/* Ikon och rubrik, som Min vecka, Inköpslista och Recept. */}
+      <header className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
+        <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+          <Dumbbell aria-hidden className="size-9 shrink-0 text-primary" />
           Träningsprogram
         </h1>
-        <p className="mt-3">
+        <p className="text-muted-foreground">
           9 upplägg för styrka, muskler, former och kondition
         </p>
       </header>

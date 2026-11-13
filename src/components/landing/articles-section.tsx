@@ -1,53 +1,60 @@
-import {
-  ArrowRight,
-  BookOpen,
-  Dumbbell,
-  Flame,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { SectionHeading } from "@/components/landing/section-heading";
 import { ROUTES } from "@/lib/routes";
 
 type ArticleTeaserProps = {
-  icon: LucideIcon;
   /** Ämnet ovanför rubriken, som i artikeln. */
   label: string;
   title: string;
   href: string;
-  /** Sammanfattningen: ett par meningar om vad artikeln säger. */
+  /** Bilden till vänster. Den illustrerar ämnet – ingen alt-text behövs. */
+  image: { src: string; position?: string };
+  /** Sammanfattningen: en eller två meningar om vad artikeln säger. */
   children: React.ReactNode;
 };
 
-/** Ett kort med en sammanfattning av en artikel och en länk till hela. */
+/** Ett liggande kort: bild till vänster, sammanfattning och länk till höger. */
 function ArticleTeaser({
-  icon: Icon,
   label,
   title,
   href,
+  image,
   children,
 }: ArticleTeaserProps) {
   return (
-    <li className="flex flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-md sm:p-8">
-      <p className="flex items-center gap-2 font-heading text-sm font-semibold text-secondary uppercase">
-        <Icon aria-hidden className="size-5" />
-        {label}
-      </p>
-      <h3 className="mt-2 font-heading text-2xl font-semibold text-primary">
-        {title}
-      </h3>
-      <div className="mt-4 flex flex-1 flex-col gap-3 leading-relaxed">
-        {children}
+    <li className="flex overflow-hidden rounded-2xl bg-card text-card-foreground shadow-md">
+      <div className="relative min-h-48 w-2/5 shrink-0">
+        <Image
+          src={image.src}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 200px, (min-width: 768px) 20vw, 40vw"
+          className="object-cover"
+          style={{ objectPosition: image.position }}
+        />
       </div>
-      <Link
-        href={href}
-        className="mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-lg bg-primary px-6 font-heading text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-      >
-        Läs hela artikeln
-        <ArrowRight aria-hidden className="size-4" />
-        <span className="sr-only">: {title}</span>
-      </Link>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3 p-5 sm:p-6">
+        <p className="rounded-full bg-accent px-2.5 py-0.5 font-heading text-xs font-semibold text-secondary uppercase">
+          {label}
+        </p>
+        <h3 className="font-heading text-lg leading-snug font-semibold sm:text-xl">
+          {title}
+        </h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {children}
+        </p>
+        <Link
+          href={href}
+          className="mt-auto inline-flex items-center gap-2 rounded-md pt-1 font-heading text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+        >
+          Läs hela artikeln
+          <ArrowRight aria-hidden className="size-4" />
+          <span className="sr-only">: {title}</span>
+        </Link>
+      </div>
     </li>
   );
 }
@@ -71,38 +78,23 @@ export function ArticlesSection() {
       />
       <ul className="mx-auto mt-8 grid max-w-5xl gap-6 md:grid-cols-2">
         <ArticleTeaser
-          icon={Flame}
           label="Kost"
           title="Vad är en kcal? Och spelar det roll vad vi äter?"
           href={ROUTES.kcalArticle}
+          image={{ src: "/site/blueberry-1000.jpg" }}
         >
-          <p>
-            Kcal är ett mått på hur mycket energi maten ger, men det berättar
-            inte vad maten ger kroppen. En kanelbulle och en skål yoghurt med
-            blåbär kan ge ungefär lika många kcal. Yoghurten ger däremot mer
-            protein, fibrer, vitaminer och mineraler, och håller dig ofta mätt
-            längre.
-          </p>
-          <p className="text-muted-foreground">
-            Det handlar inte om förbud, utan om att äta smartare.
-          </p>
+          Kcal är ett mått på hur mycket energi maten ger, men det berättar inte
+          vad maten ger kroppen.
         </ArticleTeaser>
         <ArticleTeaser
-          icon={Dumbbell}
           label="Träning"
           title="Vad händer med kroppen när vi tränar regelbundet?"
           href={ROUTES.trainingArticle}
+          // Skon och händerna, inte golvet, när bilden beskärs på bredden.
+          image={{ src: "/site/workout-1000.jpg", position: "55% 40%" }}
         >
-          <p>
-            Träning handlar om mycket mer än vikt. När du tränar regelbundet
-            anpassar sig kroppen: musklerna, hjärtat och skelettet blir
-            starkare, blodsockret regleras bättre och hjärnan mår bra av det.
-            Och det är aldrig för sent att börja.
-          </p>
-          <p className="text-muted-foreground">
-            Promenader är en bra början. Styrka, kondition, balans och rörlighet
-            ger kroppen ännu mer.
-          </p>
+          Träning handlar om mycket mer än vikt. När du tränar regelbundet blir
+          kroppen starkare.
         </ArticleTeaser>
       </ul>
     </section>

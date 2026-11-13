@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
 import { ShoppingListBoard } from "@/components/shopping-list/shopping-list-board";
@@ -23,7 +23,8 @@ function unavailableText(count: number): string {
 export function ShoppingListOverview({ list }: ShoppingListOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="font-heading text-2xl font-semibold tracking-tight">
+      <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+        <ShoppingCart aria-hidden className="size-9 shrink-0 text-primary" />
         Inköpslista
       </h1>
 

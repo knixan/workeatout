@@ -1,3 +1,5 @@
+import { BookOpen } from "lucide-react";
+
 import { BetaNotice } from "@/components/recipes/beta-notice";
 import { EnergyNeedsGuide } from "@/components/recipes/energy-needs-guide";
 import { MealFilter } from "@/components/recipes/meal-filter";
@@ -49,12 +51,15 @@ export function RecipesOverview({
 
   return (
     <main className="flex-1">
-      {/* Mörk i båda lägena, som v1:s sidhuvud. */}
-      <header className="bg-nav px-4 py-10 text-center text-nav-foreground sm:px-6 lg:py-14">
-        <h1 className="font-heading text-4xl font-semibold md:text-5xl">
+      {/* Ikon och rubrik, som Min vecka, Inköpslista och Träningsprogram. */}
+      <header className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
+        <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+          <BookOpen aria-hidden className="size-9 shrink-0 text-primary" />
           Recept
         </h1>
-        <p className="mt-3">Proteinrika recept med kcal, såser och mer smak</p>
+        <p className="text-muted-foreground">
+          Proteinrika recept med kcal, såser och mer smak
+        </p>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">

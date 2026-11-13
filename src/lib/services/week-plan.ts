@@ -29,6 +29,8 @@ export type WeekPlanEntry = {
     slug: string;
     title: string;
     meal: Meal;
+    /** Receptets egen bild, annars visas måltidens (recipeImageSrc). */
+    imageUrl: string | null;
     /** För menyns portionsnivå. */
     kcal: number;
     /** Avpublicerade recept ligger kvar i menyn men kan inte öppnas. */
@@ -74,6 +76,7 @@ export const getWeekPlan = cache(
                 slug: true,
                 title: true,
                 meal: true,
+                image: { select: { url: true } },
                 kcal: true,
                 protein: true,
                 carbs: true,
@@ -95,11 +98,12 @@ export const getWeekPlan = cache(
     return {
       ...plan,
       entries: plan.entries.map(({ recipe, ...entry }) => {
-        const { protein, carbs, fat, ingredients, ...rest } = recipe;
+        const { protein, carbs, fat, ingredients, image, ...rest } = recipe;
         return {
           ...entry,
           recipe: {
             ...rest,
+            imageUrl: image?.url ?? null,
             kcal: scaledKcal(
               { kcal: recipe.kcal, protein, carbs, fat },
               ingredients.map((row) => row.ingredient.portionRole),

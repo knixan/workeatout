@@ -1,6 +1,8 @@
 import { ArrowLeftRight, Plus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
+import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { RemoveEntryButton } from "@/components/week-plan/remove-entry-button";
 import { recipePath, recipesForMeal } from "@/lib/routes";
 import type { WeekDay } from "@/lib/rules/week-plan";
@@ -82,6 +84,22 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
                 sauce ? "min-h-11 pl-4" : "min-h-14",
               )}
             >
+              {/* Bilden illustrerar titeln bredvid – ingen alt-text behövs. */}
+              <div
+                className={cn(
+                  "relative mr-2 shrink-0 overflow-hidden rounded-lg bg-muted",
+                  sauce ? "size-10" : "size-14",
+                )}
+              >
+                <Image
+                  src={recipeImageSrc(recipe)}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
+                  className="scale-105 object-cover"
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {slotLabel}

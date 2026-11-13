@@ -38,7 +38,7 @@ export function MealsSection() {
         title="Hälsosamma recept"
         subtitle="Näringsrika och goda måltider för hela dagen"
       />
-      <ul className="mx-auto mt-8 grid max-w-5xl gap-6 sm:grid-cols-2 lg:gap-12">
+      <ul className="mx-auto mt-8 grid max-w-6xl grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {MAIN_MEALS.map((meal) => {
           const image = MEAL_IMAGES[meal];
           return (
@@ -51,16 +51,17 @@ export function MealsSection() {
                   src={image.src}
                   alt={image.alt}
                   fill
-                  sizes="(min-width: 1024px) 490px, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1024px) 270px, 50vw"
                   // Förstorad lite: bilderna har rundade hörn och en kant.
                   className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
                 />
                 {/* Mörk platta i båda lägena, så att texten alltid syns. */}
-                <div className="absolute inset-x-0 bottom-[8%] bg-nav/80 px-5 py-3 text-nav-foreground">
-                  <h3 className="font-heading text-3xl font-medium uppercase md:text-4xl">
+                <div className="absolute inset-x-0 bottom-[8%] bg-nav/80 px-3 py-2 text-nav-foreground sm:px-4 sm:py-3">
+                  <h3 className="font-heading text-base font-medium uppercase sm:text-xl lg:text-2xl">
                     {MEAL_LABELS[meal]}
                   </h3>
-                  <p className="mt-1 text-sm font-medium">
+                  {/* Mobil: korten är för smala för texten, namnet räcker. */}
+                  <p className="mt-1 hidden text-xs font-medium sm:block">
                     {MEAL_DESCRIPTIONS[meal]}
                   </p>
                 </div>
