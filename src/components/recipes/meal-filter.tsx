@@ -20,7 +20,7 @@ export function MealFilter({ selected }: MealFilterProps) {
 
   return (
     <nav aria-label="Filtrera på måltid">
-      <ul className="flex flex-wrap justify-center gap-2">
+      <ul className="flex flex-wrap gap-2">
         {chips.map(({ href, label, active }) => (
           <li key={href}>
             <FilterChip href={href} active={active}>

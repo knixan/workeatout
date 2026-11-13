@@ -24,6 +24,16 @@ export function SiteFooter() {
             className="h-auto w-40"
           />
         </Link>
+        <address className="flex flex-col gap-1 text-sm not-italic">
+          <p className="font-heading font-semibold">Kontakt</p>
+          <a
+            href="mailto:kontakt@workeatout.se"
+            className="inline-flex min-h-11 w-fit items-center underline-offset-4 hover:underline sm:min-h-0"
+          >
+            kontakt@workeatout.se
+          </a>
+          <p className="text-nav-muted">Mjölby, Östergötland</p>
+        </address>
         <div className="flex flex-col gap-3 text-sm sm:items-end">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
@@ -45,6 +55,17 @@ export function SiteFooter() {
           </ul>
           <p className="text-nav-muted">
             © {new Date().getFullYear()} Workeatout!
+          </p>
+          <p className="text-nav-muted">
+            Kod och design av{" "}
+            <a
+              href="https://kodochdesign.se"
+              target="_blank"
+              rel="noopener"
+              className="text-nav-foreground underline-offset-4 hover:underline"
+            >
+              Josefine Eriksson
+            </a>
           </p>
         </div>
       </div>

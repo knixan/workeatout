@@ -20,18 +20,18 @@ export function TrainingFilter({ selected }: TrainingFilterProps) {
   return (
     <nav
       aria-label="Välj träningsprogram"
-      className="flex flex-col items-center gap-5"
+      className="flex flex-col gap-5 sm:flex-row sm:gap-10"
     >
       <div>
         <h2
           id="valj-traningsform"
-          className="text-center font-heading text-sm font-semibold text-primary"
+          className="font-heading text-sm font-semibold text-primary"
         >
           Välj träningsform
         </h2>
         <ul
           aria-labelledby="valj-traningsform"
-          className="mt-2 flex flex-wrap justify-center gap-2"
+          className="mt-2 flex flex-wrap gap-2"
         >
           {TRAINING_FORMS.map(({ id, label }) => (
             <li key={id}>
@@ -49,14 +49,11 @@ export function TrainingFilter({ selected }: TrainingFilterProps) {
       <div>
         <h2
           id="valj-dagar"
-          className="text-center font-heading text-sm font-semibold text-primary"
+          className="font-heading text-sm font-semibold text-primary"
         >
           Dagar i veckan
         </h2>
-        <ul
-          aria-labelledby="valj-dagar"
-          className="mt-2 flex flex-wrap justify-center gap-2"
-        >
+        <ul aria-labelledby="valj-dagar" className="mt-2 flex flex-wrap gap-2">
           {TRAINING_DAY_OPTIONS.map((days) => (
             <li key={days}>
               <FilterChip

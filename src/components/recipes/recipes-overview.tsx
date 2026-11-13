@@ -52,7 +52,7 @@ export function RecipesOverview({
   return (
     <main className="flex-1">
       {/* Ikon och rubrik, som Min vecka, Inköpslista och Träningsprogram. */}
-      <header className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
+      <header className="mx-auto flex max-w-6xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
         <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
           <BookOpen aria-hidden className="size-9 shrink-0 text-primary" />
           Recept
@@ -64,22 +64,24 @@ export function RecipesOverview({
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         {/* Kommer man från veckan vill man välja ett recept – guiderna är i vägen. */}
-        <div className="mx-auto mb-8 flex max-w-3xl flex-col gap-4">
+        <div className="mb-8 flex flex-col gap-4">
           {!signedIn && <MemberPortionBanner />}
           {target ? (
             <WeekTargetBanner target={target} />
           ) : (
             <>
               <BetaNotice />
-              <RecipeGuide {...usageGuide} />
-              <EnergyNeedsGuide />
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                <RecipeGuide {...usageGuide} />
+                <EnergyNeedsGuide />
+              </div>
             </>
           )}
         </div>
 
         <MealFilter selected={meal} />
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mt-4 text-sm text-muted-foreground">
           {recipes.length} recept
         </p>
 
@@ -95,7 +97,7 @@ export function RecipesOverview({
           <p className="mt-8 text-center">Här finns inga recept än.</p>
         )}
 
-        <div className="mx-auto mt-12 max-w-3xl space-y-4">
+        <div className="mt-12 grid items-start gap-4 md:grid-cols-2">
           {RECIPE_GUIDES.map((guide) => (
             <RecipeGuide key={guide.title} {...guide} />
           ))}

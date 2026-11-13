@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { SectionHeading } from "@/components/landing/section-heading";
+import { TRAINING_FORM_IMAGES } from "@/components/training/training-images";
 import { trainingForForm } from "@/lib/routes";
 import { TRAINING_FORMS, type TrainingForm } from "@/lib/schemas/training";
 
@@ -16,19 +17,6 @@ const FORM_ICONS: Record<TrainingForm, LucideIcon> = {
   "styrka-puls": HeartPulse,
   "muskler-former": Dumbbell,
   "muskler-kondition": Footprints,
-};
-
-/** Bilden överst i kortet. `position` håller ansiktet i bild när den beskärs. */
-const FORM_IMAGES: Record<TrainingForm, { src: string; position: string }> = {
-  "styrka-puls": { src: "/site/styrka-o-puls-1000.jpg", position: "55% 30%" },
-  "muskler-former": {
-    src: "/site/styrka-former-1000.jpg",
-    position: "35% 35%",
-  },
-  "muskler-kondition": {
-    src: "/site/muskler-kondition-1000.jpg",
-    position: "65% 25%",
-  },
 };
 
 /** "Träning": ett kort per träningsform, som leder till Träningsprogram (/traning). */
@@ -48,7 +36,7 @@ export function TrainingSection() {
       <ul className="mx-auto mt-8 grid max-w-6xl gap-6 md:grid-cols-3">
         {TRAINING_FORMS.map(({ id, label, description }) => {
           const Icon = FORM_ICONS[id];
-          const image = FORM_IMAGES[id];
+          const image = TRAINING_FORM_IMAGES[id];
           return (
             <li key={id} className="flex">
               <Link

@@ -1,8 +1,10 @@
-import { CalendarDays, Dumbbell, Target } from "lucide-react";
+import { ArrowDown, CalendarDays, Dumbbell } from "lucide-react";
+import Image from "next/image";
 
 import { RecipeGuide as Guide } from "@/components/recipes/recipe-guide";
 import { TrainingDayCard } from "@/components/training/training-day-card";
 import { TrainingFilter } from "@/components/training/training-filter";
+import { TRAINING_FORM_IMAGES } from "@/components/training/training-images";
 import {
   TRAINING_GUIDES,
   TRAINING_NOTE,
@@ -23,11 +25,12 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
   const { form, daysPerWeek } = selected;
   const program = findTrainingProgram(form, daysPerWeek);
   const formLabel = TRAINING_FORMS.find(({ id }) => id === form)?.label;
+  const image = TRAINING_FORM_IMAGES[form];
 
   return (
     <main className="flex-1">
       {/* Ikon och rubrik, som Min vecka, Inköpslista och Recept. */}
-      <header className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
+      <header className="mx-auto flex max-w-5xl flex-col gap-2 px-4 pt-8 sm:px-6 lg:pt-10">
         <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
           <Dumbbell aria-hidden className="size-9 shrink-0 text-primary" />
           Träningsprogram
@@ -37,8 +40,8 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
         </p>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-        <p className="mx-auto mb-8 max-w-3xl rounded-xl border border-border-strong bg-surface-2 p-4 text-center">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+        <p className="mb-6 rounded-xl border border-border-strong bg-surface-2 p-4">
           <strong className="font-semibold">
             Appen är fortfarande i beta.
           </strong>{" "}
@@ -46,7 +49,7 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
           dina egna upplägg på Mitt konto.
         </p>
 
-        <div className="mx-auto mb-8 max-w-3xl">
+        <div className="mb-10">
           <Guide {...TRAINING_USAGE_GUIDE} />
         </div>
 
@@ -54,46 +57,66 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
 
         {program ? (
           <section aria-labelledby="program-rubrik" className="mt-10">
-            <h2
-              id="program-rubrik"
-              className="text-center font-heading text-3xl font-semibold text-highlight md:text-4xl"
-            >
-              {formLabel} – {daysPerWeek} dagar/vecka
-            </h2>
-
-            {/* Ljus ruta med rosa kant i stället för den mörka: lugnare, och passen syns mer. */}
-            <dl className="mx-auto mt-5 grid max-w-4xl gap-4 rounded-xl border border-l-4 border-border border-l-highlight bg-card p-4 text-sm leading-relaxed text-card-foreground shadow-sm sm:p-5 md:grid-cols-2 md:gap-6">
-              <div className="flex gap-3">
-                <Target
-                  aria-hidden
-                  className="mt-0.5 size-5 shrink-0 text-highlight"
+            {/* Programmets "hero": texten till vänster, bilden tonar in till
+                höger. I mobilen ligger bilden överst. */}
+            <div className="relative overflow-hidden rounded-3xl bg-surface-2 shadow-md">
+              <div className="relative aspect-16/9 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-3/5">
+                <Image
+                  src={image.src}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(min-width: 1152px) 690px, (min-width: 768px) 60vw, 100vw"
+                  className="object-cover"
+                  style={{ objectPosition: image.position }}
                 />
-                <div>
-                  <dt className="font-heading font-semibold">Fokus</dt>
-                  <dd className="mt-0.5 text-muted-foreground">
-                    {program.focus}
-                  </dd>
-                </div>
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-linear-to-t from-surface-2 via-transparent to-transparent md:bg-linear-to-r md:via-surface-2/40"
+                />
               </div>
-              <div className="flex gap-3">
-                <CalendarDays
-                  aria-hidden
-                  className="mt-0.5 size-5 shrink-0 text-highlight"
-                />
-                <div>
-                  <dt className="font-heading font-semibold">
-                    Exempel på veckorytm
-                  </dt>
-                  <dd className="mt-0.5 text-muted-foreground">
+
+              <div className="relative px-5 pt-2 pb-8 sm:px-8 md:max-w-[55%] md:py-12 lg:px-12">
+                <h2
+                  id="program-rubrik"
+                  className="font-heading text-3xl leading-tight font-semibold md:text-4xl lg:text-5xl"
+                >
+                  {formLabel}&nbsp;–
+                  <br />
+                  <span className="text-primary">
+                    {daysPerWeek} dagar/vecka
+                  </span>
+                </h2>
+                <p className="mt-4 max-w-md leading-relaxed">{program.focus}</p>
+                <p className="mt-4 flex max-w-md gap-2.5 text-sm text-muted-foreground">
+                  <CalendarDays
+                    aria-hidden
+                    className="mt-0.5 size-5 shrink-0 text-highlight"
+                  />
+                  <span>
+                    <span className="font-semibold text-foreground">
+                      Veckorytm:
+                    </span>{" "}
                     {TRAINING_WEEK_RHYTHMS[daysPerWeek]}
-                  </dd>
-                </div>
+                  </span>
+                </p>
+                <a
+                  href="#pass"
+                  className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-heading text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none"
+                >
+                  Visa passen
+                  <ArrowDown aria-hidden className="size-4" />
+                </a>
               </div>
-            </dl>
+            </div>
 
-            <ul className="mt-6 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <ul
+              id="pass"
+              aria-label="Passen"
+              className="relative mt-6 grid scroll-mt-24 gap-5 md:grid-cols-2 lg:grid-cols-3"
+            >
               {program.days.map((day) => (
-                <li key={day.title}>
+                <li key={day.title} className="flex">
                   <TrainingDayCard day={day} />
                 </li>
               ))}
@@ -103,7 +126,7 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
           <p className="mt-10 text-center">Programmet finns inte.</p>
         )}
 
-        <div className="mx-auto mt-12 max-w-3xl space-y-4">
+        <div className="mt-12 grid items-start gap-4 md:grid-cols-2">
           {TRAINING_GUIDES.map((guide) => (
             <Guide key={guide.title} {...guide} />
           ))}
