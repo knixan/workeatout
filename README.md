@@ -82,3 +82,18 @@ prisma/               schema, migreringar, seed och seed-data
 GitHub Actions (`.github/workflows/ci.yml`) kör vid push och PR mot `main`: `format:check`, `lint`, `typecheck`, `test` och `build`, samt ett säkerhetsjobb (`prisma validate`, `pnpm audit --prod`, gitleaks). Appen körs på Vercel med databasen på Neon. Dependabot föreslår uppdateringar varje vecka (Prisma låst till 7.x).
 
 Regler för kod och AI-agenter: [AGENTS.md](AGENTS.md). Planering: [GitHub Project 19](https://github.com/users/knixan/projects/19/views/2).
+
+## AI-skills (Claude Code)
+
+Skills i `.claude/skills/` som körs med `/namn` i Claude Code:
+
+| Skill                 | Vad den gör                                                                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/arbetsflode`        | Arbetsgången för ett kanban-kort i sex steg: plan, samsyn, bygg och kontroller, prova i appen, granska mot planen, kritisk granskning.                               |
+| `/grill-me`           | Frågar ut om en plan eller idé, högst 4 frågor per runda med ett förslag på svar, tills ni är överens.                                                               |
+| `/granska-i-appen`    | Startar appen, klickar som en medlem och tar skärmbilder (ljust/mörkt, telefon/dator). Avslutar med "Prova själv".                                                   |
+| `/granska-mot-planen` | Två underagenter: Planen (gör ändringen det planen eller kortet bad om?) och Reglerna (följer den AGENTS.md?). Startas bara av användaren. `/granska-mot-planen #12` |
+| `/granska-kritiskt`   | Granskar inköpslista och kcal, säkerhet och personuppgifter, UI/UX och text, befintlig data. Fynd graderas P0–P3.                                                    |
+| `/kanban`             | Visar tavlan, föreslår nästa kort, flyttar och skapar kort.                                                                                                          |
+
+Granskarna till `/granska-mot-planen` ligger i `.claude/agents/`. `/quiz` och lärloggen är privata (gitignore).
