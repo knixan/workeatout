@@ -55,8 +55,13 @@ export function Hero({ signedIn }: HeroProps) {
             </Link>
           </div>
 
-          {/* Vänsterställt: första cirkeln börjar i linje med knapparna ovanför. */}
-          <ol aria-label="Så funkar det" className="mt-16 flex max-w-xl">
+          {/* Vänsterställt: på stor skärm börjar första cirkeln i linje med
+              knapparna ovanför. På smal skärm är kanten för nära, eftersom
+              texten under cirkeln är bredare än den. Därför extra padding. */}
+          <ol
+            aria-label="Så funkar det"
+            className="mt-16 flex max-w-xl px-4 sm:px-3 lg:px-0"
+          >
             {steps.map(({ icon: Icon, label }, index) => {
               const last = index === steps.length - 1;
               return (
