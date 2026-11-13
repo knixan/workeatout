@@ -2,6 +2,7 @@ import { ArrowDown, CalendarDays, Dumbbell } from "lucide-react";
 import Image from "next/image";
 
 import { RecipeGuide as Guide } from "@/components/recipes/recipe-guide";
+import { TrainingBetaNotice } from "@/components/training/training-beta-notice";
 import { TrainingDayCard } from "@/components/training/training-day-card";
 import { TrainingFilter } from "@/components/training/training-filter";
 import { TRAINING_FORM_IMAGES } from "@/components/training/training-images";
@@ -41,13 +42,9 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
       </header>
 
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
-        <p className="mb-6 rounded-xl border border-border-strong bg-surface-2 p-4">
-          <strong className="font-semibold">
-            Appen är fortfarande i beta.
-          </strong>{" "}
-          Fler träningsupplägg kommer senare, och snart kan du också lägga in
-          dina egna upplägg på Mitt konto.
-        </p>
+        <div className="mb-6">
+          <TrainingBetaNotice />
+        </div>
 
         <div className="mb-10">
           <Guide {...TRAINING_USAGE_GUIDE} />
