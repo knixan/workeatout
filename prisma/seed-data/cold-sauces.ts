@@ -10,6 +10,8 @@ import type { SeedRecipe } from "./recipes";
 
 const PORTIONS_NOTE =
   "Räcker till 1–2 portioner. Näringsvärdet gäller hela satsen.";
+const PORTION_NOTE =
+  "En portion (ca 50 g). Gör gärna fyra gånger receptet och spara i kylen.";
 
 export const COLD_SAUCES: readonly SeedRecipe[] = [
   {
@@ -120,6 +122,150 @@ export const COLD_SAUCES: readonly SeedRecipe[] = [
     ],
     instructions: `Rör ihop yoghurt, pressad vitlök, persilja, oregano och citron. Låt stå kallt en stund.\n\n${PORTIONS_NOTE}`,
     kcal: mid(35, 45),
+    protein: 5,
+    carbs: 3,
+    fat: 1,
+  },
+
+  // ─── Tredje omgången (november 2026) ───────────────────────────────────────
+  // Citron- och dillsås, Vitlöks- och örtsås och Avokadoyoghurt med lime fanns
+  // redan i nästan samma form (ovan) och är inte med igen.
+  //
+  // Bearnaisesåsen och de fem "falska" såserna anges i originalet per portion
+  // (en sats på 200 g yoghurt räcker till 4). Här är receptet en portion, så
+  // att kcal och inköpslista stämmer när såsen väljs i menyn.
+  {
+    slug: "latt-falsk-bearnaisesas",
+    title: "Lätt falsk bearnaisesås",
+    meal: "kall_sas",
+    prepTimeMinutes: 20,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["dragon", null, "färsk eller torkad"],
+      ["vitvinsvinäger", null, "ca 1 tsk"],
+      ["dijonsenap", null],
+      ["vitpeppar", null],
+      ["salt", null],
+    ],
+    instructions: `Rör ihop yoghurt och dijon. Tillsätt vinäger, dragon, salt och vitpeppar. Låt stå kallt minst 15–20 minuter så att dragonen hinner ge smak. Smaka av. Späd med en tesked vatten om såsen blir för tjock. Vill du ha mer djup kan du röra ner lite kycklingfond.\n\n${PORTION_NOTE}`,
+    kcal: mid(25, 30),
+    protein: 4,
+    carbs: 1,
+    fat: 1,
+  },
+  {
+    slug: "asiatisk-soja-och-limeyoghurt",
+    title: "Asiatisk soja- och limeyoghurt",
+    meal: "kall_sas",
+    prepTimeMinutes: 5,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 100],
+      ["soja", 0.33, "1 tsk, låg salthalt"],
+      ["lime", null],
+      ["ingefära", null, "riven"],
+      ["vitlök", null],
+      ["chili", null, "flakes"],
+    ],
+    instructions: `Rör ihop ingredienserna. Servera till kyckling, räkor eller nötfärsbowl. Späd med lite vatten om du vill ha dressingkonsistens.\n\n${PORTIONS_NOTE}`,
+    kcal: 65,
+    protein: 10,
+    carbs: 4,
+    fat: 1,
+  },
+  {
+    slug: "falsk-aggsas",
+    title: "Falsk äggsås",
+    meal: "kall_sas",
+    prepTimeMinutes: 15,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["ägg", 0.5, "hårdkokt, finhackat"],
+      ["persilja", null, "eller gräslök"],
+      ["dijonsenap", null],
+      ["muskot", null, "en liten nypa"],
+      ["vitpeppar", null],
+      ["salt", null],
+    ],
+    instructions: `Passar till fisk och potatis. Rör ihop yoghurt, senap, muskot, salt och vitpeppar. Vänd försiktigt ner de hackade äggen och örterna. Servera kall eller rumstempererad.\n\n${PORTION_NOTE}`,
+    kcal: 65,
+    protein: 8,
+    carbs: 2,
+    fat: 3,
+  },
+  {
+    slug: "falsk-remouladsas",
+    title: "Falsk remouladsås",
+    meal: "kall_sas",
+    prepTimeMinutes: 20,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["bostongurka", 5, "väl avrunnen"],
+      ["lättmajonnäs", 0.25],
+      ["kapris", 0.25, "finhackad"],
+      ["curry", null],
+      ["gurkmeja", null, "en liten nypa"],
+      ["salt", null],
+      ["svartpeppar", null],
+    ],
+    instructions: `Passar till fisk och fiskpinnar. Rör ihop alla ingredienser. Låt stå kallt i minst 15 minuter så att curryn hinner utveckla smaken. Smaka av med salt och peppar.\n\n${PORTION_NOTE}`,
+    kcal: 40,
+    protein: 5,
+    carbs: 3,
+    fat: 1,
+  },
+  {
+    slug: "falsk-pepparsas",
+    title: "Falsk pepparsås",
+    meal: "kall_sas",
+    prepTimeMinutes: 15,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["svartpeppar", null, "grovkrossad"],
+      ["rosépeppar", null],
+      ["oxfond", null, "koncentrerad, eller kalvfond"],
+      ["vitlökspulver", null, "en liten nypa"],
+    ],
+    instructions: `Passar till kött och biff. Rör ihop yoghurt, fond, några droppar kinesisk soja och kryddor. Börja med lite peppar och öka efter smak. Låt stå kallt 10–15 minuter. Servera som kall sås.\n\n${PORTION_NOTE}`,
+    kcal: 35,
+    protein: 5,
+    carbs: 2,
+    fat: 1,
+  },
+  {
+    slug: "falsk-hollandaisesas",
+    title: "Falsk hollandaisesås",
+    meal: "kall_sas",
+    prepTimeMinutes: 10,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["smör", 2.5, "smält och avsvalnat"],
+      ["citron", null],
+      ["dijonsenap", null],
+      ["gurkmeja", null, "en liten nypa"],
+      ["cayennepeppar", null],
+      ["salt", null],
+    ],
+    instructions: `Passar till sparris, lax och ägg. Låt det smälta smöret svalna något. Vispa ner det i yoghurten lite i taget. Tillsätt citron, dijon och kryddor. Servera kall eller rumstempererad. Värm inte såsen hårt, då kan yoghurten skära sig.\n\n${PORTION_NOTE}`,
+    kcal: 50,
+    protein: 5,
+    carbs: 1,
+    fat: 3,
+  },
+  {
+    slug: "falsk-rodvinssas",
+    title: "Falsk rödvinssås",
+    meal: "kall_sas",
+    prepTimeMinutes: 15,
+    ingredients: [
+      ["grekisk yoghurt 0–2 %", 50],
+      ["balsamvinäger", 0.75],
+      ["oxfond", null, "koncentrerad"],
+      ["timjan", null, "torkad"],
+      ["svartpeppar", null],
+      ["sötströ", null, "valfritt"],
+    ],
+    instructions: `En bistrosås som passar till kött eller kyckling. Rör ihop yoghurt, balsamvinäger, fond, timjan och peppar. Smaka av med lite sötströ om du vill runda av syran. Låt stå kallt 10–15 minuter så att smakerna utvecklas.\n\n${PORTION_NOTE}`,
+    kcal: 40,
     protein: 5,
     carbs: 3,
     fat: 1,

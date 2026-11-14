@@ -1,5 +1,5 @@
 // Recepten för seed: de 47 från v1 (src/data/recipes.ts, granskade i #20),
-// fler recept (more-recipes.ts) och kalla såser (cold-sauces.ts).
+// fler recept (more-recipes.ts, extra-recipes.ts) och kalla såser (cold-sauces.ts).
 //
 // Seed skapar bara det som saknas. När datan väl är inne ändras recept och
 // ingredienser i admin – en ändring här når aldrig en databas där raden redan finns.
@@ -18,6 +18,7 @@
 import type { Meal } from "../../src/generated/prisma/enums";
 import { nutritionMidpoint as mid } from "../../src/lib/rules/nutrition";
 import { COLD_SAUCES } from "./cold-sauces";
+import { EXTRA_RECIPES } from "./extra-recipes";
 import type { SeedIngredientName } from "./ingredients";
 import { MORE_RECIPES } from "./more-recipes";
 
@@ -996,5 +997,6 @@ export const V1_RECIPES: readonly SeedRecipe[] = [
 export const SEED_RECIPES: readonly SeedRecipe[] = [
   ...V1_RECIPES,
   ...MORE_RECIPES,
+  ...EXTRA_RECIPES,
   ...COLD_SAUCES,
 ];

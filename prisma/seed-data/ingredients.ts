@@ -16,8 +16,9 @@
 // - Basvaror (isStaple) kommer inte med i inköpslistan.
 // - portionRole: det som skalas när en medlem väljer större portioner –
 //   kolhydrat (ris, pasta, potatis, havregryn, bröd) och protein (kött, fisk,
-//   ägg, kvarg, keso, proteinpulver). Utan = fast. Samma listor finns i
-//   migreringen 20261112120000_portioner, för databaser där raderna redan fanns.
+//   ägg, kvarg, keso, proteinpulver). Utan = fast. Rollerna för de
+//   ingredienser som fanns då satte migreringen 20261112120000_portioner.
+//   Senare ingredienser får sin roll när seed skapar dem.
 import type {
   IngredientCategory,
   PortionRole,
@@ -63,6 +64,7 @@ export const SEED_INGREDIENTS = {
   sötpotatis: { unit: "g", category: "frukt_gront", portionRole: "kolhydrat" },
   blomkål: { unit: "g", category: "frukt_gront" },
   körsbärstomater: { unit: "g", category: "frukt_gront" },
+  päron: { unit: "st", category: "frukt_gront" },
 
   vitlök: { unit: "efter_smak", category: "frukt_gront" },
   ingefära: { unit: "efter_smak", category: "frukt_gront" },
@@ -78,6 +80,7 @@ export const SEED_INGREDIENTS = {
   knäckebröd: { unit: "st", category: "brod", portionRole: "kolhydrat" },
   riskakor: { unit: "st", category: "brod", portionRole: "kolhydrat" },
   fullkornstortilla: { unit: "st", category: "brod", portionRole: "kolhydrat" },
+  surdegsbröd: { unit: "g", category: "brod", portionRole: "kolhydrat" },
 
   // ─── Kött & fisk ───────────────────────────────────────────────────────────
   kycklingfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
@@ -95,6 +98,8 @@ export const SEED_INGREDIENTS = {
   lax: { unit: "g", category: "kott_fisk", portionRole: "protein" },
   torsk: { unit: "g", category: "kott_fisk", portionRole: "protein" },
   "skalade räkor": { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  fläskytterfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  kassler: { unit: "g", category: "kott_fisk", portionRole: "protein" },
 
   // ─── Mejeri & ägg ──────────────────────────────────────────────────────────
   ägg: { unit: "st", category: "mejeri_agg", portionRole: "protein" },
@@ -109,6 +114,8 @@ export const SEED_INGREDIENTS = {
   lättmjölk: { unit: "dl", category: "mejeri_agg" },
   parmesan: { unit: "g", category: "mejeri_agg" },
   "lätt matlagningsyoghurt": { unit: "msk", category: "mejeri_agg" },
+  fetaost: { unit: "g", category: "mejeri_agg" },
+  smör: { unit: "g", category: "mejeri_agg" },
 
   // ─── Frysvaror ─────────────────────────────────────────────────────────────
   blåbär: { unit: "g", category: "frys" },
@@ -119,6 +126,7 @@ export const SEED_INGREDIENTS = {
   "haricots verts": { unit: "g", category: "frys" },
   blomkålsris: { unit: "g", category: "frys" },
   lingon: { unit: "g", category: "frys" },
+  körsbär: { unit: "g", category: "frys" },
 
   // ─── Skafferi ──────────────────────────────────────────────────────────────
   havregryn: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
@@ -129,6 +137,8 @@ export const SEED_INGREDIENTS = {
   "svart ris": { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   ris: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   bönpasta: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  bulgur: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  couscous: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   "tonfisk i vatten": {
     unit: "g",
     category: "skafferi",
@@ -160,6 +170,15 @@ export const SEED_INGREDIENTS = {
   sesamolja: { unit: "g", category: "skafferi" },
   gochujang: { unit: "tsk", category: "skafferi" },
   salsa: { unit: "efter_smak", category: "skafferi" },
+  honung: { unit: "tsk", category: "skafferi" },
+  pumpakärnor: { unit: "g", category: "skafferi" },
+  kokosolja: { unit: "tsk", category: "skafferi" },
+  saltgurka: { unit: "g", category: "skafferi" },
+  bostongurka: { unit: "g", category: "skafferi" },
+  lättmajonnäs: { unit: "tsk", category: "skafferi" },
+  balsamvinäger: { unit: "tsk", category: "skafferi" },
+  vitvinsvinäger: { unit: "efter_smak", category: "skafferi" },
+  oxfond: { unit: "efter_smak", category: "skafferi" },
 
   // ─── Kryddor & smaksättning ────────────────────────────────────────────────
   kanel: { unit: "efter_smak", category: "kryddor" },
@@ -174,6 +193,12 @@ export const SEED_INGREDIENTS = {
   curry: { unit: "efter_smak", category: "kryddor" },
   gurkmeja: { unit: "efter_smak", category: "kryddor" },
   dragon: { unit: "efter_smak", category: "kryddor" },
+  lakritspulver: { unit: "efter_smak", category: "kryddor" },
+  muskot: { unit: "efter_smak", category: "kryddor" },
+  vitpeppar: { unit: "efter_smak", category: "kryddor" },
+  rosépeppar: { unit: "efter_smak", category: "kryddor" },
+  cayennepeppar: { unit: "efter_smak", category: "kryddor" },
+  vitlökspulver: { unit: "efter_smak", category: "kryddor" },
   // Basvaror: finns hemma, kommer inte med i inköpslistan.
   salt: { unit: "efter_smak", category: "kryddor", isStaple: true },
   svartpeppar: { unit: "efter_smak", category: "kryddor", isStaple: true },

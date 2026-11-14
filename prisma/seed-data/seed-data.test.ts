@@ -15,6 +15,7 @@ import { recipeSchema } from "@/lib/schemas/recipe";
 
 import { SEED_INGREDIENTS, type SeedIngredientName } from "./ingredients";
 import { COLD_SAUCES } from "./cold-sauces";
+import { EXTRA_RECIPES } from "./extra-recipes";
 import { MORE_RECIPES } from "./more-recipes";
 import { SEED_RECIPES, V1_RECIPES } from "./recipes";
 
@@ -78,11 +79,23 @@ describe("seed: roller vid större portioner", () => {
       .sort();
   }
 
+  // Ingredienser som lades till efter migreringen får rollen när seed skapar
+  // dem. De står inte i migreringen.
+  const ADDED_AFTER_MIGRATION = new Set([
+    "surdegsbröd",
+    "bulgur",
+    "couscous",
+    "fläskytterfilé",
+    "kassler",
+  ]);
+
   it.each(["kolhydrat", "protein"])(
     "%s: samma ingredienser i seed-datan och migreringen",
     (role) => {
       expect(namesInSeed(role).length).toBeGreaterThan(0);
-      expect(namesInMigration(role)).toEqual(namesInSeed(role));
+      expect(namesInMigration(role)).toEqual(
+        namesInSeed(role).filter((name) => !ADDED_AFTER_MIGRATION.has(name)),
+      );
     },
   );
 });
@@ -102,7 +115,9 @@ describe("seed: recepten", () => {
     expect(COLD_SAUCES.length).toBeGreaterThan(0);
     expect(COLD_SAUCES.every((sauce) => sauce.meal === "kall_sas")).toBe(true);
     expect(
-      [...V1_RECIPES, ...MORE_RECIPES].some((r) => r.meal === "kall_sas"),
+      [...V1_RECIPES, ...MORE_RECIPES, ...EXTRA_RECIPES].some(
+        (r) => r.meal === "kall_sas",
+      ),
     ).toBe(false);
   });
 
