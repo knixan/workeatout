@@ -39,6 +39,9 @@ export type RecipeIngredientRow = {
   note: string | null;
 };
 
+/** Receptkortet i listan på /recept, med ingredienserna för sökningen. */
+export type RecipeListItem = RecipeSummary & { ingredientNames: string[] };
+
 /** Det receptsidan visar. */
 export type RecipeDetail = RecipeSummary & {
   instructions: string;
@@ -76,7 +79,7 @@ const byTitle = new Intl.Collator("sv-SE").compare;
 export async function listPublishedRecipes(
   meal?: Meal,
   level: PortionLevel = PortionLevel.standard,
-): Promise<RecipeSummary[]> {
+): Promise<RecipeListItem[]> {
   const recipes = await prisma.recipe.findMany({
     where: { published: true, meal },
     select: {
@@ -85,7 +88,7 @@ export async function listPublishedRecipes(
       carbs: true,
       fat: true,
       ingredients: {
-        select: { ingredient: { select: { portionRole: true } } },
+        select: { ingredient: { select: { name: true, portionRole: true } } },
       },
     },
   });
@@ -94,6 +97,7 @@ export async function listPublishedRecipes(
     .map(({ protein, carbs, fat, ingredients, ...recipe }) =>
       withImageUrl({
         ...recipe,
+        ingredientNames: ingredients.map((row) => row.ingredient.name),
         kcal: scaledKcal(
           { kcal: recipe.kcal, protein, carbs, fat },
           ingredients.map((row) => row.ingredient.portionRole),

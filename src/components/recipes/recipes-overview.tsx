@@ -5,8 +5,8 @@ import { EnergyNeedsGuide } from "@/components/recipes/energy-needs-guide";
 import { MealFilter } from "@/components/recipes/meal-filter";
 import { MemberPortionBanner } from "@/components/recipes/member-portion-banner";
 import { WeekTargetBanner } from "@/components/recipes/week-target-banner";
-import { RecipeCard } from "@/components/recipes/recipe-card";
 import { RecipeGuide } from "@/components/recipes/recipe-guide";
+import { RecipeSearchList } from "@/components/recipes/recipe-search-list";
 import {
   RECIPE_GUIDES,
   RECIPE_USAGE_GUIDE,
@@ -14,10 +14,10 @@ import {
 import { dayKcalSpanText, type DayKcalSpan } from "@/lib/rules/day-kcal";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
-import type { RecipeSummary } from "@/lib/services/recipes";
+import type { RecipeListItem } from "@/lib/services/recipes";
 
 type RecipesOverviewProps = {
-  recipes: RecipeSummary[];
+  recipes: RecipeListItem[];
   /** Vald måltid i filtret, eller undefined för alla. */
   meal: Meal | undefined;
   /** Platsen i veckan man väljer ett recept till, från Lägg till/Byt. */
@@ -28,7 +28,7 @@ type RecipesOverviewProps = {
   signedIn: boolean;
 };
 
-/** /recept: guiden, filtret per måltid, receptkorten och fler guider (som v1). */
+/** /recept: guiden, filtret per måltid, sökrutan, receptkorten och fler guider (som v1). */
 export function RecipesOverview({
   recipes,
   meal,
@@ -81,21 +81,7 @@ export function RecipesOverview({
 
         <MealFilter selected={meal} />
 
-        <p className="mt-4 text-sm text-muted-foreground">
-          {recipes.length} recept
-        </p>
-
-        {recipes.length > 0 ? (
-          <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {recipes.map((recipe) => (
-              <li key={recipe.id}>
-                <RecipeCard recipe={recipe} target={target} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-8 text-center">Här finns inga recept än.</p>
-        )}
+        <RecipeSearchList recipes={recipes} target={target} />
 
         <div className="mt-12 grid items-start gap-4 md:grid-cols-2">
           {RECIPE_GUIDES.map((guide) => (
