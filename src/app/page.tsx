@@ -4,6 +4,7 @@ import { ArticlesSection } from "@/components/landing/articles-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { Hero } from "@/components/landing/hero";
 import { MealsSection } from "@/components/landing/meals-section";
+import { MemberSection } from "@/components/landing/member-section";
 import { TrainingSection } from "@/components/landing/training-section";
 import { getSession } from "@/lib/session";
 
@@ -34,6 +35,7 @@ export default async function HomePage() {
       <MealsSection />
       <TrainingSection />
       <ArticlesSection />
+      {session === null && <MemberSection />}
       <FaqSection />
     </main>
   );
