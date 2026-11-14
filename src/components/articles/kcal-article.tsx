@@ -95,6 +95,7 @@ export function KcalArticle() {
       icon={Flame}
       label="Kost"
       title="Vad är en kcal? Och spelar det någon roll vad vi äter, även om kalorimängden är densamma?"
+      image={{ src: "/site/blueberry-1000.jpg" }}
       intro={
         <>
           <p>

@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ROUTES } from "@/lib/routes";
@@ -11,6 +12,8 @@ type ArticlePageProps = {
   /** Ämnet ovanför rubriken, t.ex. "Kost" eller "Träning". */
   label: string;
   title: string;
+  /** Bilden under rubriken, samma som på startsidan. Den illustrerar ämnet, ingen alt-text behövs. */
+  image: { src: string; position?: string };
   /** Ingressen under rubriken. */
   intro: React.ReactNode;
   /** Knappen sist i artikeln, t.ex. till recepten. */
@@ -24,6 +27,7 @@ export function ArticlePage({
   icon: Icon,
   label,
   title,
+  image,
   intro,
   action,
   note,
@@ -48,6 +52,17 @@ export function ArticlePage({
           <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-primary md:text-4xl">
             {title}
           </h1>
+          <div className="relative mt-6 aspect-16/9 overflow-hidden rounded-2xl shadow-md">
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 672px) 640px, 100vw"
+              className="object-cover"
+              style={{ objectPosition: image.position }}
+            />
+          </div>
           <div className="mt-6 flex flex-col gap-4 text-lg leading-relaxed">
             {intro}
           </div>

@@ -145,6 +145,7 @@ export function TrainingArticle() {
       icon={Dumbbell}
       label="Träning"
       title="Vad händer egentligen med kroppen när vi tränar regelbundet?"
+      image={{ src: "/site/workout-1000.jpg", position: "55% 40%" }}
       intro={
         <>
           <p>
