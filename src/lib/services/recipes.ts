@@ -2,7 +2,12 @@ import "server-only";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { dayKcalSpan, type DayKcalSpan } from "@/lib/rules/day-kcal";
+import {
+  dayKcalSpan,
+  mealKcalSpans,
+  type DayKcalSpan,
+  type MealKcalSpans,
+} from "@/lib/rules/day-kcal";
 import { scaleRecipe, scaledKcal } from "@/lib/rules/portion";
 import type { PortionRole, Unit } from "@/lib/schemas/ingredient";
 import { PortionLevel } from "@/lib/schemas/portion";
@@ -125,6 +130,24 @@ export async function getDayKcalSpan(): Promise<DayKcalSpan | null> {
     select: { meal: true, kcal: true },
   });
   return dayKcalSpan(recipes);
+}
+
+/**
+ * Kcal-spannet per måltid bland de publicerade recepten, för riktlinjen i
+ * admins receptformulär (#67). `excludeRecipeId`: receptet som ändras räknas
+ * inte med, annars flyttar ett avvikande recept gränsen och varnar aldrig.
+ */
+export async function getMealKcalSpans(
+  excludeRecipeId?: string,
+): Promise<MealKcalSpans> {
+  const recipes = await prisma.recipe.findMany({
+    where: {
+      published: true,
+      ...(excludeRecipeId && { id: { not: excludeRecipeId } }),
+    },
+    select: { meal: true, kcal: true },
+  });
+  return mealKcalSpans(recipes);
 }
 
 /**

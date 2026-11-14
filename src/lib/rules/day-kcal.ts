@@ -74,3 +74,39 @@ export function dayKcalSpanText(span: DayKcalSpan): string {
     `men beroende på vilka recept du väljer kan det bli allt från ${formatKcal(span.min)} till ${formatKcal(span.max)}${withSauces}.`
   );
 }
+
+// ─── Per måltid (#67) ───────────────────────────────────────────────────────
+
+/** Lättaste och tyngsta receptet för en måltid, i kcal per portion. */
+export type KcalSpan = { min: number; max: number };
+
+/** Spannet per måltid. En måltid utan recept saknas. */
+export type MealKcalSpans = Partial<Record<Meal, KcalSpan>>;
+
+/**
+ * Kcal-spannet per måltid, för riktlinjen när admin lägger in ett recept: så
+ * hamnar nya recept i samma nivå som de som finns.
+ */
+export function mealKcalSpans(recipes: readonly RecipeKcal[]): MealKcalSpans {
+  const spans: MealKcalSpans = {};
+  for (const { meal, kcal } of recipes) {
+    const span = spans[meal];
+    spans[meal] = span
+      ? { min: Math.min(span.min, kcal), max: Math.max(span.max, kcal) }
+      : { min: kcal, max: kcal };
+  }
+  return spans;
+}
+
+/** "ca 270–440 kcal", eller "ca 300 kcal" när det bara finns ett värde. */
+export function kcalSpanText(span: KcalSpan): string {
+  const format = new Intl.NumberFormat("sv-SE").format;
+  return span.min === span.max
+    ? `ca ${format(span.min)} kcal`
+    : `ca ${format(span.min)}–${format(span.max)} kcal`;
+}
+
+/** Om receptets kcal ligger utanför måltidens spann (en varning, inget fel). */
+export function isOutsideKcalSpan(kcal: number, span: KcalSpan): boolean {
+  return kcal < span.min || kcal > span.max;
+}

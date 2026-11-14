@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { dayKcalSpan, dayKcalSpanText } from "@/lib/rules/day-kcal";
+import {
+  dayKcalSpan,
+  dayKcalSpanText,
+  isOutsideKcalSpan,
+  kcalSpanText,
+  mealKcalSpans,
+} from "@/lib/rules/day-kcal";
 
 const recept = [
   { meal: "frukost" as const, kcal: 250 },
@@ -70,5 +76,49 @@ describe("dayKcalSpanText", () => {
     });
     expect(text).toMatch(/till ca 2 055 kcal.$/);
     expect(text).not.toContain("såser");
+  });
+});
+
+describe("mealKcalSpans", () => {
+  it("ger lättaste och tyngsta receptet per måltid", () => {
+    const spans = mealKcalSpans(recept);
+    expect(spans.lunch_middag).toEqual({ min: 300, max: 440 });
+    expect(spans.kall_sas).toEqual({ min: 25, max: 75 });
+    expect(spans.kvallsmat).toEqual({ min: 200, max: 200 });
+  });
+
+  it("utelämnar måltider utan recept", () => {
+    const spans = mealKcalSpans(recept.filter((r) => r.meal !== "frukost"));
+    expect(spans.frukost).toBeUndefined();
+    expect(mealKcalSpans([])).toEqual({});
+  });
+});
+
+describe("kcalSpanText", () => {
+  it("visar spannet som ungefärligt", () => {
+    expect(kcalSpanText({ min: 270, max: 440 })).toBe("ca 270–440 kcal");
+  });
+
+  it("visar ett värde när det bara finns ett recept", () => {
+    expect(kcalSpanText({ min: 200, max: 200 })).toBe("ca 200 kcal");
+  });
+
+  it("använder svenska tusentalsavgränsare", () => {
+    // Intl ger ett hårt mellanslag (U+00A0), så att talet inte bryts.
+    expect(kcalSpanText({ min: 900, max: 1200 })).toBe("ca 900–1 200 kcal");
+  });
+});
+
+describe("isOutsideKcalSpan", () => {
+  const span = { min: 270, max: 440 };
+
+  it("räknar gränserna som innanför", () => {
+    expect(isOutsideKcalSpan(270, span)).toBe(false);
+    expect(isOutsideKcalSpan(440, span)).toBe(false);
+  });
+
+  it("varnar under och över spannet", () => {
+    expect(isOutsideKcalSpan(269, span)).toBe(true);
+    expect(isOutsideKcalSpan(441, span)).toBe(true);
   });
 });

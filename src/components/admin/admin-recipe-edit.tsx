@@ -3,14 +3,18 @@ import Link from "next/link";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { RecipeForm } from "@/components/admin/recipe-form";
+import { RecipePortionGuide } from "@/components/admin/recipe-portion-guide";
 import { RecipeStatusActions } from "@/components/admin/recipe-status-actions";
 import { ROUTES, recipePath } from "@/lib/routes";
+import type { MealKcalSpans } from "@/lib/rules/day-kcal";
 import type { AdminRecipeDetail } from "@/lib/services/admin-recipes";
 import type { IngredientOption } from "@/lib/services/ingredients";
 
 type AdminRecipeEditProps = {
   recipe: AdminRecipeDetail;
   ingredients: IngredientOption[];
+  /** Kcal-spannet per måltid bland de publicerade recepten (riktlinjen). */
+  kcalSpans: MealKcalSpans;
 };
 
 const sectionClass = "rounded-xl border border-border bg-card p-4 sm:p-6";
@@ -20,7 +24,11 @@ const headingClass = "font-heading text-lg font-semibold";
  * /admin/recept/<id>: publicering och formuläret. Publiceringen sparas
  * direkt – formuläret (med bilden) sparas med sin knapp.
  */
-export function AdminRecipeEdit({ recipe, ingredients }: AdminRecipeEditProps) {
+export function AdminRecipeEdit({
+  recipe,
+  ingredients,
+  kcalSpans,
+}: AdminRecipeEditProps) {
   return (
     <>
       <BackLink />
@@ -53,9 +61,15 @@ export function AdminRecipeEdit({ recipe, ingredients }: AdminRecipeEditProps) {
           />
         </section>
 
+        <RecipePortionGuide spans={kcalSpans} />
+
         {/* Formulärets avsnitt (även bilden) har egna rubriker (h2). */}
         <div className={sectionClass}>
-          <RecipeForm recipe={recipe} ingredients={ingredients} />
+          <RecipeForm
+            recipe={recipe}
+            ingredients={ingredients}
+            kcalSpans={kcalSpans}
+          />
         </div>
       </div>
     </>
@@ -64,16 +78,24 @@ export function AdminRecipeEdit({ recipe, ingredients }: AdminRecipeEditProps) {
 
 type AdminRecipeNewProps = {
   ingredients: IngredientOption[];
+  /** Kcal-spannet per måltid bland de publicerade recepten (riktlinjen). */
+  kcalSpans: MealKcalSpans;
 };
 
-/** /admin/recept/nytt: formuläret, med bilden. */
-export function AdminRecipeNew({ ingredients }: AdminRecipeNewProps) {
+/** /admin/recept/nytt: riktlinjen och formuläret, med bilden. */
+export function AdminRecipeNew({
+  ingredients,
+  kcalSpans,
+}: AdminRecipeNewProps) {
   return (
     <>
       <BackLink />
       <AdminPageHeader title="Nytt recept" />
-      <div className={sectionClass}>
-        <RecipeForm ingredients={ingredients} />
+      <div className="flex flex-col gap-6">
+        <RecipePortionGuide spans={kcalSpans} />
+        <div className={sectionClass}>
+          <RecipeForm ingredients={ingredients} kcalSpans={kcalSpans} />
+        </div>
       </div>
     </>
   );

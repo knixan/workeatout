@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 
@@ -30,6 +30,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { createRecipe, updateRecipe } from "@/lib/actions/admin-recipes";
 import { notifyResult } from "@/lib/notify";
 import { adminRecipePath, recipePath } from "@/lib/routes";
+import {
+  isOutsideKcalSpan,
+  kcalSpanText,
+  type MealKcalSpans,
+} from "@/lib/rules/day-kcal";
 import { slugify } from "@/lib/rules/slug";
 import {
   firstFieldErrors,
@@ -46,6 +51,7 @@ import {
   RECIPE_INSTRUCTIONS_MAX,
   RECIPE_TITLE_MAX,
   recipeSchema,
+  nutritionSchema,
   type Meal,
   type RecipeInput,
 } from "@/lib/schemas/recipe";
@@ -57,6 +63,8 @@ type RecipeFormProps = {
   recipe?: AdminRecipeDetail;
   /** Alla ingredienser att välja bland. */
   ingredients: IngredientOption[];
+  /** Kcal-spannet per måltid bland de publicerade recepten (riktlinjen, #67). */
+  kcalSpans: MealKcalSpans;
 };
 
 type RowErrors = Record<number, Record<string, string>>;
@@ -80,7 +88,11 @@ function amountText(amount: string | null): string {
  * (recipeSchema), så att felen syns direkt under fälten. Servern kontrollerar
  * allt igen.
  */
-export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
+export function RecipeForm({
+  recipe,
+  ingredients,
+  kcalSpans,
+}: RecipeFormProps) {
   const router = useRouter();
   const editing = recipe !== undefined;
   const formRef = useRef<HTMLFormElement>(null);
@@ -92,8 +104,19 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
   // Ett befintligt behåller sin – annars slutar delade länkar att fungera.
   const [slugEdited, setSlugEdited] = useState(editing);
   const [published, setPublished] = useState(false);
-  // Måltiden följs bara för bilden: utan egen bild visas måltidens.
+  // Måltiden följs för bilden (utan egen bild visas måltidens) och för
+  // kcal-riktlinjen.
   const [meal, setMeal] = useState<Meal | null>(recipe?.meal ?? null);
+  // Kcal följs för varningen när värdet hamnar utanför måltidens spann.
+  const [kcalText, setKcalText] = useState(
+    recipe?.kcal === undefined ? "" : String(recipe.kcal),
+  );
+  const kcalSpan = meal ? kcalSpans[meal] : undefined;
+  const parsedKcal = nutritionSchema.shape.kcal.safeParse(kcalText);
+  const kcalOutside =
+    kcalSpan !== undefined &&
+    parsedKcal.success &&
+    isOutsideKcalSpan(parsedKcal.data, kcalSpan);
 
   const [image, setImage] = useState<RecipeImageValue>(
     recipe?.imageKey && recipe.imageUrl
@@ -453,7 +476,8 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
               label="Kcal"
               inputMode="numeric"
               autoComplete="off"
-              defaultValue={recipe?.kcal}
+              value={kcalText}
+              onChange={(event) => setKcalText(event.target.value)}
               error={errors.kcal}
             />
             <TextField
@@ -481,6 +505,28 @@ export function RecipeForm({ recipe, ingredients }: RecipeFormProps) {
               error={errors.fat}
             />
           </div>
+          {/* Riktlinjen (#67): en varning, inget fel. Receptet går att spara ändå. */}
+          <p role="status" className="mt-3 text-sm">
+            {kcalSpan &&
+              meal &&
+              (kcalOutside ? (
+                <span className="flex items-start gap-2 rounded-lg bg-surface-2 px-3 py-2 text-foreground">
+                  <TriangleAlert
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-highlight"
+                  />
+                  <span>
+                    Kcal ligger utanför det vanliga för måltiden.{" "}
+                    {MEAL_LABELS[meal]} ligger oftast på{" "}
+                    {kcalSpanText(kcalSpan)}. Du kan spara ändå.
+                  </span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">
+                  {`${MEAL_LABELS[meal]} ligger oftast på ${kcalSpanText(kcalSpan)}.`}
+                </span>
+              ))}
+          </p>
         </section>
 
         {!editing && (
