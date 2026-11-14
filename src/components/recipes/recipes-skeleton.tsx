@@ -41,7 +41,7 @@ export function RecipesSkeleton() {
               <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
                 <Skeleton className="h-3 w-16" />
                 <Skeleton className="h-5 w-4/5" />
-                <Skeleton className="mt-auto h-4 w-24" />
+                <Skeleton className="mt-auto h-4 w-24 sm:hidden" />
               </div>
             </li>
           ))}

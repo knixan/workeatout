@@ -37,6 +37,10 @@ export function RecipeCard({ recipe, target }: RecipeCardProps) {
           // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
           className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
         />
+        {/* Från sm: kcal som en flik i kortets övre högra hörn. */}
+        <p className="absolute top-0 right-0 hidden rounded-bl-2xl bg-highlight px-3 py-1.5 font-heading text-sm font-semibold text-highlight-foreground sm:block">
+          ca {recipe.kcal} kcal
+        </p>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
         <RecipeTags
@@ -46,7 +50,8 @@ export function RecipeCard({ recipe, target }: RecipeCardProps) {
         <h2 className="font-heading text-base leading-snug font-semibold sm:text-lg">
           {recipe.title}
         </h2>
-        <p className="mt-auto font-heading text-sm font-semibold text-highlight">
+        {/* Mobil: bilden är för smal för fliken, så kcal står under titeln. */}
+        <p className="mt-auto font-heading text-sm font-semibold text-highlight sm:hidden">
           ca {recipe.kcal} kcal
         </p>
       </div>
