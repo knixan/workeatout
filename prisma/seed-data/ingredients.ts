@@ -93,6 +93,7 @@ export const SEED_INGREDIENTS = {
   },
   "nötfärs 5 %": { unit: "g", category: "kott_fisk", portionRole: "protein" },
   lövbiff: { unit: "g", category: "kott_fisk", portionRole: "protein" },
+  ryggbiff: { unit: "g", category: "kott_fisk", portionRole: "protein" },
   viltskav: { unit: "g", category: "kott_fisk", portionRole: "protein" },
   fläskfilé: { unit: "g", category: "kott_fisk", portionRole: "protein" },
   lax: { unit: "g", category: "kott_fisk", portionRole: "protein" },
@@ -137,6 +138,11 @@ export const SEED_INGREDIENTS = {
   "svart ris": { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   ris: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   bönpasta: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
+  fullkornspasta: {
+    unit: "g",
+    category: "skafferi",
+    portionRole: "kolhydrat",
+  },
   bulgur: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   couscous: { unit: "g", category: "skafferi", portionRole: "kolhydrat" },
   "tonfisk i vatten": {

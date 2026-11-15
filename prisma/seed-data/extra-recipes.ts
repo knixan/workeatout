@@ -465,6 +465,57 @@ export const EXTRA_RECIPES: readonly SeedRecipe[] = [
     carbs: 39,
     fat: 9,
   },
+  // De två recepten nedan saknade original och är skrivna efter bilderna i
+  // receptcollaget. Mängder och näringsvärden är uppskattade.
+  {
+    slug: "fullkornspasta-med-kottfarssas-och-oliver",
+    title: "Fullkornspasta med köttfärssås och oliver",
+    meal: "lunch_middag",
+    prepTimeMinutes: 30,
+    ingredients: [
+      ["nötfärs 5 %", 110, "rå vikt"],
+      ["fullkornspasta", 70, "torr vikt"],
+      ["krossade tomater", 150],
+      ["gul lök", 40],
+      ["morot", 40, "riven"],
+      ["oliver", 15, "svarta, ungefär"],
+      ["vitlök", null],
+      ["oregano", null],
+      ["basilika", null],
+      ["salt", null],
+      ["svartpeppar", null],
+    ],
+    instructions:
+      "Koka pastan. Fräs hackad lök, vitlök och riven morot i en non-stick-panna. Lägg i färsen och stek tills den är genomstekt. Häll i krossade tomater och oregano och låt sjuda ca 10 minuter. Smaka av med salt och peppar. Servera såsen på pastan med oliver och färsk basilika.",
+    kcal: 470,
+    protein: 35,
+    carbs: 59,
+    fat: 10,
+  },
+  {
+    slug: "ryggbiff-med-pepparsas-sparris-och-rostad-potatis",
+    title: "Ryggbiff med pepparsås, sparris och rostad potatis",
+    meal: "lunch_middag",
+    prepTimeMinutes: 35,
+    ingredients: [
+      ["ryggbiff", 130, "eller lövbiff, rå vikt"],
+      ["potatis", 200],
+      ["sparris", 100, "grön"],
+      ["olivolja", 1, "till potatisen"],
+      ["grekisk yoghurt 0–2 %", 50, "till såsen"],
+      ["oxfond", null, "till såsen"],
+      ["rosépeppar", null, "till såsen"],
+      ["timjan", null],
+      ["salt", null],
+      ["svartpeppar", null, "grovkrossad"],
+    ],
+    instructions:
+      "Rör ihop såsen enligt receptet Falsk pepparsås (ca 50 g) och låt den stå kallt. Dela potatisen, vänd den med olivolja, timjan och salt och rosta i 220 °C ca 25–30 minuter. Krydda köttet med salt och grovkrossad peppar och stek i het panna 2–4 minuter per sida, efter tjocklek. Låt vila några minuter. Stek eller ångkoka sparrisen kort. Skär köttet i skivor och servera med potatis, sparris och sås.",
+    kcal: 440,
+    protein: 39,
+    carbs: 38,
+    fat: 15,
+  },
 
   // ─── Kvällsmat (även Sött/bakat i originalet) ──────────────────────────────
   {

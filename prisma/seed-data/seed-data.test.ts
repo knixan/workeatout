@@ -87,6 +87,8 @@ describe("seed: roller vid större portioner", () => {
     "couscous",
     "fläskytterfilé",
     "kassler",
+    "ryggbiff",
+    "fullkornspasta",
   ]);
 
   it.each(["kolhydrat", "protein"])(
