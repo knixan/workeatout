@@ -66,13 +66,24 @@ describe("getAccountExport", () => {
     expect(keys).toContain("portionLevel");
   });
 
+  it("tar med matdagboken (GDPR: all användardata ska med)", async () => {
+    findUnique.mockResolvedValue(null);
+
+    await getAccountExport("anna-id", exportedAt);
+
+    const keys = selectedKeys(findUnique.mock.calls[0][0].select ?? {});
+    expect(keys).toContain("foodDiary");
+    expect(keys).toContain("consentedAt");
+    expect(keys).toContain("kcalPerBase");
+  });
+
   it("ger null när kontot inte finns", async () => {
     findUnique.mockResolvedValue(null);
 
     expect(await getAccountExport("borta-id", exportedAt)).toBeNull();
   });
 
-  it("gör om egen mängd (Decimal) till text", async () => {
+  it("gör om egen mängd (Decimal) till text och matdagbokens mängd till tal", async () => {
     findUnique.mockResolvedValue({
       name: "Anna Andersson",
       email: "anna@example.se",
@@ -95,11 +106,33 @@ describe("getAccountExport", () => {
           },
         ],
       },
+      foodDiary: {
+        consentedAt: exportedAt,
+        consentVersion: 1,
+        kcalGoal: null,
+        entries: [
+          {
+            date: new Date("2026-11-12T00:00:00Z"),
+            meal: "frukost",
+            name: "Havregrynsgröt",
+            source: "menu",
+            amount: { toNumber: () => 0.5 },
+            unit: "portion",
+            kcalPerBase: 350,
+            proteinPerBase: 12,
+            carbsPerBase: 55,
+            fatPerBase: 8,
+            createdAt: exportedAt,
+          },
+        ],
+      },
     } as never);
 
     const result = await getAccountExport("anna-id", exportedAt);
 
     expect(result?.inkopslistansVal[0].egenMangd).toBe("2.5");
     expect(result?.inkopslistansVal[0].mangdNarDenBockadesAv).toBe("2");
+    expect(result?.matdagbok?.poster[0].mangd).toBe(0.5);
+    expect(result?.matdagbok?.poster[0].kcalCa).toBe(175);
   });
 });

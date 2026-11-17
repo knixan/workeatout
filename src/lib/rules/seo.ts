@@ -13,6 +13,7 @@ export const DISALLOWED_PATHS = [
   ROUTES.admin,
   ROUTES.week,
   ROUTES.shoppingList,
+  ROUTES.diary,
   ROUTES.account,
   "/api/",
 ] as const;

@@ -29,6 +29,8 @@ const contactLink = (
 );
 
 const CONTRACT = "Avtal (art. 6.1 b GDPR) – utan dem fungerar inte tjänsten.";
+const EXPLICIT_CONSENT =
+  "Ditt uttryckliga samtycke (art. 6.1 a och 9.2 a GDPR), som du ger i en egen ruta när du startar matdagboken.";
 const LEGITIMATE_INTEREST_SECURITY =
   "Berättigat intresse (art. 6.1 f GDPR) – att skydda kontona och tjänsten mot intrång och missbruk.";
 
@@ -68,6 +70,25 @@ const PERSONAL_DATA = [
           "Tills du byter recept eller börjar om (då raderas valen i inköpslistan), och allt när du raderar kontot. Portionsstorleken ligger kvar tills du ändrar den eller raderar kontot. Vi sparar inga gamla menyer.",
       },
     ],
+  },
+  {
+    title: "Din matdagbok",
+    description:
+      "Om du startar matdagboken: när du gav ditt samtycke, ett eget dagsmål om du skriver in ett, och för varje sak du loggar vilken dag och måltid, vad det var, hur mycket, ungefär hur mycket kcal, protein, kolhydrater och fett det blev, och om det kom från veckomenyn, livsmedelsdatabasen, en streckkod eller om du skrev in det själv.",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "För att du ska kunna se vad du har ätit och ungefär hur mycket kcal det blev.",
+      },
+      { label: "Rättslig grund", value: EXPLICIT_CONSENT },
+      {
+        label: "Hur länge",
+        value:
+          "Tills du tar bort en post, stänger av matdagboken på Mitt konto (då raderas allt du har loggat direkt) eller raderar kontot.",
+      },
+    ],
+    note: "När du skannar en streckkod används kameran bara i din telefon – bilden skickas aldrig någonstans, bara siffrorna i streckkoden.",
   },
   {
     title: "Inloggningar",
@@ -133,7 +154,7 @@ const PROCESSORS = [
   {
     name: "Neon",
     role: "Databasen där allt ovan sparas.",
-    data: "Konto, veckomeny, portionsstorlek, inköpslistans val, inloggningar och räknarna mot inloggningsförsök.",
+    data: "Konto, veckomeny, portionsstorlek, inköpslistans val, matdagboken, inloggningar och räknarna mot inloggningsförsök.",
     location: "Frankfurt, Tyskland (EU). Neon är ett amerikanskt företag.",
     transfer:
       "Datan lagras i EU. Om Neon behandlar den från USA gäller EU–US Data Privacy Framework.",
@@ -164,8 +185,9 @@ export function PrivacyPolicy() {
         <p>
           Här står vilka uppgifter vi sparar om dig, varför och hur länge – och
           hur du får ut eller raderar dem. Kort sagt: vi sparar bara det som
-          behövs för att du ska kunna planera din meny och handla, vi säljer
-          aldrig uppgifter och vi använder inga annonser eller analysverktyg.
+          behövs för att du ska kunna planera din meny, handla och – om du vill
+          – föra matdagbok, vi säljer aldrig uppgifter och vi använder inga
+          annonser eller analysverktyg.
         </p>
       }
       related={{ href: ROUTES.terms, label: "villkoren" }}
@@ -196,26 +218,33 @@ export function PrivacyPolicy() {
 
       <LegalSection id="halsodata" title="Hälsouppgifter">
         <p>
-          Vi frågar inte efter kön, vikt, längd, mål, sjukdomar eller allergier,
-          och vi loggar inte vad du äter. Näringsvärdena i recepten är
-          ungefärliga och räknas fram ur recepten – inte ur uppgifter om dig.
-          Väljer du större portioner sparar vi bara nivån (till exempel
-          ”Medium”), inte varför du valde den.
+          Vi frågar inte efter kön, vikt, längd, sjukdomar eller allergier.
+          Näringsvärdena i recepten är ungefärliga och räknas fram ur recepten –
+          inte ur uppgifter om dig. Väljer du större portioner sparar vi bara
+          nivån (till exempel ”Medium”), inte varför du valde den.
         </p>
         <p>
-          Om vi senare lägger till något som räknas som hälsouppgifter (till
-          exempel en logg över vad du ätit) frågar vi först om ditt uttryckliga
-          samtycke (art. 9.2 a GDPR), i en egen ruta. Samtycket går att ta
-          tillbaka, och då raderas de uppgifterna.
+          Matdagboken – vad du har ätit och ett eget dagsmål om du skriver in
+          ett – räknas som hälsouppgifter. Den är frivillig, och vi sparar
+          ingenting i den förrän du har gett ditt uttryckliga samtycke (art. 9.2
+          a GDPR) i en egen ruta. Du kan ta tillbaka samtycket när som helst
+          genom att stänga av matdagboken på{" "}
+          <Link href={ROUTES.account}>Mitt konto</Link>. Då raderas allt du har
+          loggat direkt. Ändrar vi texten du samtyckt till frågar vi igen.
+        </p>
+        <p>
+          Matdagboken visas bara för dig, skickas inte till några analysverktyg
+          och skrivs aldrig ut i loggar.
         </p>
       </LegalSection>
 
       <LegalSection id="admin" title="Vem kan se dina uppgifter?">
         <p>
-          Bara du ser din veckomeny, din portionsstorlek och din inköpslista.
-          Den som administrerar Workeatout ser medlemmarnas namn, e-postadress,
-          när kontot skapades, om e-posten är bekräftad och kontots roll – men
-          inte menyer, portionsstorlekar, inköpslistor eller inloggningar.
+          Bara du ser din veckomeny, din portionsstorlek, din inköpslista och
+          din matdagbok. Den som administrerar Workeatout ser medlemmarnas namn,
+          e-postadress, när kontot skapades, om e-posten är bekräftad och
+          kontots roll – men inte menyer, portionsstorlekar, inköpslistor,
+          matdagböcker eller inloggningar.
         </p>
         <p>
           Vi skriver aldrig ut dina uppgifter i felloggar, och vi lämnar inte ut
@@ -249,6 +278,26 @@ export function PrivacyPolicy() {
           Framework eller EU:s standardavtalsklausuler – avtal som
           EU-kommissionen har godkänt och som kräver samma skydd som inom EU.
         </p>
+        <h3 className="font-heading text-base font-semibold">
+          Var näringsvärdena kommer ifrån
+        </h3>
+        <ul>
+          <li>
+            <strong>Livsmedelsverket</strong> – livsmedlen du kan söka bland
+            kommer från Livsmedelsverkets livsmedelsdatabas (CC BY 4.0). Vi har
+            en egen kopia, så Livsmedelsverket får inte veta något om dig eller
+            vad du söker på.
+          </li>
+          <li>
+            <strong>Open Food Facts</strong> – när du skannar eller skriver in
+            en streckkod frågar vår server Open Food Facts (en öppen, ideell
+            databas i Frankrike) om varan. Vi skickar bara streckkoden – aldrig
+            vem du är, din IP-adress eller något annat om dig. Varan sparas hos
+            oss, så att samma streckkod inte behöver slås upp igen. Open Food
+            Facts är inte ett personuppgiftsbiträde, eftersom de inte får några
+            uppgifter om dig.
+          </li>
+        </ul>
       </LegalSection>
 
       <LegalSection id="webblasaren" title="Kakor och lagring i webbläsaren">
@@ -280,8 +329,9 @@ export function PrivacyPolicy() {
             <strong>Radera kontot</strong> – på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Allt vi har sparat om
             dig raderas direkt: kontot, veckomenyn, portionsstorleken,
-            inköpslistans val och inloggningarna. Mejl som Resend redan skickat
-            ligger kvar hos dem i högst {RESEND_EMAIL_RETENTION_DAYS} dagar.
+            inköpslistans val, matdagboken och inloggningarna. Mejl som Resend
+            redan skickat ligger kvar hos dem i högst{" "}
+            {RESEND_EMAIL_RETENTION_DAYS} dagar.
           </li>
           <li>
             <strong>Rätta dina uppgifter</strong> – byt namn på{" "}
@@ -292,9 +342,16 @@ export function PrivacyPolicy() {
             <strong>Få ut dina uppgifter</strong> (registerutdrag och
             dataportabilitet): välj <em>Ladda ner mina uppgifter</em> på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Du får en fil (JSON)
-            med ditt konto, dina inloggningar, veckomenyn, portionsstorleken och
-            inköpslistans val, som går att läsa och flytta till en annan tjänst.
-            Lösenordet finns inte med, eftersom vi bara har det hashat.
+            med ditt konto, dina inloggningar, veckomenyn, portionsstorleken,
+            inköpslistans val och matdagboken, som går att läsa och flytta till
+            en annan tjänst. Lösenordet finns inte med, eftersom vi bara har det
+            hashat.
+          </li>
+          <li>
+            <strong>Ta tillbaka ditt samtycke</strong> till matdagboken – stäng
+            av den på <Link href={ROUTES.account}>Mitt konto</Link>. Allt du har
+            loggat raderas direkt. Det påverkar inte det vi gjort med
+            uppgifterna innan.
           </li>
           <li>
             <strong>Invända eller begränsa</strong> – du kan invända mot det vi

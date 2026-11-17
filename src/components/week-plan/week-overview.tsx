@@ -13,6 +13,8 @@ import type { WeekPlan } from "@/lib/services/week-plan";
 type WeekOverviewProps = {
   /** null = inget tillagt än. Menyn skapas när första receptet läggs till. */
   plan: WeekPlan | null;
+  /** Idag om matdagboken är startad (Jag åt det här), annars null. */
+  diaryToday: string | null;
 };
 
 /**
@@ -20,7 +22,7 @@ type WeekOverviewProps = {
  * knutna till veckodagar eller datum. I mobilen en lista som scrollar, med
  * genvägar till varje dag överst.
  */
-export function WeekOverview({ plan }: WeekOverviewProps) {
+export function WeekOverview({ plan, diaryToday }: WeekOverviewProps) {
   const dayCount = plan?.dayCount ?? PLAN_DAYS_DEFAULT;
   const entries = plan?.entries ?? [];
   const portionLevel = plan?.portionLevel ?? PortionLevel.standard;
@@ -86,7 +88,7 @@ export function WeekOverview({ plan }: WeekOverviewProps) {
 
       <div className="flex flex-col gap-4">
         {days.map((day) => (
-          <WeekDayCard key={day.day} day={day} />
+          <WeekDayCard key={day.day} day={day} diaryToday={diaryToday} />
         ))}
       </div>
     </main>

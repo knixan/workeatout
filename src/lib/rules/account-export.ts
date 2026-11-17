@@ -5,6 +5,17 @@
 // även om servicen skulle läsa mer (lösenordshash, sessionstoken, interna id).
 // Ny användardata → lägg till den här, i servicen och i integritetspolicyn.
 
+import { dateToDateKey } from "@/lib/rules/diary-date";
+import { foodLogNutrition, roundNutrition } from "@/lib/rules/food-log";
+import {
+  DIARY_MEALS,
+  DIARY_MEAL_LABELS,
+  FOOD_LOG_SOURCE_LABELS,
+  FOOD_LOG_UNIT_LABELS,
+  type DiaryMeal,
+  type FoodLogSource,
+  type FoodLogUnit,
+} from "@/lib/schemas/food-log";
 import { UNIT_LABELS, type Unit } from "@/lib/schemas/ingredient";
 import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import {
@@ -15,7 +26,7 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 /** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
-export const ACCOUNT_EXPORT_VERSION = 2;
+export const ACCOUNT_EXPORT_VERSION = 3;
 
 /** Det servicen läser ur databasen. */
 export type AccountExportSource = {
@@ -50,6 +61,26 @@ export type AccountExportSource = {
       /** Mängden när raden bockades av, som text. */
       doneAmount: string | null;
       ingredient: { name: string; unit: Unit };
+    }[];
+  } | null;
+  /** Matdagboken (#38), eller null om användaren inte har gett samtycke. */
+  foodDiary: {
+    consentedAt: Date;
+    consentVersion: number;
+    kcalGoal: number | null;
+    entries: {
+      /** Midnatt UTC (@db.Date). */
+      date: Date;
+      meal: DiaryMeal;
+      name: string;
+      source: FoodLogSource;
+      amount: number;
+      unit: FoodLogUnit;
+      kcalPerBase: number;
+      proteinPerBase: number;
+      carbsPerBase: number;
+      fatPerBase: number;
+      createdAt: Date;
     }[];
   } | null;
 };
@@ -91,6 +122,24 @@ export type AccountExport = {
     /** Mängden som visades när varan bockades av. */
     mangdNarDenBockadesAv: string | null;
   }[];
+  matdagbok: {
+    samtycke: string;
+    samtyckesversion: number;
+    dagsmalKcal: number | null;
+    poster: {
+      datum: string;
+      maltid: string;
+      vad: string;
+      kalla: string;
+      mangd: number;
+      enhet: string;
+      kcalCa: number;
+      proteinGramCa: number;
+      kolhydraterGramCa: number;
+      fettGramCa: number;
+      loggad: string;
+    }[];
+  } | null;
 };
 
 /** Filens innehåll, med dagarna och måltiderna i samma ordning som i appen. */
@@ -98,7 +147,7 @@ export function buildAccountExport(
   source: AccountExportSource,
   exportedAt: Date,
 ): AccountExport {
-  const { user, sessions, mealPlan } = source;
+  const { user, sessions, mealPlan, foodDiary } = source;
 
   return {
     tjanst: "Workeatout",
@@ -151,6 +200,35 @@ export function buildAccountExport(
         mangdNarDenBockadesAv: state.doneAmount,
       }))
       .sort((a, b) => a.ingrediens.localeCompare(b.ingrediens, "sv")),
+    matdagbok: foodDiary && {
+      samtycke: foodDiary.consentedAt.toISOString(),
+      samtyckesversion: foodDiary.consentVersion,
+      dagsmalKcal: foodDiary.kcalGoal,
+      // Dag för dag, måltiderna i dagens ordning och sedan som de loggades.
+      poster: [...foodDiary.entries]
+        .sort(
+          (a, b) =>
+            a.date.getTime() - b.date.getTime() ||
+            DIARY_MEALS.indexOf(a.meal) - DIARY_MEALS.indexOf(b.meal) ||
+            a.createdAt.getTime() - b.createdAt.getTime(),
+        )
+        .map((entry) => {
+          const nutrition = roundNutrition(foodLogNutrition(entry));
+          return {
+            datum: dateToDateKey(entry.date),
+            maltid: DIARY_MEAL_LABELS[entry.meal],
+            vad: entry.name,
+            kalla: FOOD_LOG_SOURCE_LABELS[entry.source],
+            mangd: entry.amount,
+            enhet: FOOD_LOG_UNIT_LABELS[entry.unit],
+            kcalCa: nutrition.kcal,
+            proteinGramCa: nutrition.protein,
+            kolhydraterGramCa: nutrition.carbs,
+            fettGramCa: nutrition.fat,
+            loggad: entry.createdAt.toISOString(),
+          };
+        }),
+    },
   };
 }
 

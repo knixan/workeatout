@@ -56,6 +56,28 @@ export async function getAccountExport(
           },
         },
       },
+      foodDiary: {
+        select: {
+          consentedAt: true,
+          consentVersion: true,
+          kcalGoal: true,
+          entries: {
+            select: {
+              date: true,
+              meal: true,
+              name: true,
+              source: true,
+              amount: true,
+              unit: true,
+              kcalPerBase: true,
+              proteinPerBase: true,
+              carbsPerBase: true,
+              fatPerBase: true,
+              createdAt: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -63,7 +85,7 @@ export async function getAccountExport(
     return null;
   }
 
-  const { sessions, mealPlan, ...account } = user;
+  const { sessions, mealPlan, foodDiary, ...account } = user;
   return buildAccountExport(
     {
       user: account,
@@ -76,6 +98,13 @@ export async function getAccountExport(
             state.customAmount === null ? null : state.customAmount.toString(),
           doneAmount:
             state.doneAmount === null ? null : state.doneAmount.toString(),
+        })),
+      },
+      foodDiary: foodDiary && {
+        ...foodDiary,
+        entries: foodDiary.entries.map((entry) => ({
+          ...entry,
+          amount: entry.amount.toNumber(),
         })),
       },
     },

@@ -2,6 +2,7 @@ import { AccountSection } from "@/components/account/account-section";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 import { DownloadDataLink } from "@/components/account/download-data-link";
+import { FoodDiarySettings } from "@/components/account/food-diary-settings";
 import { PortionLevelForm } from "@/components/account/portion-level-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/account/sign-out-button";
@@ -12,13 +13,16 @@ type AccountOverviewProps = {
   name: string;
   email: string;
   portionLevel: PortionLevel;
+  /** När matdagbokens samtycke gavs, eller null (inte startad). */
+  diaryConsentedAt: Date | null;
 };
 
-/** /konto: logga ut, uppgifter, portioner, lösenord, inloggningar och radering. */
+/** /konto: logga ut, uppgifter, portioner, matdagbok, lösenord, inloggningar och radering. */
 export function AccountOverview({
   name,
   email,
   portionLevel,
+  diaryConsentedAt,
 }: AccountOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
@@ -42,6 +46,13 @@ export function AccountOverview({
       </AccountSection>
 
       <AccountSection
+        title="Matdagbok"
+        description="Det du loggar är hälsouppgifter som bara du ser. Stänger du av matdagboken tar du tillbaka ditt samtycke, och allt du har loggat raderas."
+      >
+        <FoodDiarySettings consentedAt={diaryConsentedAt} />
+      </AccountSection>
+
+      <AccountSection
         title="Byt lösenord"
         description="Du loggas ut på alla andra enheter när lösenordet är bytt."
       >
@@ -57,14 +68,14 @@ export function AccountOverview({
 
       <AccountSection
         title="Ladda ner mina uppgifter"
-        description="En fil med allt vi har sparat om dig: kontot, inloggningarna, veckomenyn, portionsstorleken och dina val i inköpslistan."
+        description="En fil med allt vi har sparat om dig: kontot, inloggningarna, veckomenyn, portionsstorleken, dina val i inköpslistan och matdagboken."
       >
         <DownloadDataLink />
       </AccountSection>
 
       <AccountSection
         title="Radera konto"
-        description="Allt vi har sparat om dig raderas: kontot, veckomenyn, portionsstorleken och dina val i inköpslistan."
+        description="Allt vi har sparat om dig raderas: kontot, veckomenyn, portionsstorleken, dina val i inköpslistan och matdagboken."
         tone="danger"
       >
         <DeleteAccountDialog />

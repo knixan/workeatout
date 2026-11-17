@@ -27,6 +27,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -140,6 +143,12 @@
   --chart-4: #82a882;
   --chart-5: #536357;
 
+  /* Makron i matdagbokens stapel (protein, kolhydrater, fett). Kontrollerade
+     för färgblindhet och kontrast mot card med dataviz-validatorn. */
+  --macro-protein: #df3477;
+  --macro-carbs: #598f18;
+  --macro-fat: #2a78d6;
+
   --radius: 0.625rem;
 
   --sidebar: #ffffff;
@@ -218,6 +227,10 @@
   --chart-3: #f078a5;
   --chart-4: #4a6e4a;
   --chart-5: #b5c4b6;
+
+  --macro-protein: #e0558c;
+  --macro-carbs: #6f9e2c;
+  --macro-fat: #4f8fe0;
 
   --sidebar: #10271a;
   --sidebar-foreground: #f2f6f0;

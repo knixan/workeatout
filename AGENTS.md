@@ -126,6 +126,7 @@ pnpm build
 pnpm db:generate             # generera Prisma-klienten
 pnpm db:migrate              # ny migrering (prisma migrate dev + generate)
 pnpm db:seed                 # v1-recepten (skapar bara det som saknas; -- --dry-run visar planen)
+pnpm db:import-livsmedel     # Livsmedelsverkets livsmedel till Food (går att köra igen)
 pnpm db:studio
 ```
 

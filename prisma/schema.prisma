@@ -107,6 +107,7 @@ model Recipe {
 
   ingredients     RecipeIngredient[]
   mealPlanEntries MealPlanEntry[]
+  foodLogEntries  FoodLogEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -248,11 +249,151 @@ model ShoppingItemState {
   @@index([ingredientId])
 }
 
+// ─── Livsmedel: gemensamt innehåll till matdagboken ──────────────────────────
+//
+// Ingen användardata. Livsmedel kommer från Livsmedelsverkets livsmedelsdatabas
+// (CC BY 4.0, källhänvisning i appen) via `pnpm db:import-livsmedel`. Varor med
+// streckkod kommer från Open Food Facts (ODbL) när någon skannar dem.
+
+/// Ett livsmedel ur Livsmedelsverkets livsmedelsdatabas. Näringsvärden per 100 g.
+model Food {
+  /// Livsmedelsverkets nummer – samma id vid varje import.
+  id            Int      @id
+  name          String
+  kcal          Float
+  /// Gram per 100 g.
+  protein       Float
+  /// Tillgängliga kolhydrater, gram per 100 g.
+  carbs         Float
+  /// Gram per 100 g.
+  fat           Float
+  /// Livsmedelsverkets version av livsmedlet (en tidsstämpel som text).
+  sourceVersion String
+
+  logEntries FoodLogEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// En vara med streckkod från Open Food Facts. Sparas första gången någon
+/// skannar den, så att samma kod inte slås upp igen. Värdena kan saknas eller
+/// vara fel – användaren rättar dem innan hen loggar. Per 100 g.
+model FoodProduct {
+  /// EAN/GTIN, bara siffror.
+  barcode   String   @id
+  name      String
+  brand     String?
+  kcal      Float?
+  protein   Float?
+  carbs     Float?
+  fat       Float?
+  /// När varan hämtades från Open Food Facts. Gamla uppslag hämtas igen.
+  fetchedAt DateTime
+
+  logEntries FoodLogEntry[]
+}
+
+// ─── Användardata: matdagboken (hälsodata, GDPR art. 9) ──────────────────────
+//
+// Kräver uttryckligt samtycke. FoodDiary ÄR samtycket: utan den kan inga
+// poster finnas (FoodLogEntry hänger på den), och när samtycket återkallas
+// raderas den – och loggen med den (Cascade). Raderas också med användaren.
+// Visas bara för användaren, loggas aldrig och syns inte för admin.
+// Etiketter, gränser och zod-scheman finns i src/lib/schemas/food-log.ts.
+
+/// Måltid i matdagboken. Enklare än menyns platser: mellanmålen är en måltid
+/// och såserna hör till lunchen eller middagen. Ordningen här är ordningen i UI:t.
+enum DiaryMeal {
+  frukost
+  lunch
+  middag
+  kvallsmat
+  mellanmal
+}
+
+/// Var en post i matdagboken kommer ifrån.
+enum FoodLogSource {
+  /// Ett recept i veckomenyn.
+  menu
+  /// Ett livsmedel från Livsmedelsverket.
+  food
+  /// En vara som skannats (Open Food Facts).
+  barcode
+  /// Något användaren skrivit in själv.
+  manual
+}
+
+/// Vad mängden är i. Näringsvärdena på posten gäller per portion eller per 100 g.
+enum FoodLogUnit {
+  portion
+  g
+}
+
+model FoodDiary {
+  id             String   @id @default(cuid())
+  /// Unik: en matdagbok per användare.
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// När användaren gav sitt samtycke.
+  consentedAt    DateTime
+  /// Versionen av samtyckestexten (FOOD_DIARY_CONSENT_VERSION). Ändras texten
+  /// frågar appen igen.
+  consentVersion Int
+  /// Ett eget dagsmål i kcal, som användaren själv har skrivit in. Appen föreslår inget.
+  kcalGoal       Int?
+
+  entries FoodLogEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// En sak användaren har ätit. Näringsvärdena kopieras in när man loggar, så
+/// att loggen inte ändras om receptet eller livsmedlet ändras senare.
+model FoodLogEntry {
+  id      String        @id @default(cuid())
+  diaryId String
+  diary   FoodDiary     @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  /// Dagen (svensk tid), utan klockslag.
+  date    DateTime      @db.Date
+  meal    DiaryMeal
+  name    String
+  source  FoodLogSource
+
+  /// I `unit`: antal portioner eller gram.
+  amount Decimal     @db.Decimal(6, 1)
+  unit   FoodLogUnit
+
+  // Ca-värden per portion (unit = portion) eller per 100 g (unit = g).
+  // Postens värden = de här × mängden (foodLogNutrition).
+  kcalPerBase    Float
+  proteinPerBase Float
+  carbsPerBase   Float
+  fatPerBase     Float
+
+  /// Var posten kom ifrån. SetNull: loggen ligger kvar om källan försvinner.
+  recipeId String?
+  recipe   Recipe?      @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  foodId   Int?
+  food     Food?        @relation(fields: [foodId], references: [id], onDelete: SetNull)
+  barcode  String?
+  product  FoodProduct? @relation(fields: [barcode], references: [barcode], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([diaryId, date])
+  @@index([recipeId])
+  @@index([foodId])
+  @@index([barcode])
+}
+
 // ─── Konton: better-auth ─────────────────────────────────────────────────────
 //
 // Genererat med `pnpm dlx auth@1.7 generate`. Ändra inte för hand – lägg nya
 // fält både här och i `user.additionalFields` i src/lib/auth.ts.
-// Undantag: relationsfält till appens egna tabeller (mealPlan). De finns bara
+// Undantag: relationsfält till appens egna tabeller (mealPlan, foodDiary). De finns bara
 // i Prisma, inte som kolumner, och ska behållas om CLI:t körs igen.
 
 model User {
@@ -272,6 +413,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   mealPlan      MealPlan?
+  foodDiary     FoodDiary?
 
   @@unique([email])
   @@map("user")

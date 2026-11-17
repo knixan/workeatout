@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ClipboardList,
   Dumbbell,
+  NotebookPen,
   House,
   Newspaper,
   Settings,
@@ -21,7 +22,8 @@ export type NavLink = {
   icon: LucideIcon;
   /**
    * Bara på stor skärm (`desktop`) eller bara i mobilens ikonrad (`mobile`).
-   * Utelämnad: båda. Ikonraden har plats för högst fem.
+   * Utelämnad: båda. Ikonraden har plats för högst sex – med sex behöver
+   * långa etiketter en shortLabel.
    */
   show?: "desktop" | "mobile";
 };
@@ -50,8 +52,19 @@ export const PUBLIC_LINKS: NavLink[] = [
 
 /** Inloggad: det man gör i appen varje vecka. Loggan leder till startsidan. */
 export const MEMBER_LINKS: NavLink[] = [
-  { href: ROUTES.week, label: "Min vecka", icon: CalendarDays },
+  {
+    href: ROUTES.week,
+    label: "Min vecka",
+    shortLabel: "Vecka",
+    icon: CalendarDays,
+  },
   { href: ROUTES.recipes, label: "Recept", icon: BookOpen },
+  {
+    href: ROUTES.diary,
+    label: "Matdagbok",
+    shortLabel: "Dagbok",
+    icon: NotebookPen,
+  },
   {
     href: ROUTES.shoppingList,
     label: "Inköpslista",
@@ -68,6 +81,7 @@ export const MEMBER_LINKS: NavLink[] = [
   {
     href: ROUTES.account,
     label: "Mitt konto",
+    shortLabel: "Konto",
     icon: Settings,
     show: "mobile",
   },

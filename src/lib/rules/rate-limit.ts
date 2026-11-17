@@ -24,7 +24,8 @@ export type RateLimitedAction =
   | "resend-verification"
   | "reset-password"
   | "change-password"
-  | "delete-account";
+  | "delete-account"
+  | "barcode-lookup";
 
 const MINUTE = 60;
 
@@ -63,6 +64,12 @@ export const RATE_LIMITS: Record<
   "delete-account": {
     ip: { max: 10, windowSeconds: 15 * MINUTE },
     email: { max: 5, windowSeconds: 15 * MINUTE },
+  },
+  // Matdagboken (#60): varje uppslag kan gå till Open Food Facts. Den som
+  // skannar en hel kasse hinner inte nå gränsen – den som skriptar gör det.
+  "barcode-lookup": {
+    ip: { max: 120, windowSeconds: 15 * MINUTE },
+    email: { max: 60, windowSeconds: 15 * MINUTE },
   },
 };
 

@@ -20,6 +20,7 @@ function source(
     },
     sessions: [],
     mealPlan: null,
+    foodDiary: null,
     ...overrides,
   };
 }
@@ -30,7 +31,7 @@ describe("buildAccountExport", () => {
 
     expect(result).toEqual({
       tjanst: "Workeatout",
-      version: 2,
+      version: 3,
       exporterad: "2026-11-12T08:30:00.000Z",
       konto: {
         namn: "Anna Andersson",
@@ -41,6 +42,7 @@ describe("buildAccountExport", () => {
       inloggningar: [],
       veckomeny: null,
       inkopslistansVal: [],
+      matdagbok: null,
     });
   });
 
@@ -174,6 +176,82 @@ describe("buildAccountExport", () => {
         mangdNarDenBockadesAv: null,
       },
     ]);
+  });
+
+  it("tar med matdagboken: samtycket, målet och posterna dag för dag, måltid för måltid", () => {
+    const entry = {
+      meal: "frukost" as const,
+      source: "food" as const,
+      unit: "g" as const,
+      kcalPerBase: 89,
+      proteinPerBase: 1.1,
+      carbsPerBase: 20,
+      fatPerBase: 0.3,
+    };
+    const result = buildAccountExport(
+      source({
+        foodDiary: {
+          consentedAt: new Date("2026-11-01T07:00:00Z"),
+          consentVersion: 1,
+          kcalGoal: 1800,
+          entries: [
+            {
+              ...entry,
+              date: new Date("2026-11-11T00:00:00Z"),
+              meal: "middag",
+              name: "Kycklinggryta",
+              source: "menu",
+              unit: "portion",
+              amount: 1.5,
+              kcalPerBase: 520,
+              proteinPerBase: 40,
+              carbsPerBase: 45,
+              fatPerBase: 18,
+              createdAt: new Date("2026-11-11T17:00:00Z"),
+            },
+            {
+              ...entry,
+              date: new Date("2026-11-11T00:00:00Z"),
+              name: "Banan",
+              amount: 120,
+              createdAt: new Date("2026-11-11T07:00:00Z"),
+            },
+            {
+              ...entry,
+              date: new Date("2026-11-10T00:00:00Z"),
+              name: "Äpple",
+              amount: 150,
+              createdAt: new Date("2026-11-10T07:00:00Z"),
+            },
+          ],
+        },
+      }),
+      exportedAt,
+    );
+
+    expect(result.matdagbok?.samtycke).toBe("2026-11-01T07:00:00.000Z");
+    expect(result.matdagbok?.samtyckesversion).toBe(1);
+    expect(result.matdagbok?.dagsmalKcal).toBe(1800);
+    expect(
+      result.matdagbok?.poster.map((p) => [p.datum, p.maltid, p.vad]),
+    ).toEqual([
+      ["2026-11-10", "Frukost", "Äpple"],
+      ["2026-11-11", "Frukost", "Banan"],
+      ["2026-11-11", "Middag", "Kycklinggryta"],
+    ]);
+    expect(result.matdagbok?.poster[2]).toEqual({
+      datum: "2026-11-11",
+      maltid: "Middag",
+      vad: "Kycklinggryta",
+      kalla: "Veckomenyn",
+      mangd: 1.5,
+      enhet: "portioner",
+      kcalCa: 780,
+      proteinGramCa: 60,
+      kolhydraterGramCa: 68,
+      fettGramCa: 27,
+      loggad: "2026-11-11T17:00:00.000Z",
+    });
   });
 
   it("släpper fält som inte uttryckligen ska med, även om de skickas in", () => {

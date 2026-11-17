@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   adminMembersPath,
+  diaryAddPath,
+  diaryPath,
   recipePath,
   recipesForMeal,
   ROUTES,
@@ -47,5 +49,37 @@ describe("från en plats i veckan till recepten", () => {
   it("ger en adress som weekTargetSchema läser tillbaka", () => {
     const params = new URL(recipePath("wok", target), "http://x").searchParams;
     expect(weekTargetSchema.parse(Object.fromEntries(params))).toEqual(target);
+  });
+});
+
+describe("matdagbokens adresser", () => {
+  it("visar idag utan datum i adressen", () => {
+    expect(diaryPath()).toBe("/dagbok");
+    expect(diaryPath("2026-11-17", "2026-11-17")).toBe("/dagbok");
+    expect(diaryPath("2026-11-16", "2026-11-17")).toBe(
+      "/dagbok?datum=2026-11-16",
+    );
+  });
+
+  it("tar med datum, måltid, sätt och sökning till Lägg till", () => {
+    expect(diaryAddPath({ date: "2026-11-17", meal: "lunch" })).toBe(
+      "/dagbok/lagg-till?datum=2026-11-17&maltid=lunch",
+    );
+    expect(
+      diaryAddPath({
+        date: "2026-11-17",
+        meal: "frukost",
+        method: "streckkod",
+      }),
+    ).toBe("/dagbok/lagg-till?datum=2026-11-17&maltid=frukost&satt=streckkod");
+    expect(
+      diaryAddPath({
+        date: "2026-11-17",
+        meal: "frukost",
+        search: "mjölk & fil",
+      }),
+    ).toBe(
+      "/dagbok/lagg-till?datum=2026-11-17&maltid=frukost&sok=mj%C3%B6lk+%26+fil",
+    );
   });
 });

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { recipeImageSrc } from "@/components/recipes/meal-images";
+import { LogMenuDialog } from "@/components/week-plan/log-menu-dialog";
 import { RemoveEntryButton } from "@/components/week-plan/remove-entry-button";
 import { recipePath, recipesForMeal } from "@/lib/routes";
 import type { WeekDay } from "@/lib/rules/week-plan";
@@ -18,6 +19,11 @@ import type { WeekPlanEntry } from "@/lib/services/week-plan";
 
 type WeekDayCardProps = {
   day: WeekDay<WeekPlanEntry>;
+  /**
+   * Idag (svensk tid) om matdagboken är startad – då finns **Jag åt det här**
+   * på måltiderna. Null: ingen matdagbok, inga knappar.
+   */
+  diaryToday: string | null;
 };
 
 /** Receptlistan för platsen, med dag och plats så att de är förvalda i receptet. */
@@ -30,9 +36,10 @@ function chooseRecipeHref(day: number, slot: MealSlot): string {
  * frivilligt att fylla i – tomma måltider kommer inte med i inköpslistan.
  * Lunch och middag har var sin valfri kall sås, indragen under måltiden.
  */
-export function WeekDayCard({ day }: WeekDayCardProps) {
+export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
   const name = dayLabel(day.day);
   const headingId = `dag-${day.day}-rubrik`;
+  const mealCount = day.slots.filter(({ entry }) => entry).length;
 
   return (
     <section
@@ -40,9 +47,22 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
       aria-labelledby={headingId}
       className="scroll-mt-24 rounded-2xl bg-card p-4 text-card-foreground shadow-md sm:p-5"
     >
-      <h2 id={headingId} className="font-heading text-lg font-semibold">
-        {name}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 id={headingId} className="font-heading text-lg font-semibold">
+          {name}
+        </h2>
+        {diaryToday && mealCount > 0 && (
+          <LogMenuDialog
+            kind="day"
+            day={day.day}
+            mealCount={mealCount}
+            today={diaryToday}
+            title={`Allt från ${name}`}
+            label={`Jag åt allt från ${name} – logga i matdagboken`}
+            buttonText="Jag åt allt"
+          />
+        )}
+      </div>
       {/* Här kommer dagens kcal (#33). */}
 
       <ul className="mt-2 divide-y divide-divider">
@@ -119,6 +139,17 @@ export function WeekDayCard({ day }: WeekDayCardProps) {
                     ? `ca ${recipe.kcal} kcal`
                     : "Receptet finns inte längre – byt ut det"}
                 </p>
+                {diaryToday && (
+                  <LogMenuDialog
+                    kind="entry"
+                    entryId={entry.id}
+                    today={diaryToday}
+                    title={recipe.title}
+                    label={`Jag åt ${recipe.title} (${place}) – logga i matdagboken`}
+                    buttonText="Jag åt det här"
+                    className="-mb-2"
+                  />
+                )}
               </div>
               <Link
                 href={chooseRecipeHref(day.day, slot)}

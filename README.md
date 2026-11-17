@@ -23,6 +23,7 @@ pnpm install
 cp .env.example .env    # fyll i värdena (se nedan)
 pnpm db:migrate
 pnpm db:seed            # recept och ingredienser (skapar bara det som saknas)
+pnpm db:import-livsmedel # Livsmedelsverkets livsmedel till matdagboken (ca 2 600, tar några minuter)
 pnpm dev                # http://localhost:3000
 ```
 
@@ -59,10 +60,11 @@ Behörigheterna finns i `src/lib/rules/permissions.ts`. Admin kan inte impersone
 
 ```bash
 pnpm dev | build | lint | typecheck | test | format | format:check
-pnpm db:generate | db:migrate | db:deploy | db:seed | db:studio
+pnpm db:generate | db:migrate | db:deploy | db:seed | db:import-livsmedel | db:studio
 ```
 
 - **Seed** (`prisma/seed.ts`, data i `prisma/seed-data/`) skapar bara recept och ingredienser som saknas och ändrar aldrig befintliga rader. `pnpm db:seed -- --dry-run` visar vad som skulle skapas. Den körs aldrig automatiskt. Mot produktion bara manuellt, med produktionens `DIRECT_URL`. När datan väl är inne ändras recept i admin, inte i seed-datan.
+- **Livsmedel** (`prisma/import-livsmedel.ts`) hämtar Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) till tabellen `Food`, som matdagbokens sökning använder. Livsmedlen hittas på Livsmedelsverkets nummer, så den går att köra igen när databasen uppdateras. `-- --dry-run` hämtar utan att spara. Körs aldrig automatiskt – mot produktion manuellt, med produktionens `DIRECT_URL`.
 - **Migreringar i produktion:** `pnpm db:deploy` (`prisma migrate deploy`).
 
 ## Struktur

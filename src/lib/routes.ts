@@ -1,6 +1,7 @@
 // Appens adresser som används på fler än ett ställe (sidor, proxy, formulär).
 // Ingen server-only – klientkomponenter behöver dem också.
 
+import type { DiaryMeal } from "@/lib/schemas/food-log";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { Meal } from "@/lib/schemas/recipe";
 import type { TrainingDaysPerWeek, TrainingForm } from "@/lib/schemas/training";
@@ -24,6 +25,10 @@ export const ROUTES = {
   /** "Ladda ner mina uppgifter" (#43): JSON-filen från en route handler. */
   accountExport: "/konto/mina-uppgifter",
   shoppingList: "/inkopslista",
+  /** Matdagboken (#38): dagens loggade måltider. */
+  diary: "/dagbok",
+  /** Logga något i matdagboken: sök livsmedel, skanna eller skriv in själv. */
+  diaryAdd: "/dagbok/lagg-till",
   recipes: "/recept",
   /** Admin: översikten och dess undersidor (#23–#27). */
   admin: "/admin",
@@ -66,6 +71,45 @@ export function recipesForMeal(meal: Meal, target?: WeekTarget): string {
 export function recipePath(slug: string, target?: WeekTarget): string {
   const query = weekTargetQuery(target);
   return `${ROUTES.recipes}/${slug}${query && `?${query}`}`;
+}
+
+/**
+ * Matdagboken för en dag, t.ex. "/dagbok?datum=2026-11-16". Utan datum (eller
+ * med dagens) bara "/dagbok" – sidan visar idag.
+ */
+export function diaryPath(date?: string, today?: string): string {
+  return date && date !== today
+    ? `${ROUTES.diary}?datum=${date}`
+    : ROUTES.diary;
+}
+
+/** Sätten att logga på sidan Lägg till, i adressen som `?satt=`. */
+export const DIARY_ADD_METHODS = ["sok", "streckkod", "egen"] as const;
+export type DiaryAddMethod = (typeof DIARY_ADD_METHODS)[number];
+
+/**
+ * Lägg till i matdagboken, t.ex.
+ * "/dagbok/lagg-till?datum=2026-11-16&maltid=lunch&satt=streckkod&sok=mjölk".
+ */
+export function diaryAddPath({
+  date,
+  meal,
+  method,
+  search,
+}: {
+  date: string;
+  meal: DiaryMeal;
+  method?: DiaryAddMethod;
+  search?: string;
+}): string {
+  const params = new URLSearchParams({ datum: date, maltid: meal });
+  if (method && method !== "sok") {
+    params.set("satt", method);
+  }
+  if (search) {
+    params.set("sok", search);
+  }
+  return `${ROUTES.diaryAdd}?${params.toString()}`;
 }
 
 /** Ändra ett recept i admin, t.ex. "/admin/recept/<id>". */

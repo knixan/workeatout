@@ -23,6 +23,7 @@ export const config = {
   matcher: [
     "/vecka/:path*",
     "/inkopslista/:path*",
+    "/dagbok/:path*",
     "/konto/:path*",
     "/admin/:path*",
   ],
