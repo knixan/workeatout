@@ -74,7 +74,7 @@ export function ArticlesSection() {
         id="artiklar-rubrik"
         icon={BookOpen}
         title="Artiklar"
-        subtitle="Om mat, energi och vad träning gör med kroppen"
+        subtitle="Om mat, energi, vikt och vad träning gör med kroppen"
       />
       <ul className="mx-auto mt-8 grid max-w-6xl gap-6 md:grid-cols-2">
         <ArticleTeaser
@@ -95,6 +95,45 @@ export function ArticlesSection() {
         >
           Träning handlar om mycket mer än vikt. När du tränar regelbundet blir
           kroppen starkare.
+        </ArticleTeaser>
+        <ArticleTeaser
+          label="Vikt"
+          title="Övervikt och viktnedgång: vad ska man tänka på?"
+          href={ROUTES.loseWeightArticle}
+          image={{
+            src: "/site/overvikt-och-viktnedgang-1000.jpg",
+            position: "70% 50%",
+          }}
+        >
+          Hållbar viktnedgång handlar inte om att äta så lite som möjligt, utan
+          om vanor du kan leva med länge.
+        </ArticleTeaser>
+        <ArticleTeaser
+          label="Vikt"
+          title="Hur går man upp i vikt på ett hälsosamt sätt?"
+          href={ROUTES.gainWeightArticle}
+          image={{ src: "/site/hur-gar-upp-halsosamt-1000.jpg" }}
+        >
+          Att vara underviktig är inte heller hälsosamt. Ät oftare, välj
+          näringsrik mat och träna styrka.
+        </ArticleTeaser>
+        <ArticleTeaser
+          label="Vikt"
+          title="Hur behåller man vikten?"
+          href={ROUTES.maintainWeightArticle}
+          image={{ src: "/site/hur-man-beholler-vikten-1000.jpg" }}
+        >
+          Vikten avgörs av vad du gör för det mesta, inte av vad du gör ibland.
+          Om balans i kosten och i livet.
+        </ArticleTeaser>
+        <ArticleTeaser
+          label="Hälsa"
+          title="Vikt och hälsa, utan vikthets"
+          href={ROUTES.weightHealthArticle}
+          image={{ src: "/site/vikt-och-halsa-utan-vikthets-1000.jpg" }}
+        >
+          Både undervikt och övervikt påverkar hälsan. Så tar du hand om kroppen
+          utan att jaga en siffra på vågen.
         </ArticleTeaser>
       </ul>
     </section>

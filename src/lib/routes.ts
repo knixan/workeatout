@@ -47,6 +47,10 @@ export const ROUTES = {
   /** Artiklarna. Sammanfattningarna ligger på startsidan. */
   kcalArticle: "/artiklar/vad-ar-en-kcal",
   trainingArticle: "/artiklar/vad-hander-nar-vi-tranar",
+  loseWeightArticle: "/artiklar/ga-ner-i-vikt",
+  gainWeightArticle: "/artiklar/ga-upp-i-vikt",
+  maintainWeightArticle: "/artiklar/behalla-vikten",
+  weightHealthArticle: "/artiklar/vikt-och-halsa",
 } as const;
 
 /** Platsen i veckan som `?dag=2&plats=frukost`, eller ingenting. */

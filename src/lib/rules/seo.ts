@@ -25,6 +25,18 @@ export const SITEMAP_PATHS = [
   { path: ROUTES.training, priority: 0.8, changeFrequency: "monthly" },
   { path: ROUTES.kcalArticle, priority: 0.7, changeFrequency: "yearly" },
   { path: ROUTES.trainingArticle, priority: 0.7, changeFrequency: "yearly" },
+  { path: ROUTES.loseWeightArticle, priority: 0.7, changeFrequency: "yearly" },
+  { path: ROUTES.gainWeightArticle, priority: 0.7, changeFrequency: "yearly" },
+  {
+    path: ROUTES.maintainWeightArticle,
+    priority: 0.7,
+    changeFrequency: "yearly",
+  },
+  {
+    path: ROUTES.weightHealthArticle,
+    priority: 0.7,
+    changeFrequency: "yearly",
+  },
   { path: ROUTES.signUp, priority: 0.5, changeFrequency: "yearly" },
   { path: ROUTES.privacy, priority: 0.2, changeFrequency: "yearly" },
   { path: ROUTES.terms, priority: 0.2, changeFrequency: "yearly" },
