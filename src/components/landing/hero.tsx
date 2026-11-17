@@ -1,4 +1,10 @@
-import { CalendarDays, Dumbbell, Repeat, ShoppingCart } from "lucide-react";
+import {
+  CalendarDays,
+  Dumbbell,
+  NotebookPen,
+  Repeat,
+  ShoppingCart,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -10,6 +16,7 @@ const steps = [
   { icon: CalendarDays, label: "Välj recept till menyn" },
   { icon: ShoppingCart, label: "Få en färdig inköpslista" },
   { icon: Dumbbell, label: "Laga, ät och träna" },
+  { icon: NotebookPen, label: "Fyll i matdagbok" },
   { icon: Repeat, label: "Upprepa" },
 ];
 
@@ -57,10 +64,11 @@ export function Hero({ signedIn }: HeroProps) {
 
           {/* Vänsterställt: på stor skärm börjar första cirkeln i linje med
               knapparna ovanför. På smal skärm är kanten för nära, eftersom
-              texten under cirkeln är bredare än den. Därför extra padding. */}
+              texten under cirkeln är bredare än den. Därför extra padding.
+              Fem steg får plats i mobilen med mindre cirklar och text. */}
           <ol
             aria-label="Så funkar det"
-            className="mt-16 flex max-w-xl px-4 sm:px-3 lg:px-0"
+            className="mt-16 flex max-w-xl px-3 lg:px-0"
           >
             {steps.map(({ icon: Icon, label }, index) => {
               const last = index === steps.length - 1;
@@ -71,11 +79,14 @@ export function Hero({ signedIn }: HeroProps) {
                 >
                   {/* Lika bred som cirkeln, så att cirklarna ligger i linje med
                       knappen. Texten är bredare och centreras under cirkeln. */}
-                  <div className="flex w-12 shrink-0 flex-col items-center gap-2 2xl:w-14">
-                    <span className="flex size-12 items-center justify-center rounded-full border-2 border-nav-secondary bg-nav-hover 2xl:size-14">
-                      <Icon aria-hidden className="size-6 text-nav-secondary" />
+                  <div className="flex w-10 shrink-0 flex-col items-center gap-2 sm:w-12 2xl:w-14">
+                    <span className="flex size-10 items-center justify-center rounded-full border-2 border-nav-secondary bg-nav-hover sm:size-12 2xl:size-14">
+                      <Icon
+                        aria-hidden
+                        className="size-5 text-nav-secondary sm:size-6"
+                      />
                     </span>
-                    <span className="w-20 text-center text-xs leading-snug sm:w-24 2xl:w-28 2xl:text-sm">
+                    <span className="w-16 text-center text-[0.6875rem] leading-snug sm:w-24 sm:text-xs 2xl:w-28 2xl:text-sm">
                       {label}
                     </span>
                   </div>
@@ -83,7 +94,7 @@ export function Hero({ signedIn }: HeroProps) {
                   {!last && (
                     <div
                       aria-hidden
-                      className="flex h-12 flex-1 items-center px-2 2xl:h-14"
+                      className="flex h-10 flex-1 items-center px-1 sm:h-12 sm:px-2 2xl:h-14"
                     >
                       <span className="h-0.5 w-full rounded-full bg-nav-cta" />
                     </div>
