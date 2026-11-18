@@ -78,6 +78,30 @@ export async function getAccountExport(
           },
         },
       },
+      trainingPlan: {
+        select: {
+          dayCount: true,
+          dayTitles: true,
+          createdAt: true,
+          updatedAt: true,
+          exercises: {
+            select: {
+              day: true,
+              position: true,
+              name: true,
+              note: true,
+              kind: true,
+              sets: true,
+              reps: true,
+              repsMax: true,
+              durationSeconds: true,
+              durationMaxSeconds: true,
+              distanceMeters: true,
+              perSide: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -85,7 +109,7 @@ export async function getAccountExport(
     return null;
   }
 
-  const { sessions, mealPlan, foodDiary, ...account } = user;
+  const { sessions, mealPlan, foodDiary, trainingPlan, ...account } = user;
   return buildAccountExport(
     {
       user: account,
@@ -107,6 +131,7 @@ export async function getAccountExport(
           amount: entry.amount.toNumber(),
         })),
       },
+      trainingPlan,
     },
     exportedAt,
   );

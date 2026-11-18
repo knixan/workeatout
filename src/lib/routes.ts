@@ -53,6 +53,20 @@ export const ROUTES = {
   weightHealthArticle: "/artiklar/vikt-och-halsa",
 } as const;
 
+/** Flikarna på Min vecka, i adressen som `?flik=`. Kost är förvald. */
+export const WEEK_TABS = ["kost", "traning"] as const;
+export type WeekTab = (typeof WEEK_TABS)[number];
+
+/** Fliken från adressen. Okänd, saknad eller upprepad → kost. */
+export function parseWeekTab(value: string | string[] | undefined): WeekTab {
+  return value === "traning" ? "traning" : "kost";
+}
+
+/** Min vecka med en flik: "/vecka" (kost) eller "/vecka?flik=traning". */
+export function weekPath(tab: WeekTab = "kost"): string {
+  return tab === "kost" ? ROUTES.week : `${ROUTES.week}?flik=${tab}`;
+}
+
 /** Platsen i veckan som `?dag=2&plats=frukost`, eller ingenting. */
 function weekTargetQuery(target: WeekTarget | undefined): string {
   return target ? `dag=${target.day}&plats=${target.slot}` : "";

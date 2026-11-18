@@ -17,6 +17,11 @@ import {
   type FoodLogUnit,
 } from "@/lib/schemas/food-log";
 import { UNIT_LABELS, type Unit } from "@/lib/schemas/ingredient";
+import { formatTrainingExercise } from "@/lib/rules/training-plan";
+import {
+  TRAINING_EXERCISE_KIND_LABELS,
+  type TrainingExerciseValues,
+} from "@/lib/schemas/training-plan";
 import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import {
   MEAL_SLOTS,
@@ -26,7 +31,7 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 /** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
-export const ACCOUNT_EXPORT_VERSION = 3;
+export const ACCOUNT_EXPORT_VERSION = 4;
 
 /** Det servicen läser ur databasen. */
 export type AccountExportSource = {
@@ -82,6 +87,17 @@ export type AccountExportSource = {
       fatPerBase: number;
       createdAt: Date;
     }[];
+  } | null;
+  /** Träningsschemat (#73), eller null om användaren inte har lagt till något. */
+  trainingPlan: {
+    dayCount: number;
+    dayTitles: string[];
+    createdAt: Date;
+    updatedAt: Date;
+    exercises: (Omit<TrainingExerciseValues, "exerciseId"> & {
+      day: number;
+      position: number;
+    })[];
   } | null;
 };
 
@@ -140,6 +156,21 @@ export type AccountExport = {
       loggad: string;
     }[];
   } | null;
+  traningsschema: {
+    antalDagar: number;
+    skapad: string;
+    andrad: string;
+    dagar: {
+      dag: string;
+      rubrik: string | null;
+      moment: {
+        namn: string;
+        typ: string;
+        upplagg: string;
+        anteckning: string | null;
+      }[];
+    }[];
+  } | null;
 };
 
 /** Filens innehåll, med dagarna och måltiderna i samma ordning som i appen. */
@@ -147,7 +178,7 @@ export function buildAccountExport(
   source: AccountExportSource,
   exportedAt: Date,
 ): AccountExport {
-  const { user, sessions, mealPlan, foodDiary } = source;
+  const { user, sessions, mealPlan, foodDiary, trainingPlan } = source;
 
   return {
     tjanst: "Workeatout",
@@ -228,6 +259,27 @@ export function buildAccountExport(
             loggad: entry.createdAt.toISOString(),
           };
         }),
+    },
+    traningsschema: trainingPlan && {
+      antalDagar: trainingPlan.dayCount,
+      skapad: trainingPlan.createdAt.toISOString(),
+      andrad: trainingPlan.updatedAt.toISOString(),
+      dagar: Array.from({ length: trainingPlan.dayCount }, (_, index) => {
+        const day = index + 1;
+        return {
+          dag: dayLabel(day),
+          rubrik: trainingPlan.dayTitles[index] || null,
+          moment: trainingPlan.exercises
+            .filter((exercise) => exercise.day === day)
+            .sort((a, b) => a.position - b.position)
+            .map((exercise) => ({
+              namn: exercise.name,
+              typ: TRAINING_EXERCISE_KIND_LABELS[exercise.kind],
+              upplagg: formatTrainingExercise(exercise),
+              anteckning: exercise.note,
+            })),
+        };
+      }),
     },
   };
 }

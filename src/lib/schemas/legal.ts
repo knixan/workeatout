@@ -16,7 +16,7 @@ export const DATA_CONTROLLER = {
  * När texterna senast ändrades (ÅÅÅÅ-MM-DD). Ändras villkoren eller policyn på
  * ett sätt som spelar roll för medlemmarna – mejla dem innan det börjar gälla.
  */
-export const PRIVACY_UPDATED_AT = "2026-11-17";
+export const PRIVACY_UPDATED_AT = "2026-11-18";
 export const TERMS_UPDATED_AT = "2026-11-12";
 
 const dateFormat = new Intl.DateTimeFormat("sv-SE", {

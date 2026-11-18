@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DayCountPicker } from "@/components/week-plan/day-count-picker";
 import { StartOverButton } from "@/components/week-plan/start-over-button";
 import { WeekDayCard } from "@/components/week-plan/week-day";
+import { WeekTabs } from "@/components/week-plan/week-tabs";
 import { ROUTES } from "@/lib/routes";
 import { buildWeekDays } from "@/lib/rules/week-plan";
 import { PLAN_DAYS_DEFAULT, dayLabel } from "@/lib/schemas/meal-plan";
@@ -46,6 +47,8 @@ export function WeekOverview({ plan, diaryToday }: WeekOverviewProps) {
           {plan && <StartOverButton hasEntries={entries.length > 0} />}
         </div>
       </header>
+
+      <WeekTabs active="kost" />
 
       <DayCountPicker dayCount={dayCount} entries={entries} />
 

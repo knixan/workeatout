@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { TrainingOverview } from "@/components/training/training-overview";
 import { parseTrainingSelection } from "@/lib/schemas/training";
+import { countTrainingExercises } from "@/lib/services/training-plan";
+import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Träningsprogram – Workeatout",
@@ -16,5 +18,11 @@ export default async function TrainingPage({
   // Okänt värde = första formen och 3 dagar.
   const selected = parseTrainingSelection(await searchParams);
 
-  return <TrainingOverview selected={selected} />;
+  // Inloggad: Lägg i min vecka, och frågan innan ett schema med moment ersätts.
+  const session = await getSession();
+  const exerciseCount = session
+    ? await countTrainingExercises(session.user.id)
+    : null;
+
+  return <TrainingOverview selected={selected} exerciseCount={exerciseCount} />;
 }

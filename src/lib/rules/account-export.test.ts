@@ -21,6 +21,7 @@ function source(
     sessions: [],
     mealPlan: null,
     foodDiary: null,
+    trainingPlan: null,
     ...overrides,
   };
 }
@@ -31,7 +32,7 @@ describe("buildAccountExport", () => {
 
     expect(result).toEqual({
       tjanst: "Workeatout",
-      version: 3,
+      version: 4,
       exporterad: "2026-11-12T08:30:00.000Z",
       konto: {
         namn: "Anna Andersson",
@@ -43,6 +44,7 @@ describe("buildAccountExport", () => {
       veckomeny: null,
       inkopslistansVal: [],
       matdagbok: null,
+      traningsschema: null,
     });
   });
 
@@ -251,6 +253,97 @@ describe("buildAccountExport", () => {
       kolhydraterGramCa: 68,
       fettGramCa: 27,
       loggad: "2026-11-11T17:00:00.000Z",
+    });
+  });
+
+  it("tar med träningsschemat dag för dag, momenten i ordning med upplägget", () => {
+    const moment = {
+      note: null,
+      sets: null,
+      reps: null,
+      repsMax: null,
+      durationSeconds: null,
+      durationMaxSeconds: null,
+      distanceMeters: null,
+      perSide: false,
+    };
+    const result = buildAccountExport(
+      source({
+        trainingPlan: {
+          dayCount: 2,
+          dayTitles: ["Helkropp A"],
+          createdAt: new Date("2026-11-01T07:00:00Z"),
+          updatedAt: new Date("2026-11-02T07:00:00Z"),
+          exercises: [
+            {
+              ...moment,
+              day: 1,
+              position: 1,
+              name: "Plankan",
+              kind: "time",
+              sets: 3,
+              durationSeconds: 45,
+            },
+            {
+              ...moment,
+              day: 1,
+              position: 0,
+              name: "Knäböj",
+              kind: "reps",
+              sets: 3,
+              reps: 10,
+              note: "Lugnt tempo",
+            },
+            {
+              ...moment,
+              day: 2,
+              position: 0,
+              name: "Löpning",
+              kind: "distance",
+              distanceMeters: 5000,
+            },
+          ],
+        },
+      }),
+      exportedAt,
+    );
+
+    expect(result.traningsschema).toEqual({
+      antalDagar: 2,
+      skapad: "2026-11-01T07:00:00.000Z",
+      andrad: "2026-11-02T07:00:00.000Z",
+      dagar: [
+        {
+          dag: "Dag 1",
+          rubrik: "Helkropp A",
+          moment: [
+            {
+              namn: "Knäböj",
+              typ: "Set × reps",
+              upplagg: "3 × 10",
+              anteckning: "Lugnt tempo",
+            },
+            {
+              namn: "Plankan",
+              typ: "Tid",
+              upplagg: "3 × 45 s",
+              anteckning: null,
+            },
+          ],
+        },
+        {
+          dag: "Dag 2",
+          rubrik: null,
+          moment: [
+            {
+              namn: "Löpning",
+              typ: "Sträcka",
+              upplagg: "5 km",
+              anteckning: null,
+            },
+          ],
+        },
+      ],
     });
   });
 

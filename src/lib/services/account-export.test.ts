@@ -77,6 +77,17 @@ describe("getAccountExport", () => {
     expect(keys).toContain("kcalPerBase");
   });
 
+  it("tar med träningsschemat (GDPR: all användardata ska med)", async () => {
+    findUnique.mockResolvedValue(null);
+
+    await getAccountExport("anna-id", exportedAt);
+
+    const keys = selectedKeys(findUnique.mock.calls[0][0].select ?? {});
+    expect(keys).toContain("trainingPlan");
+    expect(keys).toContain("dayTitles");
+    expect(keys).toContain("durationSeconds");
+  });
+
   it("ger null när kontot inte finns", async () => {
     findUnique.mockResolvedValue(null);
 

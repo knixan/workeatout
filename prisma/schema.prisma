@@ -389,11 +389,78 @@ model FoodLogEntry {
   @@index([barcode])
 }
 
+// ─── Träningsschemat: användardata (#73) ─────────────────────────────────────
+//
+// Medlemmens eget schema på Min vecka, fliken Träning. Som veckomenyn: ett per
+// användare, Dag 1–7 utan datum, ingen historik. Ett färdigt program från
+// /traning kopieras in och går sedan att ändra. Gränser, etiketter och zod-
+// scheman finns i src/lib/schemas/training-plan.ts.
+
+/// Hur ett moment mäts. Bestämmer vilka fält som är ifyllda (CHECK i migreringen).
+enum TrainingExerciseKind {
+  /// Set × repetitioner: sets och reps (ev. repsMax).
+  reps
+  /// Tid: durationSeconds (ev. durationMaxSeconds och sets).
+  time
+  /// Sträcka: distanceMeters.
+  distance
+}
+
+model TrainingPlan {
+  id        String   @id @default(cuid())
+  /// Unik: ett schema per användare.
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Antal dagar i schemat, 1–7.
+  dayCount  Int      @default(3)
+  /// Dagarnas rubriker från ett färdigt program ("Helkropp A"), index 0 = Dag 1.
+  /// Tom lista = inga rubriker (eget schema).
+  dayTitles String[] @default([])
+
+  exercises TrainingPlanExercise[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Ett moment på en dag i schemat, t.ex. "Knäböj 3 × 10" eller "Padel 60 min".
+model TrainingPlanExercise {
+  id         String               @id @default(cuid())
+  planId     String
+  plan       TrainingPlan         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  /// Dag 1–7 i schemat. Högst schemats dayCount.
+  day        Int
+  /// Ordningen på dagen, lägst först.
+  position   Int
+  /// Namnet som det visas. Kopia, så att fritext och omdöpta övningar fungerar.
+  name       String
+  /// Övningens id i övningslistan (src/lib/schemas/exercises.ts), null vid fritext.
+  /// Ingen främmande nyckel, eftersom listan ligger i koden.
+  exerciseId String?
+  kind       TrainingExerciseKind
+
+  sets               Int?
+  reps               Int?
+  /// Övre gränsen i ett intervall: "10–12" har reps 10 och repsMax 12.
+  repsMax            Int?
+  durationSeconds    Int?
+  durationMaxSeconds Int?
+  distanceMeters     Int?
+  /// Repetitionerna eller tiden gäller per sida eller ben ("10/sida").
+  perSide            Boolean @default(false)
+  note               String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId, day, position])
+}
+
 // ─── Konton: better-auth ─────────────────────────────────────────────────────
 //
 // Genererat med `pnpm dlx auth@1.7 generate`. Ändra inte för hand – lägg nya
 // fält både här och i `user.additionalFields` i src/lib/auth.ts.
-// Undantag: relationsfält till appens egna tabeller (mealPlan, foodDiary). De finns bara
+// Undantag: relationsfält till appens egna tabeller (mealPlan, foodDiary, trainingPlan). De finns bara
 // i Prisma, inte som kolumner, och ska behållas om CLI:t körs igen.
 
 model User {
@@ -414,6 +481,7 @@ model User {
   accounts      Account[]
   mealPlan      MealPlan?
   foodDiary     FoodDiary?
+  trainingPlan  TrainingPlan?
 
   @@unique([email])
   @@map("user")

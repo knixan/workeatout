@@ -72,6 +72,24 @@ const PERSONAL_DATA = [
     ],
   },
   {
+    title: "Ditt träningsschema",
+    description:
+      "Hur många dagar du planerar träning för och vad du har lagt in på varje dag: namnet, hur det mäts (set och repetitioner, tid eller sträcka), upplägget och en anteckning om du skriver en. Lägger du ett färdigt program i veckan sparas också passens rubriker.",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "Det är själva tjänsten: ditt schema på Min vecka, som du kan ändra.",
+      },
+      { label: "Rättslig grund", value: CONTRACT },
+      {
+        label: "Hur länge",
+        value:
+          "Tills du ändrar eller tar bort ett moment, tömmer schemat, lägger ett annat program i veckan eller raderar kontot. Vi sparar inga gamla scheman.",
+      },
+    ],
+  },
+  {
     title: "Din matdagbok",
     description:
       "Om du startar matdagboken: när du gav ditt samtycke, ett eget dagsmål om du skriver in ett, och för varje sak du loggar vilken dag och måltid, vad det var, hur mycket, ungefär hur mycket kcal, protein, kolhydrater och fett det blev, och om det kom från veckomenyn, livsmedelsdatabasen, en streckkod eller om du skrev in det själv.",
@@ -154,7 +172,7 @@ const PROCESSORS = [
   {
     name: "Neon",
     role: "Databasen där allt ovan sparas.",
-    data: "Konto, veckomeny, portionsstorlek, inköpslistans val, matdagboken, inloggningar och räknarna mot inloggningsförsök.",
+    data: "Konto, veckomeny, portionsstorlek, inköpslistans val, träningsschemat, matdagboken, inloggningar och räknarna mot inloggningsförsök.",
     location: "Frankfurt, Tyskland (EU). Neon är ett amerikanskt företag.",
     transfer:
       "Datan lagras i EU. Om Neon behandlar den från USA gäller EU–US Data Privacy Framework.",
@@ -240,11 +258,11 @@ export function PrivacyPolicy() {
 
       <LegalSection id="admin" title="Vem kan se dina uppgifter?">
         <p>
-          Bara du ser din veckomeny, din portionsstorlek, din inköpslista och
-          din matdagbok. Den som administrerar Workeatout ser medlemmarnas namn,
-          e-postadress, när kontot skapades, om e-posten är bekräftad och
-          kontots roll – men inte menyer, portionsstorlekar, inköpslistor,
-          matdagböcker eller inloggningar.
+          Bara du ser din veckomeny, din portionsstorlek, din inköpslista, ditt
+          träningsschema och din matdagbok. Den som administrerar Workeatout ser
+          medlemmarnas namn, e-postadress, när kontot skapades, om e-posten är
+          bekräftad och kontots roll – men inte menyer, portionsstorlekar,
+          inköpslistor, träningsscheman, matdagböcker eller inloggningar.
         </p>
         <p>
           Vi skriver aldrig ut dina uppgifter i felloggar, och vi lämnar inte ut
@@ -329,8 +347,8 @@ export function PrivacyPolicy() {
             <strong>Radera kontot</strong> – på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Allt vi har sparat om
             dig raderas direkt: kontot, veckomenyn, portionsstorleken,
-            inköpslistans val, matdagboken och inloggningarna. Mejl som Resend
-            redan skickat ligger kvar hos dem i högst{" "}
+            inköpslistans val, träningsschemat, matdagboken och inloggningarna.
+            Mejl som Resend redan skickat ligger kvar hos dem i högst{" "}
             {RESEND_EMAIL_RETENTION_DAYS} dagar.
           </li>
           <li>
@@ -343,9 +361,9 @@ export function PrivacyPolicy() {
             dataportabilitet): välj <em>Ladda ner mina uppgifter</em> på{" "}
             <Link href={ROUTES.account}>Mitt konto</Link>. Du får en fil (JSON)
             med ditt konto, dina inloggningar, veckomenyn, portionsstorleken,
-            inköpslistans val och matdagboken, som går att läsa och flytta till
-            en annan tjänst. Lösenordet finns inte med, eftersom vi bara har det
-            hashat.
+            inköpslistans val, träningsschemat och matdagboken, som går att läsa
+            och flytta till en annan tjänst. Lösenordet finns inte med, eftersom
+            vi bara har det hashat.
           </li>
           <li>
             <strong>Ta tillbaka ditt samtycke</strong> till matdagboken – stäng

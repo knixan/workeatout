@@ -2,6 +2,7 @@ import { ArrowDown, CalendarDays, Dumbbell } from "lucide-react";
 import Image from "next/image";
 
 import { RecipeGuide as Guide } from "@/components/recipes/recipe-guide";
+import { AddProgramToWeekButton } from "@/components/training/add-program-to-week-button";
 import { TrainingBetaNotice } from "@/components/training/training-beta-notice";
 import { TrainingDayCard } from "@/components/training/training-day-card";
 import { TrainingFilter } from "@/components/training/training-filter";
@@ -19,10 +20,15 @@ import {
 
 type TrainingOverviewProps = {
   selected: TrainingSelection;
+  /** Inloggad: antal moment i träningsschemat (för Lägg i min vecka). null = utloggad. */
+  exerciseCount: number | null;
 };
 
 /** /traning: guiden, valet av form och dagar, programmets pass och fler guider (som v1). */
-export function TrainingOverview({ selected }: TrainingOverviewProps) {
+export function TrainingOverview({
+  selected,
+  exerciseCount,
+}: TrainingOverviewProps) {
   const { form, daysPerWeek } = selected;
   const program = findTrainingProgram(form, daysPerWeek);
   const formLabel = TRAINING_FORMS.find(({ id }) => id === form)?.label;
@@ -97,13 +103,20 @@ export function TrainingOverview({ selected }: TrainingOverviewProps) {
                     {TRAINING_WEEK_RHYTHMS[daysPerWeek]}
                   </span>
                 </p>
-                <a
-                  href="#pass"
-                  className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-heading text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none"
-                >
-                  Visa passen
-                  <ArrowDown aria-hidden className="size-4" />
-                </a>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+                  <AddProgramToWeekButton
+                    program={program}
+                    programName={`${formLabel}, ${daysPerWeek} dagar/vecka`}
+                    exerciseCount={exerciseCount}
+                  />
+                  <a
+                    href="#pass"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-heading text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none"
+                  >
+                    Visa passen
+                    <ArrowDown aria-hidden className="size-4" />
+                  </a>
+                </div>
               </div>
             </div>
 

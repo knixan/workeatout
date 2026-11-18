@@ -574,7 +574,7 @@ export const TRAINING_PROGRAMS: readonly TrainingProgram[] = [
           ex("Dead bug", "2 × 10/sida", "Bål."),
           ex("Sidoplanka", "2 × 20–30 sek/sida", "Bål."),
           ex("Pallof press", "2 × 12/sida", "Bålstabilitet."),
-          ex("Lätt rörlighet", "5 × min", "Höft, bröstrygg och fotleder."),
+          ex("Lätt rörlighet", "5 min", "Höft, bröstrygg och fotleder."),
         ],
         treadmill:
           "25–35 min gåband i prattempo eller 1 min raskt/2 min lugnt × 8",

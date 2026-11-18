@@ -4,9 +4,11 @@ import {
   adminMembersPath,
   diaryAddPath,
   diaryPath,
+  parseWeekTab,
   recipePath,
   recipesForMeal,
   ROUTES,
+  weekPath,
 } from "@/lib/routes";
 import { weekTargetSchema } from "@/lib/schemas/meal-plan";
 
@@ -81,5 +83,20 @@ describe("matdagbokens adresser", () => {
     ).toBe(
       "/dagbok/lagg-till?datum=2026-11-17&maltid=frukost&sok=mj%C3%B6lk+%26+fil",
     );
+  });
+});
+
+describe("Min veckas flikar", () => {
+  it("kost är förvald och syns inte i adressen", () => {
+    expect(weekPath()).toBe("/vecka");
+    expect(weekPath("kost")).toBe("/vecka");
+    expect(weekPath("traning")).toBe("/vecka?flik=traning");
+  });
+
+  it("okänd, saknad eller upprepad flik blir kost", () => {
+    expect(parseWeekTab("traning")).toBe("traning");
+    expect(parseWeekTab(undefined)).toBe("kost");
+    expect(parseWeekTab("gym")).toBe("kost");
+    expect(parseWeekTab(["traning", "traning"])).toBe("kost");
   });
 });
