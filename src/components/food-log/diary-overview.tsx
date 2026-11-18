@@ -114,6 +114,14 @@ export function DiaryOverview({
         </p>
       </section>
 
+      <Link
+        href={ROUTES.week}
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border-strong bg-card px-4 text-sm font-medium transition-colors hover:border-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <CalendarDays aria-hidden className="size-4" />
+        Logga från veckomenyn
+      </Link>
+
       <div className="flex flex-col gap-4">
         {day.meals.map(({ meal, entries, total }) => {
           const headingId = `maltid-${meal}`;
@@ -157,14 +165,6 @@ export function DiaryOverview({
           );
         })}
       </div>
-
-      <Link
-        href={ROUTES.week}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border-strong bg-card px-4 text-sm font-medium transition-colors hover:border-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <CalendarDays aria-hidden className="size-4" />
-        Logga från veckomenyn
-      </Link>
 
       <section className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground shadow-md sm:p-5">
         <h2 className="font-heading text-lg font-semibold">Eget dagsmål</h2>

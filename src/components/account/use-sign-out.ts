@@ -21,6 +21,9 @@ export function useSignOut() {
       notifyResult(result);
       if (result.ok) {
         router.replace(ROUTES.signIn);
+        // Samma som vid inloggningen: utan refresh() blir den inloggade
+        // navbaren kvar tills man laddar om sidan.
+        router.refresh();
       }
     });
   }

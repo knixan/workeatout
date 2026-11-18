@@ -40,6 +40,10 @@ export function SignInForm({ returnTo }: SignInFormProps) {
       notifyResult(result);
       if (result.ok) {
         router.replace(returnTo);
+        // Navbaren ligger i rotlayouten, som en vanlig navigering inte hämtar
+        // om. refresh() renderar om hela sidan med den nya sessionen, annars
+        // syns den utloggade navbaren tills man laddar om.
+        router.refresh();
       }
     });
   }
