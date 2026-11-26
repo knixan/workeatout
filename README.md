@@ -1,18 +1,20 @@
 # Workeatout
 
-Kost och träning i en app. Medlemmen väljer recept till sin meny för 1–7 dagar och får en sammanräknad inköpslista och en ungefärlig kcal-sammanställning per dag. En admin lägger till recept och ingredienser och ser medlemmarna. Träningsprogrammen är tills vidare hårdkodade från v1. Webben byggs som en PWA först.
+Kost och träning i en app. Medlemmen väljer recept till sin meny för 1–7 dagar och får en sammanräknad inköpslista och en ungefärlig kcal-sammanställning per dag. På Min vecka finns också ett eget träningsschema, och i matdagboken loggar medlemmen vad hen äter (från menyn, livsmedel eller streckkod). En admin lägger till recept och ingredienser och ser medlemmarna. De färdiga träningsprogrammen på `/traning` är tills vidare hårdkodade från v1. Webben byggs som en PWA först.
+
+> **Privat projekt.** Får användas i utbildningssyfte, se [Licens och användning](#licens-och-användning).
 
 Next.js 16 · React 19 · Prisma 7 (PostgreSQL/Neon) · better-auth 1.7 · shadcn (Base UI) / Tailwind v4 · zod 4 · Resend · UploadThing · Vitest
 
 ## Vad finns
 
-| Del     | Sidor                                                                       |
-| ------- | --------------------------------------------------------------------------- |
-| Publikt | Startsidan, `/recept` (filter, recept i dialog), `/traning`, `/artiklar/…`  |
-| Konto   | `/registrera`, `/logga-in`, e-postverifiering, glömt/återställ lösenord     |
-| Medlem  | `/vecka` (menyn), `/inkopslista`, `/konto` (namn, lösenord, radera konto)   |
-| Admin   | `/admin`: recept (skapa, ändra, avpublicera, bild), ingredienser, medlemmar |
-| Juridik | `/integritet`, `/villkor`                                                   |
+| Del     | Sidor                                                                                                                        |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Publikt | Startsidan, `/recept` (sök, filter, recept i dialog), `/traning` (program, Lägg i min vecka), `/artiklar/…`                  |
+| Konto   | `/registrera`, `/logga-in`, e-postverifiering, glömt/återställ lösenord                                                      |
+| Medlem  | `/vecka` (flikarna Kost och Träning), `/inkopslista`, `/dagbok` (matdagbok), `/konto` (namn, lösenord, export, radera konto) |
+| Admin   | `/admin`: recept (skapa, ändra, avpublicera, bild), ingredienser, medlemmar                                                  |
+| Juridik | `/integritet`, `/villkor`                                                                                                    |
 
 Inköpslistan räknas fram från menyn varje gång (en rad per ingrediens, grupperad per kategori). Det enda som sparas är medlemmens val: plockad, har hemma och egen mängd.
 
@@ -64,17 +66,17 @@ pnpm db:generate | db:migrate | db:deploy | db:seed | db:import-livsmedel | db:s
 ```
 
 - **Seed** (`prisma/seed.ts`, data i `prisma/seed-data/`) skapar bara recept och ingredienser som saknas och ändrar aldrig befintliga rader. `pnpm db:seed -- --dry-run` visar vad som skulle skapas. Den körs aldrig automatiskt. Mot produktion bara manuellt, med produktionens `DIRECT_URL`. När datan väl är inne ändras recept i admin, inte i seed-datan.
-- **Livsmedel** (`prisma/import-livsmedel.ts`) hämtar Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) till tabellen `Food`, som matdagbokens sökning använder. Livsmedlen hittas på Livsmedelsverkets nummer, så den går att köra igen när databasen uppdateras. `-- --dry-run` hämtar utan att spara. Körs aldrig automatiskt – mot produktion manuellt, med produktionens `DIRECT_URL`.
+- **Livsmedel** (`prisma/import-livsmedel.ts`) hämtar Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) till tabellen `Food`, som matdagbokens sökning använder. Livsmedlen hittas på Livsmedelsverkets nummer, så den går att köra igen när databasen uppdateras. `-- --dry-run` hämtar utan att spara. Körs aldrig automatiskt. Mot produktion bara manuellt, med produktionens `DIRECT_URL`.
 - **Migreringar i produktion:** `pnpm db:deploy` (`prisma migrate deploy`).
 
 ## Struktur
 
 ```
 src/app/              sidor (route groups: (public), (member), (admin))
-src/components/       alla komponenter, per område (recipes/, week-plan/, shopping-list/, admin/ …)
+src/components/       alla komponenter, per område (recipes/, week-plan/, training-plan/, food-log/, admin/ …)
 src/lib/services/     affärslogik mot databasen
 src/lib/actions/      server actions (session → zod → service → revalidate)
-src/lib/rules/        rena regler med tester (menyns dagar, inköpslista, kcal, behörighet)
+src/lib/rules/        rena regler med tester (menyns dagar, inköpslista, kcal, matdagbok, träningsschema, behörighet)
 src/lib/schemas/      zod-scheman, delas av formulär och server
 prisma/               schema, migreringar, seed och seed-data
 ```
@@ -99,3 +101,9 @@ Skills i `.claude/skills/` som körs med `/namn` i Claude Code:
 | `/kanban`             | Visar tavlan, föreslår nästa kort, flyttar och skapar kort.                                                                                                          |
 
 Granskarna till `/granska-mot-planen` ligger i `.claude/agents/`. `/quiz` och lärloggen är privata (gitignore).
+
+## Licens och användning
+
+Workeatout är ett privat projekt. Koden får läsas, kopieras och ändras i utbildningssyfte, till exempel i en kurs, på en skola eller för att lära sig själv. Annan användning, som att driva appen som en egen tjänst eller använda koden kommersiellt, kräver tillstånd från upphovspersonen.
+
+Livsmedelsdatan kommer från Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) och följer den licensen.
