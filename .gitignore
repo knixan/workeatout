@@ -49,4 +49,5 @@ next-env.d.ts
 # Privat lärande (AGENTS.md § Lärande): lärlogg och /quiz-skill
 .claude/larande/
 .claude/skills/quiz/
+.agents/skills/quiz/
 .claude/settings.local.json

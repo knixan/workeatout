@@ -112,6 +112,14 @@ Versionerna är nyare än det du lärt dig. Slå upp i dokumentationen innan du 
 | Base UI Toast | 1       | https://base-ui.com/react/components/toast.md (shadcn: https://ui.shadcn.com/docs/components/base/toast)                                                                        |
 | Vercel        | –       | https://vercel.com/docs/llms.txt                                                                                                                                                |
 
+## Claude Code och Codex
+
+- Båda läser den här filen. Claude Code läser in den via `CLAUDE.md` och använder skills, agenter och hookar under `.claude/`.
+- Codex använder skills i `.agents/skills/`, granskarna i `.codex/agents/` och hookarna i `.codex/hooks.json`. Anropa skills med `$namn` i Codex och `/namn` i Claude Code.
+- Starta `arbetsflode` för uppgifter som ändrar appen. `granska-mot-planen` startas uttryckligen av användaren och kör de namngivna granskarna enligt skillen.
+- I en betrodd Codex-session, granska och godkänn projektets hookar via `/hooks` i CLI eller klientens hookinställningar där de finns. Då spärras shellkommandon för commit och push och filer format- och lintkontrolleras efter `apply_patch`. Kör Prettier och ESLint på berörda filer vid ändringar via shell eller när hooken är inaktiv.
+- Båda klienterna använder den privata lärloggen i `.claude/larande/logg.md`.
+
 ## Kommandon
 
 ```bash
@@ -134,7 +142,7 @@ pnpm db:studio
 
 ## Klart betyder
 
-1. `pnpm format:check`, `pnpm typecheck`, `pnpm lint` och `pnpm test` går igenom. Filer du ändrar formateras och lintas automatiskt av hooken – kör `pnpm format` om du skapat filer på annat sätt. Kör `pnpm build` vid ändringar i konfig, beroenden eller routes.
+1. `pnpm format:check`, `pnpm typecheck`, `pnpm lint` och `pnpm test` går igenom. Följ kontrollerna för respektive klient ovan. Formatera berörda filer med Prettier där hooken inte körts. Kör `pnpm build` vid ändringar i konfig, beroenden eller routes.
 2. Nya eller ändrade regler (inköpslista, menyns dagar, enheter, kcal, validering, behörighet) har tester i `src/lib/**/*.test.ts`.
 3. Ändringar i UI: säg tydligt vad du **inte** har kunnat testa (t.ex. inloggade sidor, PWA installerad på telefon).
 4. Kanban är uppdaterad (se nedan).
@@ -159,7 +167,7 @@ Användaren vill fräscha upp och fördjupa sina kunskaper medan hen bygger – 
 - **Avslöja inte svaren.** Vänta på användarens svar, rätta kort (rätt/delvis/fel + det viktigaste i 2–4 meningar). Säger hen "vet inte": ledtråd först.
 - **Logga** varje block i `.claude/larande/logg.md` (privat, gitignore) i samma format som de som redan finns, och uppdatera status när användaren har svarat (`ny` → `rätt`/`delvis`/`fel` + datum). Frågor med `fel` tas upp igen i ett senare block eller i `/quiz`.
 - **Nivå:** användaren kan bygga projekt och förstår helheten, men har skrivit lite kod själv på sistone. Svarar hen lätt rätt – gå djupare (avvägningar, alternativ). Svarar hen fel – enklare och mer konkret.
-- Användaren styr: "hoppa över" hoppar över ett block, "pausa lärandet" stänger av blocken tills hen säger till, "mer om det här" ger en fördjupning. `/quiz` ger 5 repetitionsfrågor ur loggen (`.claude/skills/quiz`, privat).
+- Användaren styr: "hoppa över" hoppar över ett block, "pausa lärandet" stänger av blocken tills hen säger till, "mer om det här" ger en fördjupning. `/quiz` i Claude Code och `$quiz` i Codex ger 5 repetitionsfrågor ur loggen. Båda versionerna är privata.
 
 ## Git
 
@@ -189,7 +197,7 @@ GitHub Project 19 (`knixan`, "Workeatout"), vyn _Kanban_: https://github.com/use
 - **Commit-meddelandet** nämner issuen: `Closes #<nr>` om kortet är klart, annars `Del av #<nr>`. När användaren pushar till `main` stänger GitHub issuen och projektet flyttar kortet till _Done_ (workflow "Item closed").
 - Skriv issuens body i en fil och använd `--body-file` (långa heredocs i bash går sönder).
 - Flytta inte kort, skapa inte kort och stäng inte issues utan att användaren har bett om kanban-uppdatering eller att det ingår i uppgiften. Säg vilka kort du har ändrat.
-- `/kanban` (`.claude/skills/kanban`) visar tavlan och hjälper till att flytta och skapa kort.
+- `/kanban` i Claude Code och `$kanban` i Codex visar tavlan och hjälper till att flytta och skapa kort.
 
 | Vad         | ID                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------- |
