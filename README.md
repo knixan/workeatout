@@ -31,15 +31,15 @@ pnpm dev                # http://localhost:3000
 
 ## Miljövariabler
 
-| Variabel             | Vad                                                                          |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `DATABASE_URL`       | Neon, pooled-anslutning (`-pooler` i värdnamnet), används av appen           |
-| `DIRECT_URL`         | Neon, direkt anslutning, används av Prisma CLI (migreringar och seed)        |
-| `BETTER_AUTH_SECRET` | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö |
-| `BETTER_AUTH_URL`    | better-auth: appens adress, t.ex. `http://localhost:3000`                    |
-| `RESEND_API_KEY`     | Resend: API-nyckel med bara "Sending access" för domänen                     |
-| `EMAIL_FROM`         | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                        |
-| `UPLOADTHING_TOKEN`  | UploadThing (receptbilder): token från dashboarden under API Keys            |
+| Variabel             | Vad                                                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | Neon, pooled-anslutning (`-pooler` i värdnamnet), används av appen                                                                                               |
+| `DIRECT_URL`         | Neon, direkt anslutning, används av Prisma CLI (migreringar och seed)                                                                                            |
+| `BETTER_AUTH_SECRET` | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö                                                                                     |
+| `BETTER_AUTH_URL`    | better-auth: appens adress, `http://localhost:3000` lokalt och `https://www.workeatout.se` i produktion. SEO använder alltid `SITE_URL` i `src/lib/rules/seo.ts` |
+| `RESEND_API_KEY`     | Resend: API-nyckel med bara "Sending access" för domänen                                                                                                         |
+| `EMAIL_FROM`         | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                                                                                                            |
+| `UPLOADTHING_TOKEN`  | UploadThing (receptbilder): token från dashboarden under API Keys                                                                                                |
 
 Nya variabler läggs till här, i `.env.example`, i `src/lib/env.ts` och som platshållare i `.github/workflows/ci.yml`.
 

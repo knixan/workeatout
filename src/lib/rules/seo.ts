@@ -42,7 +42,15 @@ export const SITEMAP_PATHS = [
   { path: ROUTES.terms, priority: 0.2, changeFrequency: "yearly" },
 ] as const;
 
-/** Sökvägen som absolut adress: "/recept" → "https://workeatout.se/recept". */
+/**
+ * Sajtens riktiga adress, den sökmotorerna ska visa: canonical, sitemap,
+ * robots, Open Graph och receptens strukturerade data. Ett fast värde i
+ * stället för BETTER_AUTH_URL, så att vercel.app-adressen och förhands-
+ * visningarna pekar hit och inte på sig själva.
+ */
+export const SITE_URL = "https://www.workeatout.se";
+
+/** Sökvägen som absolut adress: "/recept" → "https://www.workeatout.se/recept". */
 export function absoluteUrl(path: string, baseUrl: string): string {
   return new URL(path, baseUrl).toString();
 }

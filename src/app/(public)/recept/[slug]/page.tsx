@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 
 import { RecipeDetailPage } from "@/components/recipes/recipe-detail-page";
 import { RecipeJsonLd } from "@/components/recipes/recipe-json-ld";
-import { env } from "@/lib/env";
 import { recipePath } from "@/lib/routes";
-import { absoluteUrl, recipeDescription } from "@/lib/rules/seo";
+import { absoluteUrl, recipeDescription, SITE_URL } from "@/lib/rules/seo";
 import { weekTargetSchema } from "@/lib/schemas/meal-plan";
 import { PortionLevel } from "@/lib/schemas/portion";
 import { getPortionLevelFor } from "@/lib/services/portion";
@@ -74,7 +73,7 @@ export default async function RecipePage({
     <>
       <RecipeJsonLd
         recipe={standardRecipe}
-        url={absoluteUrl(recipePath(recipe.slug), env.BETTER_AUTH_URL)}
+        url={absoluteUrl(recipePath(recipe.slug), SITE_URL)}
       />
       <RecipeDetailPage
         recipe={recipe}

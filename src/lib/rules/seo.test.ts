@@ -7,6 +7,7 @@ import {
   recipeDescription,
   recipeJsonLd,
   serializeJsonLd,
+  SITE_URL,
   type RecipeForSeo,
 } from "@/lib/rules/seo";
 
@@ -35,6 +36,15 @@ describe("isoDuration", () => {
 
   it("stoppar en ogiltig tid", () => {
     expect(() => isoDuration(0)).toThrow(RangeError);
+  });
+});
+
+describe("SITE_URL", () => {
+  it("är den riktiga domänen, med https och www", () => {
+    expect(SITE_URL).toBe("https://www.workeatout.se");
+    expect(absoluteUrl("/recept/kanelgrot", SITE_URL)).toBe(
+      "https://www.workeatout.se/recept/kanelgrot",
+    );
   });
 });
 

@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
-import { env } from "@/lib/env";
 import { recipePath, trainingForForm } from "@/lib/routes";
-import { absoluteUrl, SITEMAP_PATHS } from "@/lib/rules/seo";
+import { absoluteUrl, SITE_URL, SITEMAP_PATHS } from "@/lib/rules/seo";
 import { TRAINING_FORM_IDS } from "@/lib/schemas/training";
 import { listPublishedRecipeSlugs } from "@/lib/services/recipes";
 
@@ -13,7 +12,7 @@ import { listPublishedRecipeSlugs } from "@/lib/services/recipes";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const recipes = await listPublishedRecipeSlugs();
-  const url = (path: string) => absoluteUrl(path, env.BETTER_AUTH_URL);
+  const url = (path: string) => absoluteUrl(path, SITE_URL);
 
   return [
     ...SITEMAP_PATHS.map(({ path, priority, changeFrequency }) => ({

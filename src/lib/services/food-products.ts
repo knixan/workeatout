@@ -1,6 +1,5 @@
 import "server-only";
 
-import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import {
   openFoodFactsUrl,
@@ -8,6 +7,7 @@ import {
   parseOpenFoodFactsProduct,
   type OpenFoodFactsProduct,
 } from "@/lib/rules/open-food-facts";
+import { SITE_URL } from "@/lib/rules/seo";
 
 // Varor med streckkod (#60). Slås upp i Open Food Facts från servern och sparas
 // i FoodProduct (gemensamt innehåll), så att samma kod inte slås upp igen.
@@ -96,7 +96,7 @@ async function fetchFromOpenFoodFacts(
   const response = await fetch(openFoodFactsUrl(barcode), {
     headers: {
       accept: "application/json",
-      "user-agent": openFoodFactsUserAgent(env.BETTER_AUTH_URL),
+      "user-agent": openFoodFactsUserAgent(SITE_URL),
     },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",

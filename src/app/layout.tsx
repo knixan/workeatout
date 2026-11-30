@@ -4,8 +4,8 @@ import "./globals.css";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import { env } from "@/lib/env";
 import { Toaster } from "@/components/ui/toast";
+import { SITE_URL } from "@/lib/rules/seo";
 import { cn } from "@/lib/utils";
 
 // Typsnitt som v1: Inter för text, Poppins för rubriker (font-heading).
@@ -23,8 +23,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  // Gör relativa adresser (t.ex. Open Graph-bilden) till absoluta.
-  metadataBase: new URL(env.BETTER_AUTH_URL),
+  // Gör relativa adresser (canonical, Open Graph-bilden) till absoluta, mot
+  // den riktiga domänen även när sidan visas på vercel.app.
+  metadataBase: new URL(SITE_URL),
   title: "Workeatout",
   description: "Träning och kost – veckomeny och inköpslista.",
 };
