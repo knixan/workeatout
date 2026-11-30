@@ -69,8 +69,7 @@ export function MealsSection() {
                     alt={image.alt}
                     fill
                     sizes="(min-width: 1024px) 270px, (min-width: 420px) 50vw, 100vw"
-                    // Förstorad lite: bilderna har rundade hörn och en kant.
-                    className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="flex flex-1 flex-col items-start gap-3 p-4 sm:p-5">
