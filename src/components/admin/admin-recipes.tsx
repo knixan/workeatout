@@ -7,6 +7,7 @@ import { AdminRecipeFilterForm } from "@/components/admin/admin-recipe-filter";
 import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES, adminRecipePath } from "@/lib/routes";
+import { skipImageOptimization } from "@/lib/rules/upload";
 import { MEAL_LABELS, type AdminRecipeFilter } from "@/lib/schemas/recipe";
 import type { AdminRecipe } from "@/lib/services/admin-recipes";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,7 @@ export function AdminRecipes({ recipes, filter }: AdminRecipesProps) {
 
 function RecipeRow({ recipe }: { recipe: AdminRecipe }) {
   const { id, title, meal, published, imageUrl } = recipe;
+  const imageSrc = recipeImageSrc({ imageUrl, meal });
 
   return (
     <li>
@@ -76,9 +78,10 @@ function RecipeRow({ recipe }: { recipe: AdminRecipe }) {
       >
         <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface-3">
           <Image
-            src={recipeImageSrc({ imageUrl, meal })}
+            src={imageSrc}
             alt=""
             fill
+            unoptimized={skipImageOptimization(imageSrc)}
             sizes="64px"
             className="object-cover"
           />

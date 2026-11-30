@@ -8,7 +8,11 @@ import { MEAL_IMAGES } from "@/components/recipes/meal-images";
 import { Button } from "@/components/ui/button";
 import { discardRecipeImage } from "@/lib/actions/admin-recipe-images";
 import { notifyError } from "@/lib/notify";
-import { checkRecipeImageFile, uploadErrorMessage } from "@/lib/rules/upload";
+import {
+  checkRecipeImageFile,
+  skipImageOptimization,
+  uploadErrorMessage,
+} from "@/lib/rules/upload";
 import type { Meal } from "@/lib/schemas/recipe";
 import { RECIPE_IMAGE_HINT, RECIPE_IMAGE_TYPES } from "@/lib/schemas/upload";
 import { useUploadThing } from "@/lib/uploadthing-client";
@@ -112,6 +116,7 @@ export function RecipeImageField({
             src={preview}
             alt=""
             fill
+            unoptimized={skipImageOptimization(preview)}
             sizes="(min-width: 768px) 448px, 100vw"
             className="object-cover"
           />

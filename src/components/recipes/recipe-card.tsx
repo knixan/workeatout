@@ -4,6 +4,7 @@ import Link from "next/link";
 import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { RecipeTags } from "@/components/recipes/recipe-tags";
 import { recipePath } from "@/lib/routes";
+import { skipImageOptimization } from "@/lib/rules/upload";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { RecipeSummary } from "@/lib/services/recipes";
 
@@ -18,6 +19,8 @@ type RecipeCardProps = {
  * men adressen blir /recept/<slug> – så att receptet går att dela.
  */
 export function RecipeCard({ recipe, target }: RecipeCardProps) {
+  const imageSrc = recipeImageSrc(recipe);
+
   return (
     <Link
       href={recipePath(recipe.slug, target)}
@@ -29,10 +32,11 @@ export function RecipeCard({ recipe, target }: RecipeCardProps) {
     >
       <div className="relative w-28 shrink-0 overflow-hidden sm:aspect-4/3 sm:w-full">
         <Image
-          src={recipeImageSrc(recipe)}
+          src={imageSrc}
           // Bilden illustrerar titeln, som står bredvid – ingen alt-text behövs.
           alt=""
           fill
+          unoptimized={skipImageOptimization(imageSrc)}
           sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 112px"
           // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
           className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"

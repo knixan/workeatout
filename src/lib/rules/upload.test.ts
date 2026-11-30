@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkRecipeImageFile,
   isUploadThingFileUrl,
+  skipImageOptimization,
   uploadErrorMessage,
 } from "@/lib/rules/upload";
 import {
@@ -52,6 +53,28 @@ describe("isUploadThingFileUrl", () => {
       "inte en url",
     ]) {
       expect(isUploadThingFileUrl(url, KEY), url).toBe(false);
+    }
+  });
+});
+
+describe("skipImageOptimization", () => {
+  it("hoppar över optimeringen för UploadThing-bilder", () => {
+    expect(skipImageOptimization(`https://p34p6uvph5.ufs.sh/f/${KEY}`)).toBe(
+      true,
+    );
+  });
+
+  it("optimerar bilderna i public/", () => {
+    expect(skipImageOptimization("/maltider/frukost.webp")).toBe(false);
+  });
+
+  it("optimerar andra värdar och http", () => {
+    for (const url of [
+      `https://ufs.sh/f/${KEY}`,
+      `https://abc.ufs.sh.evil.com/f/${KEY}`,
+      `http://abc.ufs.sh/f/${KEY}`,
+    ]) {
+      expect(skipImageOptimization(url), url).toBe(false);
     }
   });
 });

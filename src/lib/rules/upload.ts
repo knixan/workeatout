@@ -31,6 +31,25 @@ export function isUploadThingFileUrl(url: string, key: string): boolean {
 }
 
 /**
+ * Ska next/image hoppa över Vercels bildoptimering? Ja för UploadThing-bilder:
+ * de ligger redan på UploadThings CDN, och Vercels gratiskvot räknar varje
+ * bild en gång per bredd. När kvoten är slut svarar Vercel 402 och bilden
+ * blir trasig. Bilderna i public/ optimeras som vanligt.
+ */
+export function skipImageOptimization(src: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(src);
+  } catch {
+    // Relativ sökväg (/maltider/…) – en bild i public/.
+    return false;
+  }
+  return (
+    parsed.protocol === "https:" && /^[a-z0-9]+\.ufs\.sh$/.test(parsed.hostname)
+  );
+}
+
+/**
  * Kontroll i klienten innan filen skickas, så att admin får ett begripligt
  * fel direkt. Servern (FileRoutern) kontrollerar samma sak igen.
  * Ger ett felmeddelande, eller null om filen går att ladda upp.

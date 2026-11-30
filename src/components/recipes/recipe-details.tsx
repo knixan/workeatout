@@ -8,6 +8,7 @@ import {
 import { NutritionFacts } from "@/components/recipes/nutrition-facts";
 import { RecipeTags } from "@/components/recipes/recipe-tags";
 import { formatIngredientLine } from "@/lib/rules/recipe-format";
+import { skipImageOptimization } from "@/lib/rules/upload";
 import { ROUTES } from "@/lib/routes";
 import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import type { RecipeDetail } from "@/lib/services/recipes";
@@ -42,6 +43,7 @@ export function RecipeDetails({
             src={recipe.imageUrl}
             alt=""
             fill
+            unoptimized={skipImageOptimization(recipe.imageUrl)}
             sizes="(min-width: 640px) 640px, 100vw"
             className="object-cover"
           />

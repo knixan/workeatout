@@ -6,6 +6,7 @@ import { recipeImageSrc } from "@/components/recipes/meal-images";
 import { LogMenuDialog } from "@/components/week-plan/log-menu-dialog";
 import { RemoveEntryButton } from "@/components/week-plan/remove-entry-button";
 import { recipePath, recipesForMeal } from "@/lib/routes";
+import { skipImageOptimization } from "@/lib/rules/upload";
 import type { WeekDay } from "@/lib/rules/week-plan";
 import { cn } from "@/lib/utils";
 import {
@@ -96,6 +97,7 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
           }
 
           const { recipe } = entry;
+          const imageSrc = recipeImageSrc(recipe);
           return (
             <li
               key={slot}
@@ -112,9 +114,10 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
                 )}
               >
                 <Image
-                  src={recipeImageSrc(recipe)}
+                  src={imageSrc}
                   alt=""
                   fill
+                  unoptimized={skipImageOptimization(imageSrc)}
                   sizes="56px"
                   // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
                   className="scale-105 object-cover"
