@@ -1,11 +1,8 @@
-import { Camera, ChevronDown, Sparkles } from "lucide-react";
-
-import { DATA_CONTROLLER } from "@/lib/schemas/legal";
+import { ChevronDown } from "lucide-react";
 
 /**
- * Överst på /recept, före guiderna: appen är i beta och bilderna är
- * AI-genererade. Hopfälld från början, texten fälls ut med rubriken.
- * Tas bort när appen är klar och riktiga foton finns.
+ * Överst på /recept, före guiderna: appen är i beta. Hopfälld från början,
+ * texten fälls ut med rubriken. Tas bort när appen är klar.
  */
 export function BetaNotice() {
   return (
@@ -30,29 +27,6 @@ export function BetaNotice() {
           <p className="text-muted-foreground">
             Appen går att använda fullt ut, men vi bygger vidare på den. Saker
             kan ändras och det kan finnas fel.
-          </p>
-          <p className="mt-3 flex items-start gap-2 font-bold text-highlight">
-            <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Bilderna är AI-genererade tolkningar av recepten och visar ungefär
-              hur rätten kan se ut. Riktiga foton kommer längre fram.
-            </span>
-          </p>
-          <p className="mt-3 flex items-start gap-2 italic">
-            <Camera
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-secondary"
-            />
-            <span>
-              Vill du dela med dig av foton på måltiderna? Skicka en bild till{" "}
-              <a
-                href={`mailto:${DATA_CONTROLLER.email}?subject=${encodeURIComponent("Foto på måltid")}`}
-                className="underline underline-offset-4 hover:text-primary"
-              >
-                {DATA_CONTROLLER.email}
-              </a>
-              . Vi kan redigera bilden i Photoshop.
-            </span>
           </p>
         </div>
       </details>
