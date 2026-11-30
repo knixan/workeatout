@@ -69,6 +69,20 @@ Mappar som inte finns än skapas när första filen behövs, enligt strukturen o
   - Kontrast (beslut #19): vit text på `secondary` (5,5:1) och `highlight` (5,3:1) klarar WCAG AA, och båda går att använda som textfärg på `background` och `card` (minst 4,9:1) – men inte rosa som liten text på `surface-3`/`surface-4` (4,48:1, precis under kravet). På de mörka ytorna (`bg-nav`): `text-nav-highlight`, `text-nav-secondary`, `border-nav-secondary` – vanliga `secondary` ger bara 3:1 där. Räkna kontrasten när du byter färger.
 - **Mobil först.** Appen används i telefonen (inte minst inköpslistan i affären). Bygg för smal skärm först, med stora tryckytor.
 
+## Receptbilder
+
+När receptbilder ska skapas eller ersättas gäller följande. Generera inga bilder enbart från receptets namn: läs först hela receptet – namn, ingredienser, mängder, portionsantal och tillagningsinstruktioner. Recepten avser en portion om inget annat uttryckligen anges.
+
+- **Rätt maträtt:** Varje bild ska vara unik för receptet och visa exakt en realistisk portion. Anpassa den synliga mängden efter receptets mängder och skillnaden mellan rå och tillagad vikt. Visa rätt slags kött, fisk, grönsaker och kolhydratkälla. Lägg inte till sås, garnering, kryddor, tillbehör eller andra livsmedel som saknas i receptet, och duplicera inte ingredienser.
+- **Fotografisk stil:** Professionell, fotorealistisk matfotografering med modern skandinavisk matstyling. Använd mjukt naturligt dagsljus från ett närliggande fönster, naturlig vitbalans och färgåtergivning, hög detaljrikedom, realistiska texturer och naturliga skuggor. Maten ska se nylagad, fräsch och aptitlig ut. Använd matta keramiktallrikar eller skålar i neutrala färger på en ljus beige, ljusgrå eller naturlig träyta. Fotografera i cirka 45 graders vinkel eller ovanifrån när det passar maträtten. Uppläggningen ska kännas naturlig och avslappnad, som ett riktigt systemkamerafoto av en professionell matfotograf – inte som en AI-illustration.
+- **Undvik:** Övermättade eller orangefärgade bilder, överdriven HDR, plastiga eller onaturligt glansiga råvaror, artificiell oskärpa, extrema närbilder, överstora portioner, felaktiga eller duplicerade ingredienser, deformerade eller svävande föremål, text, logotyper, vattenstämplar och kollage. Återanvänd aldrig samma bild till flera recept och skala inte upp en gammal lågupplöst bild som ersättning för en ny.
+- **Komposition:** Bildförhållandet ska vara 4:3 med målet minst 1600 × 1200 pixlar. Hela maträtten ska synas med cirka 10–15 procent luft runt tallriken. Centrera motivet så att det fungerar i både receptkort och detaljvy utan att viktig mat beskärs. Bilden får inte sträckas.
+- **Format:** Leverera en optimerad WebP med hög visuell kvalitet och rimlig filstorlek. Säkerställ att appens responsiva bildhantering fungerar på mobil, surfplatta och dator.
+- **Verktyg:** Använd en riktig bildgenereringsmodell som kan skapa högkvalitativa fotorealistiska rasterbilder. Använd inte SVG, CSS, canvas eller programmatiskt ritade illustrationer för att efterlikna matfotografi. Om bildgenerering inte är tillgänglig ska användaren informeras innan arbetet fortsätter.
+- **Godkännandegrind:** Börja alltid med fyra separat genererade provbilder: en frukost, ett mellanmål, en lunch/middag och en kvällsmat. Be användaren godkänna bildstilen innan fler receptbilder genereras.
+- **Kvalitetskontroll:** Kontrollera varje genererad bild mot receptets faktiska ingredienser, mängder, tillagning och portionsstorlek. Regenerera bilder med synliga sakfel i stället för att godkänna dem. Koppla först en godkänd bild till rätt recept-id. Ändra aldrig receptets ingredienser, näringsvärden, funktionalitet eller appens design som en del av bildbytet.
+- **Ersättning:** Radera inte den gamla bilden förrän den nya bilden är godkänd, sparad och korrekt kopplad till receptet. Ta därefter bort den gamla bilden och eventuell extern bildfil när du har verifierat att inget recept längre refererar till den.
+
 ## Domänregler
 
 - **Servern har sista ordet.** Klientvalidering går att kringgå. Varje skrivning validerar med zod på servern.
