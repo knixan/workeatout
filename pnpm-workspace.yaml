@@ -21,3 +21,9 @@ overrides:
   "uploadthing>effect": ^3.22.4
   "@uploadthing/shared>effect": ^3.22.4
   "uploadthing>@effect/platform": ^0.97.3
+  # Säkerhetsfix: cross-spawn < 7.1.1 har command/argument injection på Windows
+  # (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh och GHSA-w3gc-668g-rf8f
+  # high). Kommer via @vercel/functions › @vercel/oidc › @vercel/cli-exec › execa
+  # och via eslint. Ta bort när de själva kräver cross-spawn ≥ 7.1.1
+  # (kolla med `pnpm why cross-spawn`).
+  "cross-spawn@<7.1.1": ^7.1.2
