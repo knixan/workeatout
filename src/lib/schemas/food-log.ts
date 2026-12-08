@@ -280,7 +280,7 @@ export const logCustomFoodSchema = z
     }
   });
 
-/** Högst så många rader från ett foto. Samma som FOOD_PHOTO_ITEMS_MAX. */
+/** Högst så många rader från ett foto (#61). Gäller också Geminis svar. */
 export const AI_FOOD_ROWS_MAX = 10;
 
 /**

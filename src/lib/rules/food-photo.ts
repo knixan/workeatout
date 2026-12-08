@@ -6,14 +6,20 @@
 // typer och gränser, och användaren ser och ändrar raderna innan något sparas.
 import { z } from "zod";
 
+import {
+  AI_FOOD_ROWS_MAX,
+  FOOD_LOG_NAME_MAX,
+  GRAMS_MAX,
+  KCAL_PER_PORTION_MAX,
+  MACRO_PER_BASE_MAX,
+} from "@/lib/schemas/food-log";
+
 /** Högst så här många rader från ett foto. */
-export const FOOD_PHOTO_ITEMS_MAX = 10;
-/** Namnet på en rad, samma gräns som en egen post (FOOD_LOG_NAME_MAX). */
-const NAME_MAX = 120;
-/** Gram på en rad, samma gräns som en egen post (GRAMS_MAX). */
-const GRAMS_MAX = 5000;
-/** Kcal per 100 g. Rent fett är ca 900. */
-const KCAL_PER_100_G_MAX = 1000;
+export const FOOD_PHOTO_ITEMS_MAX = AI_FOOD_ROWS_MAX;
+// Samma gränser som när raderna loggas – en gräns finns bara på ett ställe.
+const NAME_MAX = FOOD_LOG_NAME_MAX;
+const KCAL_MAX = KCAL_PER_PORTION_MAX;
+const MACRO_MAX = MACRO_PER_BASE_MAX;
 
 export const FOOD_PHOTO_CONFIDENCE = ["lag", "medel", "hog"] as const;
 export type FoodPhotoConfidence = (typeof FOOD_PHOTO_CONFIDENCE)[number];
@@ -64,19 +70,18 @@ export const FOOD_PHOTO_RESPONSE_JSON_SCHEMA = {
   required: ["items", "confidence"],
 } as const;
 
-const itemSchema = z
-  .object({
-    name: z.string().trim().min(1).max(NAME_MAX),
-    grams: z.number().positive().max(GRAMS_MAX),
-    kcal: z.number().min(0),
-    protein: z.number().min(0),
-    carbs: z.number().min(0),
-    fat: z.number().min(0),
-  })
-  // Orimliga värden: mer än 1 000 kcal per 100 g, eller mer protein,
-  // kolhydrater och fett än vad raden väger.
-  .refine((item) => item.kcal <= (item.grams * KCAL_PER_100_G_MAX) / 100)
-  .refine((item) => item.protein + item.carbs + item.fat <= item.grams);
+// Bara det som inte kan vara rätt stoppar hela svaret (fel typ, negativt,
+// orimligt stora tal). En rad som är orimlig i förhållande till sin vikt
+// (t.ex. 10 g och 500 kcal) får komma fram: användaren ser och rättar den,
+// och logAiFoodsSchema stoppar den om den sparas som den är.
+const itemSchema = z.object({
+  name: z.string().trim().min(1).max(NAME_MAX),
+  grams: z.number().positive().max(GRAMS_MAX),
+  kcal: z.number().min(0).max(KCAL_MAX),
+  protein: z.number().min(0).max(MACRO_MAX),
+  carbs: z.number().min(0).max(MACRO_MAX),
+  fat: z.number().min(0).max(MACRO_MAX),
+});
 
 /** Geminis svar, kontrollerat. */
 export const foodPhotoResponseSchema = z.object({

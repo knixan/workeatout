@@ -230,7 +230,6 @@ export function FoodPhotoForm({ date, today, meal }: FoodPhotoFormProps) {
             id={fileInputId}
             type="file"
             accept="image/*"
-            capture="environment"
             className="sr-only"
             onChange={handleFile}
           />

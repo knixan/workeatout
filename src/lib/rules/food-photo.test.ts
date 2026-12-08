@@ -51,17 +51,19 @@ describe("parseFoodPhotoResponse", () => {
     expect(parseFoodPhotoResponse(svar([lax], "säker"))).toBeNull();
   });
 
-  it("avvisar orimliga värden", () => {
-    // Mer än 1 000 kcal per 100 g.
-    expect(
-      parseFoodPhotoResponse(svar([{ ...lax, grams: 10, kcal: 500 }])),
-    ).toBeNull();
-    // Mer makro än vad raden väger.
-    expect(
-      parseFoodPhotoResponse(
-        svar([{ ...lax, grams: 40, protein: 30, fat: 21 }]),
-      ),
-    ).toBeNull();
+  it("behåller hela förslaget när en rad är orimlig, så att användaren kan rätta den", () => {
+    // Olja: 10 g men 500 kcal (orimligt) – bredvid en rimlig rad. Användaren
+    // rättar raden; logAiFoodsSchema stoppar den om den sparas som den är.
+    const resultat = parseFoodPhotoResponse(
+      svar([lax, { ...lax, name: "Olja", grams: 10, kcal: 500 }]),
+    );
+    expect(resultat?.items.map((item) => item.name)).toEqual([
+      "Ugnsbakad lax",
+      "Olja",
+    ]);
+  });
+
+  it("avvisar värden som inte kan vara rätt", () => {
     // Negativa värden och 0 gram.
     expect(parseFoodPhotoResponse(svar([{ ...lax, fat: -1 }]))).toBeNull();
     expect(parseFoodPhotoResponse(svar([{ ...lax, grams: 0 }]))).toBeNull();

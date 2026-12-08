@@ -93,7 +93,7 @@ export function DiaryAddOverview({
                   replace
                   scroll={false}
                   className={cn(
-                    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm",
                     active
                       ? "border-secondary bg-card"
                       : "border-border-strong hover:border-secondary",
