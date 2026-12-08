@@ -280,6 +280,56 @@ export const logCustomFoodSchema = z
     }
   });
 
+/** Högst så många rader från ett foto. Samma som FOOD_PHOTO_ITEMS_MAX. */
+export const AI_FOOD_ROWS_MAX = 10;
+
+/**
+ * En rad från fotot (#61) som användaren har granskat och kanske ändrat.
+ * Värdena gäller hela mängden (inte per 100 g) – servern räknar om dem.
+ */
+export const aiFoodRowSchema = z
+  .object({
+    name: z
+      .string("Skriv vad det är")
+      .trim()
+      .min(1, "Skriv vad det är")
+      .max(FOOD_LOG_NAME_MAX, `Högst ${FOOD_LOG_NAME_MAX} tecken`),
+    grams: gramsSchema,
+    kcal: nutrientNumber("kcal", KCAL_PER_PORTION_MAX),
+    protein: nutrientNumber("protein", MACRO_PER_BASE_MAX),
+    carbs: nutrientNumber("kolhydrater", MACRO_PER_BASE_MAX),
+    fat: nutrientNumber("fett", MACRO_PER_BASE_MAX),
+  })
+  .superRefine((row, ctx) => {
+    if (row.kcal > (row.grams * KCAL_PER_100_G_MAX) / 100) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["kcal"],
+        message: `${row.name}: högst ${KCAL_PER_100_G_MAX} kcal per 100 g`,
+      });
+    }
+    if (row.protein + row.carbs + row.fat > row.grams) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["fat"],
+        message: `${row.name}: protein, kolhydrater och fett kan inte väga mer än ${row.grams} g`,
+      });
+    }
+  });
+
+/** **Logga** efter fotot: raderna som är ikryssade, på en måltid och dag. */
+export const logAiFoodsSchema = z.object({
+  date: dateKeySchema,
+  meal: diaryMealSchema,
+  rows: z
+    .array(aiFoodRowSchema)
+    .min(1, "Kryssa i minst en rad att logga")
+    .max(AI_FOOD_ROWS_MAX, "För många rader"),
+});
+
+export type AiFoodRow = z.infer<typeof aiFoodRowSchema>;
+export type LogAiFoodsInput = z.infer<typeof logAiFoodsSchema>;
+
 export type LogCustomFoodInput = z.infer<typeof logCustomFoodSchema>;
 
 /** Ändra mängden på en post, i postens enhet (portioner eller gram). */
@@ -339,4 +389,5 @@ export const FOOD_LOG_SOURCE_LABELS: Record<FoodLogSource, string> = {
   food: "Livsmedelsverket",
   barcode: "Streckkod",
   manual: "Egen",
+  ai: "Foto (AI-uppskattning)",
 };

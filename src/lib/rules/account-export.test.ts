@@ -21,6 +21,7 @@ function source(
     sessions: [],
     mealPlan: null,
     foodDiary: null,
+    geminiCredential: null,
     trainingPlan: null,
     ...overrides,
   };
@@ -32,7 +33,7 @@ describe("buildAccountExport", () => {
 
     expect(result).toEqual({
       tjanst: "Workeatout",
-      version: 4,
+      version: 5,
       exporterad: "2026-11-12T08:30:00.000Z",
       konto: {
         namn: "Anna Andersson",
@@ -44,6 +45,7 @@ describe("buildAccountExport", () => {
       veckomeny: null,
       inkopslistansVal: [],
       matdagbok: null,
+      geminiNyckel: null,
       traningsschema: null,
     });
   });
@@ -196,6 +198,8 @@ describe("buildAccountExport", () => {
           consentedAt: new Date("2026-11-01T07:00:00Z"),
           consentVersion: 1,
           kcalGoal: 1800,
+          aiConsentedAt: new Date("2026-12-08T09:00:00Z"),
+          aiConsentVersion: 1,
           entries: [
             {
               ...entry,
@@ -234,6 +238,8 @@ describe("buildAccountExport", () => {
     expect(result.matdagbok?.samtycke).toBe("2026-11-01T07:00:00.000Z");
     expect(result.matdagbok?.samtyckesversion).toBe(1);
     expect(result.matdagbok?.dagsmalKcal).toBe(1800);
+    expect(result.matdagbok?.samtyckeFoto).toBe("2026-12-08T09:00:00.000Z");
+    expect(result.matdagbok?.samtyckesversionFoto).toBe(1);
     expect(
       result.matdagbok?.poster.map((p) => [p.datum, p.maltid, p.vad]),
     ).toEqual([
@@ -382,5 +388,29 @@ describe("accountExportFileName", () => {
     expect(accountExportFileName(exportedAt)).toBe(
       "workeatout-mina-uppgifter-2026-11-12.json",
     );
+  });
+});
+
+describe("buildAccountExport – Gemini-nyckeln (#61)", () => {
+  it("visar att en nyckel finns, men aldrig nyckeln", () => {
+    const result = buildAccountExport(
+      source({
+        geminiCredential: {
+          lastFour: "x9Qz",
+          createdAt: new Date("2026-12-08T09:00:00Z"),
+          validatedAt: new Date("2026-12-08T09:00:01Z"),
+        },
+      }),
+      exportedAt,
+    );
+
+    expect(result.geminiNyckel).toEqual({
+      slutarPa: "x9Qz",
+      sparad: "2026-12-08T09:00:00.000Z",
+      kontrollerad: "2026-12-08T09:00:01.000Z",
+    });
+    const text = JSON.stringify(result);
+    expect(text).not.toContain("ciphertext");
+    expect(text).not.toContain("authTag");
   });
 });

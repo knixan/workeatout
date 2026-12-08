@@ -6,6 +6,7 @@ import {
   barcodeSchema,
   foodSearchSchema,
   giveConsentSchema,
+  logAiFoodsSchema,
   logCustomFoodSchema,
   logMenuEntrySchema,
   setKcalGoalSchema,
@@ -169,5 +170,72 @@ describe("foodSearchSchema", () => {
     expect(foodSearchSchema.parse("x".repeat(61))).toBe("");
     expect(foodSearchSchema.parse(undefined)).toBe("");
     expect(foodSearchSchema.parse(["a", "b"])).toBe("");
+  });
+});
+
+describe("logAiFoodsSchema (foto, #61)", () => {
+  const rad = {
+    name: "Lax",
+    grams: "150",
+    kcal: "310",
+    protein: "30",
+    carbs: "0",
+    fat: "21",
+  };
+  const giltig = { date: "2026-12-08", meal: "middag", rows: [rad] };
+
+  it("godtar granskade rader och gör om text till tal", () => {
+    const parsed = logAiFoodsSchema.safeParse({
+      ...giltig,
+      rows: [{ ...rad, grams: "150,5", fat: "" }],
+    });
+    expect(parsed.success && parsed.data.rows[0]).toEqual({
+      name: "Lax",
+      grams: 150.5,
+      kcal: 310,
+      protein: 30,
+      carbs: 0,
+      fat: 0,
+    });
+  });
+
+  it("kräver minst en rad och högst tio", () => {
+    expect(logAiFoodsSchema.safeParse({ ...giltig, rows: [] }).success).toBe(
+      false,
+    );
+    expect(
+      logAiFoodsSchema.safeParse({
+        ...giltig,
+        rows: Array.from({ length: 11 }, () => rad),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("avvisar orimliga värden för mängden", () => {
+    // 500 kcal på 20 g = 2 500 kcal per 100 g.
+    expect(
+      logAiFoodsSchema.safeParse({
+        ...giltig,
+        rows: [{ ...rad, grams: "20", kcal: "500" }],
+      }).success,
+    ).toBe(false);
+    // 51 g makro på 50 g.
+    expect(
+      logAiFoodsSchema.safeParse({
+        ...giltig,
+        rows: [{ ...rad, grams: "50", kcal: "100", protein: "30", fat: "21" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("kräver namn och gram", () => {
+    expect(
+      logAiFoodsSchema.safeParse({ ...giltig, rows: [{ ...rad, name: " " }] })
+        .success,
+    ).toBe(false);
+    expect(
+      logAiFoodsSchema.safeParse({ ...giltig, rows: [{ ...rad, grams: "0" }] })
+        .success,
+    ).toBe(false);
   });
 });

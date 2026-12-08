@@ -92,7 +92,7 @@ const PERSONAL_DATA = [
   {
     title: "Din matdagbok",
     description:
-      "Om du startar matdagboken: när du gav ditt samtycke, ett eget dagsmål om du skriver in ett, och för varje sak du loggar vilken dag och måltid, vad det var, hur mycket, ungefär hur mycket kcal, protein, kolhydrater och fett det blev, och om det kom från veckomenyn, livsmedelsdatabasen, en streckkod eller om du skrev in det själv.",
+      "Om du startar matdagboken: när du gav ditt samtycke, ett eget dagsmål om du skriver in ett, och för varje sak du loggar vilken dag och måltid, vad det var, hur mycket, ungefär hur mycket kcal, protein, kolhydrater och fett det blev, och om det kom från veckomenyn, livsmedelsdatabasen, en streckkod, ett foto (AI-uppskattning) eller om du skrev in det själv.",
     facts: [
       {
         label: "Varför",
@@ -107,6 +107,25 @@ const PERSONAL_DATA = [
       },
     ],
     note: "När du skannar en streckkod används kameran bara i din telefon – bilden skickas aldrig någonstans, bara siffrorna i streckkoden.",
+  },
+  {
+    title: "Foto med AI och din Gemini-nyckel",
+    description:
+      "Om du använder foto i matdagboken: din egen API-nyckel till Googles Gemini (krypterad, och vi visar bara de fyra sista tecknen), när du sparade och kontrollerade den, och när du gav ditt samtycke till att bilder skickas till Google. Bilden och beskrivningen sparar vi inte. De skickas till Google och glöms sedan av vår server.",
+    facts: [
+      {
+        label: "Varför",
+        value:
+          "För att AI ska kunna uppskatta ungefär hur mycket kcal maten på bilden är.",
+      },
+      { label: "Rättslig grund", value: EXPLICIT_CONSENT },
+      {
+        label: "Hur länge",
+        value:
+          "Nyckeln tills du tar bort den eller raderar kontot. Samtycket tills du stänger av foto eller matdagboken. Bilden sparas inte alls.",
+      },
+    ],
+    note: "Bilden kan visa mer än maten, till exempel ditt hem eller en person. Fota bara tallriken.",
   },
   {
     title: "Inloggningar",
@@ -300,6 +319,17 @@ export function PrivacyPolicy() {
           Var näringsvärdena kommer ifrån
         </h3>
         <ul>
+          <li>
+            <strong>Google (Gemini API)</strong> – om du använder foto i
+            matdagboken skickar vår server bilden och din beskrivning till
+            Google med <em>din egen</em> API-nyckel. Det är ditt eget avtal med
+            Google, så Googles villkor för din nyckel gäller: på Googles
+            gratisnivå kan Google använda det du skickar för att förbättra sina
+            tjänster, och personer hos Google kan läsa det. Med en betald nivå
+            gör Google inte det. Google kan behandla uppgifterna utanför EU,
+            bland annat i USA. Vi skickar inte ditt namn eller din e-post till
+            Google.
+          </li>
           <li>
             <strong>Livsmedelsverket</strong> – livsmedlen du kan söka bland
             kommer från Livsmedelsverkets livsmedelsdatabas (CC BY 4.0). Vi har

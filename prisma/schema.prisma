@@ -258,7 +258,7 @@ model ShoppingItemState {
 /// Ett livsmedel ur Livsmedelsverkets livsmedelsdatabas. Näringsvärden per 100 g.
 model Food {
   /// Livsmedelsverkets nummer – samma id vid varje import.
-  id            Int      @id
+  id            Int    @id
   name          String
   kcal          Float
   /// Gram per 100 g.
@@ -322,6 +322,8 @@ enum FoodLogSource {
   barcode
   /// Något användaren skrivit in själv.
   manual
+  /// En uppskattning från AI (foto och beskrivning, #61) som användaren har granskat.
+  ai
 }
 
 /// Vad mängden är i. Näringsvärdena på posten gäller per portion eller per 100 g.
@@ -331,17 +333,22 @@ enum FoodLogUnit {
 }
 
 model FoodDiary {
-  id             String   @id @default(cuid())
+  id               String    @id @default(cuid())
   /// Unik: en matdagbok per användare.
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// När användaren gav sitt samtycke.
-  consentedAt    DateTime
+  consentedAt      DateTime
   /// Versionen av samtyckestexten (FOOD_DIARY_CONSENT_VERSION). Ändras texten
   /// frågar appen igen.
-  consentVersion Int
+  consentVersion   Int
   /// Ett eget dagsmål i kcal, som användaren själv har skrivit in. Appen föreslår inget.
-  kcalGoal       Int?
+  kcalGoal         Int?
+  /// Eget samtycke till att foto och beskrivning skickas till Google (Gemini)
+  /// för en uppskattning (#61). Försvinner med dagboken.
+  aiConsentedAt    DateTime?
+  /// Versionen av samtyckestexten (FOOD_PHOTO_CONSENT_VERSION).
+  aiConsentVersion Int?
 
   entries FoodLogEntry[]
 
@@ -464,24 +471,25 @@ model TrainingPlanExercise {
 // i Prisma, inte som kolumner, och ska behållas om CLI:t körs igen.
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id               String            @id
+  name             String
+  email            String
+  emailVerified    Boolean           @default(false)
+  image            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
   // admin-pluginet. Rollerna och behörigheterna: src/lib/rules/permissions.ts.
   // `role` kan vara flera roller med komma ("user,admin"). Tom = "user".
-  role          String?
-  banned        Boolean?  @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  sessions      Session[]
-  accounts      Account[]
-  mealPlan      MealPlan?
-  foodDiary     FoodDiary?
-  trainingPlan  TrainingPlan?
+  role             String?
+  banned           Boolean?          @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  sessions         Session[]
+  accounts         Account[]
+  mealPlan         MealPlan?
+  foodDiary        FoodDiary?
+  trainingPlan     TrainingPlan?
+  geminiCredential GeminiCredential?
 
   @@unique([email])
   @@map("user")
@@ -567,4 +575,30 @@ model ActionRateLimit {
   windowStart DateTime @default(now())
 
   @@index([windowStart])
+}
+
+// ─── Användardata: Gemini API-nyckel (#61) ───────────────────────────────────
+//
+// Användarens egen nyckel till Gemini API, för att uppskatta kcal från ett
+// foto. Krypterad med AES-256-GCM (GEMINI_ENCRYPTION_KEY) och användarens id
+// som AAD, så att en krypterad nyckel inte går att flytta till någon annan.
+// Skickas aldrig till klienten, loggas aldrig och syns inte för admin.
+// Kryptering: src/lib/rules/secret-encryption.ts.
+
+model GeminiCredential {
+  id          String    @id @default(cuid())
+  /// Unik: en nyckel per användare.
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ciphertext  String    @db.Text
+  iv          String
+  authTag     String
+  /// Vilken krypteringsnyckel (GEMINI_ENCRYPTION_KEY_VERSION) som användes.
+  keyVersion  Int       @default(1)
+  /// De fyra sista tecknen, så att användaren känner igen sin nyckel.
+  lastFour    String
+  /// När nyckeln senast kontrollerades mot Gemini.
+  validatedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

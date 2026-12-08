@@ -12,6 +12,7 @@ import {
 } from "@/lib/schemas/food-log";
 import { getFoodDiary, getRecentFoods } from "@/lib/services/food-log";
 import { searchFoods } from "@/lib/services/foods";
+import { getGeminiKeyStatus } from "@/lib/services/gemini-credentials";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -48,9 +49,10 @@ export default async function DiaryAddPage({
   const method = parseMethod(satt);
   const query = method === "sok" ? foodSearchSchema.parse(sok) : "";
 
-  const [results, recent] = await Promise.all([
+  const [results, recent, geminiKey] = await Promise.all([
     query ? searchFoods(query) : [],
     method === "sok" && !query ? getRecentFoods(user.id) : [],
+    method === "foto" ? getGeminiKeyStatus(user.id) : null,
   ]);
 
   return (
@@ -62,6 +64,10 @@ export default async function DiaryAddPage({
       query={query}
       results={results}
       recent={recent}
+      photo={{
+        hasConsent: diary.hasPhotoConsent,
+        hasKey: geminiKey?.lastFour != null,
+      }}
     />
   );
 }

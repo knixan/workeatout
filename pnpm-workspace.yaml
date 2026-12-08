@@ -6,6 +6,9 @@ allowBuilds:
   # msgpackr använder sin JS-version utan det.
   msgpackr-extract: false
   prisma: true
+  # Följer med @google/genai (foto i matdagboken, #61). Skriptet kontrollerar
+  # bara versionen – protobufjs fungerar utan det.
+  protobufjs: false
   sharp: false
   unrs-resolver: false
 

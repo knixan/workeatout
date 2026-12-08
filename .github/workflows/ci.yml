@@ -32,6 +32,8 @@ jobs:
       EMAIL_FROM: "Workeatout <noreply@example.com>"
       # base64 av {"apiKey":"ci-platshallare","appId":"ciplatshallare","regions":["sea1"]}
       UPLOADTHING_TOKEN: eyJhcGlLZXkiOiJjaS1wbGF0c2hhbGxhcmUiLCJhcHBJZCI6ImNpcGxhdHNoYWxsYXJlIiwicmVnaW9ucyI6WyJzZWExIl19
+      # base64 av 32 nollbyte – ingen riktig nyckel
+      GEMINI_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       NEXT_TELEMETRY_DISABLED: 1
 
     steps:

@@ -25,7 +25,9 @@ export type RateLimitedAction =
   | "reset-password"
   | "change-password"
   | "delete-account"
-  | "barcode-lookup";
+  | "barcode-lookup"
+  | "gemini-key"
+  | "food-photo";
 
 const MINUTE = 60;
 
@@ -70,6 +72,18 @@ export const RATE_LIMITS: Record<
   "barcode-lookup": {
     ip: { max: 120, windowSeconds: 15 * MINUTE },
     email: { max: 60, windowSeconds: 15 * MINUTE },
+  },
+  // Foto (#61): varje sparad nyckel kontrolleras mot Google. Stoppar den som
+  // använder formuläret för att pröva stulna nycklar.
+  "gemini-key": {
+    ip: { max: 20, windowSeconds: 60 * MINUTE },
+    email: { max: 10, windowSeconds: 60 * MINUTE },
+  },
+  // Foto (#61): anropen kostar på användarens egen nyckel, men går via vår
+  // server med upp till 900 kB per bild. Ett par måltider om dagen ryms gott.
+  "food-photo": {
+    ip: { max: 60, windowSeconds: 60 * MINUTE },
+    email: { max: 30, windowSeconds: 60 * MINUTE },
   },
 };
 

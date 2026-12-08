@@ -17,8 +17,11 @@ import {
   MEAL_SLOT_DIARY_MEAL,
   type DiaryMeal,
   type FoodLogError,
+  type LogAiFoodsInput,
   type LogCustomFoodInput,
 } from "@/lib/schemas/food-log";
+import { FOOD_PHOTO_CONSENT_VERSION } from "@/lib/schemas/gemini";
+import { toLogRow } from "@/lib/rules/food-photo";
 
 // Matdagboken (#38). Hälsodata (GDPR art. 9): visas bara för användaren,
 // loggas aldrig (inga console.log med innehåll) och syns inte för admin.
@@ -38,6 +41,9 @@ export type FoodDiary = {
   hasConsent: boolean;
   consentedAt: Date;
   kcalGoal: number | null;
+  /** Samtycket till foto (#61) gäller den nuvarande texten. */
+  hasPhotoConsent: boolean;
+  photoConsentedAt: Date | null;
 };
 
 /**
@@ -48,7 +54,13 @@ export const getFoodDiary = cache(
   async (userId: string): Promise<FoodDiary | null> => {
     const diary = await prisma.foodDiary.findUnique({
       where: { userId },
-      select: { consentVersion: true, consentedAt: true, kcalGoal: true },
+      select: {
+        consentVersion: true,
+        consentedAt: true,
+        kcalGoal: true,
+        aiConsentedAt: true,
+        aiConsentVersion: true,
+      },
     });
     if (!diary) {
       return null;
@@ -57,9 +69,50 @@ export const getFoodDiary = cache(
       hasConsent: diary.consentVersion === FOOD_DIARY_CONSENT_VERSION,
       consentedAt: diary.consentedAt,
       kcalGoal: diary.kcalGoal,
+      hasPhotoConsent:
+        diary.aiConsentedAt !== null &&
+        diary.aiConsentVersion === FOOD_PHOTO_CONSENT_VERSION,
+      photoConsentedAt: diary.aiConsentedAt,
     };
   },
 );
+
+/**
+ * Om användaren får skicka foto till Gemini just nu: samtycke till både
+ * matdagboken och foto, med de nuvarande texterna. Villkoret i frågan.
+ */
+export async function hasFoodPhotoConsent(userId: string): Promise<boolean> {
+  const count = await prisma.foodDiary.count({
+    where: {
+      ...consentedDiary(userId),
+      aiConsentVersion: FOOD_PHOTO_CONSENT_VERSION,
+      aiConsentedAt: { not: null },
+    },
+  });
+  return count > 0;
+}
+
+/** Samtycke till foto. Kräver att matdagboken är startad. */
+export async function giveFoodPhotoConsent(
+  userId: string,
+): Promise<FoodLogResult> {
+  const { count } = await prisma.foodDiary.updateMany({
+    where: consentedDiary(userId),
+    data: {
+      aiConsentedAt: new Date(),
+      aiConsentVersion: FOOD_PHOTO_CONSENT_VERSION,
+    },
+  });
+  return count > 0 ? { ok: true, data: [] } : fail("noConsent");
+}
+
+/** Tar tillbaka samtycket till foto. Loggen och nyckeln ligger kvar. */
+export async function withdrawFoodPhotoConsent(userId: string): Promise<void> {
+  await prisma.foodDiary.updateMany({
+    where: { userId },
+    data: { aiConsentedAt: null, aiConsentVersion: null },
+  });
+}
 
 /** Ger samtycke (eller förnyar det efter en ny text). Loggen ligger kvar. */
 export async function giveConsent(userId: string): Promise<void> {
@@ -408,6 +461,46 @@ export async function logCustomFood(
     select: { id: true },
   });
   return { ok: true, data: [entry.id] };
+}
+
+/**
+ * Raderna från ett foto (#61), granskade av användaren. Värdena gäller hela
+ * mängden och räknas om till per 100 g (toLogRow). Alla eller ingen.
+ */
+export async function logAiFoods(
+  userId: string,
+  input: LogAiFoodsInput,
+): Promise<FoodLogResult> {
+  const date = loggableDate(input.date);
+  if (!date) {
+    return fail("dateOutOfRange");
+  }
+  const diaryId = await consentedDiaryId(userId);
+  if (!diaryId) {
+    return fail("noConsent");
+  }
+  const entries = await prisma.$transaction(
+    input.rows.map((item) => {
+      const row = toLogRow(item);
+      return prisma.foodLogEntry.create({
+        data: {
+          diaryId,
+          date,
+          meal: input.meal,
+          name: row.name,
+          source: FoodLogSource.ai,
+          amount: row.grams,
+          unit: FoodLogUnit.g,
+          kcalPerBase: row.kcalPer100g,
+          proteinPerBase: row.proteinPer100g,
+          carbsPerBase: row.carbsPer100g,
+          fatPerBase: row.fatPer100g,
+        },
+        select: { id: true },
+      });
+    }),
+  );
+  return { ok: true, data: entries.map((entry) => entry.id) };
 }
 
 /**

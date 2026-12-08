@@ -61,6 +61,8 @@ export async function getAccountExport(
           consentedAt: true,
           consentVersion: true,
           kcalGoal: true,
+          aiConsentedAt: true,
+          aiConsentVersion: true,
           entries: {
             select: {
               date: true,
@@ -77,6 +79,10 @@ export async function getAccountExport(
             },
           },
         },
+      },
+      // Bara att nyckeln finns – aldrig ciphertext, iv eller authTag.
+      geminiCredential: {
+        select: { lastFour: true, createdAt: true, validatedAt: true },
       },
       trainingPlan: {
         select: {
@@ -109,7 +115,14 @@ export async function getAccountExport(
     return null;
   }
 
-  const { sessions, mealPlan, foodDiary, trainingPlan, ...account } = user;
+  const {
+    sessions,
+    mealPlan,
+    foodDiary,
+    geminiCredential,
+    trainingPlan,
+    ...account
+  } = user;
   return buildAccountExport(
     {
       user: account,
@@ -131,6 +144,7 @@ export async function getAccountExport(
           amount: entry.amount.toNumber(),
         })),
       },
+      geminiCredential,
       trainingPlan,
     },
     exportedAt,

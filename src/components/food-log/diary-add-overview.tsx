@@ -1,8 +1,15 @@
-import { ChevronLeft, PencilLine, ScanBarcode, Search } from "lucide-react";
+import {
+  Camera,
+  ChevronLeft,
+  PencilLine,
+  ScanBarcode,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 
 import { BarcodeScanner } from "@/components/food-log/barcode-scanner";
 import { CustomFoodForm } from "@/components/food-log/custom-food-form";
+import { FoodPhoto } from "@/components/food-log/food-photo";
 import { FoodSearchBox } from "@/components/food-log/food-search-box";
 import { LogFoodButton } from "@/components/food-log/log-food-button";
 import { diaryAddPath, diaryPath, type DiaryAddMethod } from "@/lib/routes";
@@ -22,6 +29,8 @@ type DiaryAddOverviewProps = {
   query: string;
   results: FoodSearchResult[];
   recent: RecentFood[];
+  /** Foto (#61): samtycke och om en egen Gemini-nyckel är sparad. */
+  photo: { hasConsent: boolean; hasKey: boolean };
 };
 
 const METHODS: {
@@ -31,12 +40,13 @@ const METHODS: {
 }[] = [
   { method: "sok", label: "Sök", icon: Search },
   { method: "streckkod", label: "Streckkod", icon: ScanBarcode },
+  { method: "foto", label: "Foto", icon: Camera },
   { method: "egen", label: "Skriv in", icon: PencilLine },
 ];
 
 /**
- * /dagbok/lagg-till: tre sätt att logga – söka bland Livsmedelsverkets
- * livsmedel, skanna en streckkod eller skriva in något själv. Sätten är
+ * /dagbok/lagg-till: fyra sätt att logga – söka bland Livsmedelsverkets
+ * livsmedel, skanna en streckkod, fota maten (AI) eller skriva in något själv. Sätten är
  * länkar (`?satt=`), så att bakåtknappen fungerar som man väntar sig.
  */
 export function DiaryAddOverview({
@@ -47,6 +57,7 @@ export function DiaryAddOverview({
   query,
   results,
   recent,
+  photo,
 }: DiaryAddOverviewProps) {
   const dayText = diaryDateLabel(date, today);
   const foods = query ? results : recent;
@@ -71,7 +82,7 @@ export function DiaryAddOverview({
       </div>
 
       <nav aria-label="Sätt att logga">
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="grid grid-cols-4 gap-2">
           {METHODS.map(({ method: item, label, icon: Icon }) => {
             const active = item === method;
             return (
@@ -154,6 +165,16 @@ export function DiaryAddOverview({
             skickar bara streckkoden dit – ingenting om dig.
           </p>
         </section>
+      )}
+
+      {method === "foto" && (
+        <FoodPhoto
+          date={date}
+          today={today}
+          meal={meal}
+          hasConsent={photo.hasConsent}
+          hasKey={photo.hasKey}
+        />
       )}
 
       {method === "egen" && (

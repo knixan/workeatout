@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 import { diaryDateLabel, todayKey } from "@/lib/rules/diary-date";
+import {
+  detectImageType,
+  type FoodPhotoEstimate,
+} from "@/lib/rules/food-photo";
 import { clientIp } from "@/lib/rules/rate-limit";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -22,14 +26,22 @@ import {
   logFoodSchema,
   logMenuDaySchema,
   logMenuEntrySchema,
+  logAiFoodsSchema,
   lookupBarcodeSchema,
   setKcalGoalSchema,
   updateFoodLogAmountSchema,
   withdrawConsentSchema,
   type DiaryMeal,
 } from "@/lib/schemas/food-log";
+import {
+  FOOD_PHOTO_MAX_BYTES,
+  foodPhotoDescriptionSchema,
+  GEMINI_ERRORS,
+  giveFoodPhotoConsentSchema,
+} from "@/lib/schemas/gemini";
 import { dayLabel } from "@/lib/schemas/meal-plan";
 import * as foodLog from "@/lib/services/food-log";
+import { estimateFoodFromPhoto } from "@/lib/services/food-photo";
 import { lookupProduct, type FoodProduct } from "@/lib/services/food-products";
 import { checkRateLimit } from "@/lib/services/rate-limit";
 import { requireUser } from "@/lib/session";
@@ -301,6 +313,126 @@ export async function lookupBarcode(
           "Open Food Facts svarar inte just nu. Skriv in varan själv eller försök igen.",
         );
     }
+  } catch {
+    return failure();
+  }
+}
+
+// ─── Foto (#61) ──────────────────────────────────────────────────────────────
+
+export async function giveFoodPhotoConsentAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const { user } = await requireUser();
+
+  const parsed = giveFoodPhotoConsentSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+
+  try {
+    const result = await foodLog.giveFoodPhotoConsent(user.id);
+    if (!result.ok) {
+      return failure(FOOD_LOG_ERRORS[result.error]);
+    }
+  } catch {
+    return failure();
+  }
+
+  revalidateDiary();
+  revalidatePath(ROUTES.account);
+  return success("Foto är påslaget");
+}
+
+export async function withdrawFoodPhotoConsentAction(): Promise<ActionResult> {
+  const { user } = await requireUser();
+
+  try {
+    await foodLog.withdrawFoodPhotoConsent(user.id);
+  } catch {
+    return failure();
+  }
+
+  revalidateDiary();
+  revalidatePath(ROUTES.account);
+  return success("Foto är avstängt");
+}
+
+type EstimateData = { estimate: FoodPhotoEstimate };
+
+/**
+ * Skickar bild och beskrivning till Gemini och ger förslaget tillbaka.
+ * Sparar ingenting – användaren granskar raderna och loggar med logAiFoods.
+ * FormData, eftersom bilden är en fil.
+ */
+export async function estimateFoodPhoto(
+  formData: FormData,
+): Promise<ActionResultWithData<EstimateData>> {
+  const { user } = await requireUser();
+
+  const description = foodPhotoDescriptionSchema.safeParse(
+    formData.get("description"),
+  );
+  if (!description.success) {
+    return failure(description.error.issues[0].message);
+  }
+  const file = formData.get("image");
+  if (
+    !(file instanceof File) ||
+    file.size === 0 ||
+    file.size > FOOD_PHOTO_MAX_BYTES
+  ) {
+    return failure(GEMINI_ERRORS.badImage);
+  }
+  const image = Buffer.from(await file.arrayBuffer());
+  // Typen från innehållet – inte från filnamnet eller klientens MIME-typ.
+  const mimeType = detectImageType(image);
+  if (!mimeType) {
+    return failure(GEMINI_ERRORS.badImage);
+  }
+
+  const ip = clientIp((await headers()).get("x-forwarded-for"));
+  const limited = await checkRateLimit("food-photo", {
+    ip,
+    email: user.email,
+  });
+  if (limited) {
+    return failure(limited);
+  }
+
+  try {
+    const result = await estimateFoodFromPhoto(user.id, {
+      description: description.data,
+      image,
+      mimeType,
+    });
+    if (!result.ok) {
+      return failure(GEMINI_ERRORS[result.error]);
+    }
+    const count = result.estimate.items.length;
+    return successWithData(
+      count === 0
+        ? "AI hittade ingen mat i bilden"
+        : `Förslag: ${count} ${count === 1 ? "rad" : "rader"}. Kontrollera innan du loggar.`,
+      { estimate: result.estimate },
+    );
+  } catch {
+    return failure();
+  }
+}
+
+export async function logAiFoods(input: unknown): Promise<LoggedResult> {
+  const { user } = await requireUser();
+
+  const parsed = logAiFoodsSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+
+  try {
+    const result = await foodLog.logAiFoods(user.id, parsed.data);
+    revalidateDiary();
+    return logged(result, loggedText(parsed.data.meal, parsed.data.date));
   } catch {
     return failure();
   }

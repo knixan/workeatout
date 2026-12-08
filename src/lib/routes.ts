@@ -102,7 +102,7 @@ export function diaryPath(date?: string, today?: string): string {
 }
 
 /** Sätten att logga på sidan Lägg till, i adressen som `?satt=`. */
-export const DIARY_ADD_METHODS = ["sok", "streckkod", "egen"] as const;
+export const DIARY_ADD_METHODS = ["sok", "streckkod", "foto", "egen"] as const;
 export type DiaryAddMethod = (typeof DIARY_ADD_METHODS)[number];
 
 /**

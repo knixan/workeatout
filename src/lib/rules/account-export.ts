@@ -31,7 +31,7 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 /** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
-export const ACCOUNT_EXPORT_VERSION = 4;
+export const ACCOUNT_EXPORT_VERSION = 5;
 
 /** Det servicen läser ur databasen. */
 export type AccountExportSource = {
@@ -73,6 +73,9 @@ export type AccountExportSource = {
     consentedAt: Date;
     consentVersion: number;
     kcalGoal: number | null;
+    /** Samtycket till foto (#61), eller null. */
+    aiConsentedAt: Date | null;
+    aiConsentVersion: number | null;
     entries: {
       /** Midnatt UTC (@db.Date). */
       date: Date;
@@ -87,6 +90,15 @@ export type AccountExportSource = {
       fatPerBase: number;
       createdAt: Date;
     }[];
+  } | null;
+  /**
+   * Den egna Gemini-nyckeln (#61), eller null. Aldrig själva nyckeln eller
+   * det krypterade värdet – bara att den finns.
+   */
+  geminiCredential: {
+    lastFour: string;
+    createdAt: Date;
+    validatedAt: Date | null;
   } | null;
   /** Träningsschemat (#73), eller null om användaren inte har lagt till något. */
   trainingPlan: {
@@ -142,6 +154,9 @@ export type AccountExport = {
     samtycke: string;
     samtyckesversion: number;
     dagsmalKcal: number | null;
+    /** Samtycket till att foto skickas till Google, eller null. */
+    samtyckeFoto: string | null;
+    samtyckesversionFoto: number | null;
     poster: {
       datum: string;
       maltid: string;
@@ -155,6 +170,12 @@ export type AccountExport = {
       fettGramCa: number;
       loggad: string;
     }[];
+  } | null;
+  geminiNyckel: {
+    /** Bara de fyra sista tecknen. Själva nyckeln lämnas aldrig ut. */
+    slutarPa: string;
+    sparad: string;
+    kontrollerad: string | null;
   } | null;
   traningsschema: {
     antalDagar: number;
@@ -178,7 +199,14 @@ export function buildAccountExport(
   source: AccountExportSource,
   exportedAt: Date,
 ): AccountExport {
-  const { user, sessions, mealPlan, foodDiary, trainingPlan } = source;
+  const {
+    user,
+    sessions,
+    mealPlan,
+    foodDiary,
+    geminiCredential,
+    trainingPlan,
+  } = source;
 
   return {
     tjanst: "Workeatout",
@@ -235,6 +263,8 @@ export function buildAccountExport(
       samtycke: foodDiary.consentedAt.toISOString(),
       samtyckesversion: foodDiary.consentVersion,
       dagsmalKcal: foodDiary.kcalGoal,
+      samtyckeFoto: foodDiary.aiConsentedAt?.toISOString() ?? null,
+      samtyckesversionFoto: foodDiary.aiConsentVersion,
       // Dag för dag, måltiderna i dagens ordning och sedan som de loggades.
       poster: [...foodDiary.entries]
         .sort(
@@ -259,6 +289,11 @@ export function buildAccountExport(
             loggad: entry.createdAt.toISOString(),
           };
         }),
+    },
+    geminiNyckel: geminiCredential && {
+      slutarPa: geminiCredential.lastFour,
+      sparad: geminiCredential.createdAt.toISOString(),
+      kontrollerad: geminiCredential.validatedAt?.toISOString() ?? null,
     },
     traningsschema: trainingPlan && {
       antalDagar: trainingPlan.dayCount,

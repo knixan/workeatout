@@ -28,7 +28,40 @@ const schema = z.object({
   // "API Keys" – base64-kodad JSON med apiKey och appId. Den gamla
   // UPLOADTHING_SECRET (sk_live_…) fungerar inte i v7.
   UPLOADTHING_TOKEN: z.string().refine(isUploadThingToken),
+  // Krypterar medlemmarnas egna Gemini-nycklar (#61). Base64 av 32 byte:
+  // `openssl rand -base64 32`. En egen för Workeatout – aldrig samma som i ett
+  // annat projekt. Byt nyckel: se README (Rotera krypteringsnyckeln).
+  GEMINI_ENCRYPTION_KEY: z.string().refine(isAes256Key),
+  GEMINI_ENCRYPTION_KEY_VERSION: z.coerce.number().int().positive().default(1),
+  // Bara under en rotation: den gamla nyckeln och dess version.
+  GEMINI_PREVIOUS_ENCRYPTION_KEY: z
+    .string()
+    .refine(isAes256Key)
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION: z.coerce
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  // Modellen som uppskattar maten. Se Geminis modellista innan du byter.
+  GEMINI_MODEL: z
+    .string()
+    .trim()
+    // Ett modell-id: "gemini-3.6-flash". Fångar stavfel som "-gemini-…".
+    .regex(/^gemini-[a-z0-9][a-z0-9.-]*$/)
+    .default("gemini-3.6-flash")
+    .or(z.literal("").transform(() => "gemini-3.6-flash")),
 });
+
+/** Base64 som blir exakt 32 byte, nyckeln till AES-256. */
+function isAes256Key(value: string): boolean {
+  return (
+    /^[A-Za-z0-9+/]+={0,2}$/.test(value) &&
+    Buffer.from(value, "base64").length === 32
+  );
+}
 
 function isUploadThingToken(value: string): boolean {
   try {

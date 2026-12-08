@@ -3,11 +3,13 @@ import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 import { DownloadDataLink } from "@/components/account/download-data-link";
 import { FoodDiarySettings } from "@/components/account/food-diary-settings";
+import { GeminiKeySettings } from "@/components/account/gemini-key-settings";
 import { PortionLevelForm } from "@/components/account/portion-level-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { SignOutEverywhereButton } from "@/components/account/sign-out-everywhere-button";
 import type { PortionLevel } from "@/lib/schemas/portion";
+import type { GeminiKeyStatus } from "@/lib/services/gemini-credentials";
 
 type AccountOverviewProps = {
   name: string;
@@ -15,6 +17,10 @@ type AccountOverviewProps = {
   portionLevel: PortionLevel;
   /** När matdagbokens samtycke gavs, eller null (inte startad). */
   diaryConsentedAt: Date | null;
+  /** Den egna Gemini-nyckeln: bara de fyra sista tecknen och datum. */
+  geminiKey: GeminiKeyStatus;
+  /** När samtycket till foto gavs, eller null. */
+  photoConsentedAt: Date | null;
 };
 
 /** /konto: logga ut, uppgifter, portioner, matdagbok, lösenord, inloggningar och radering. */
@@ -23,6 +29,8 @@ export function AccountOverview({
   email,
   portionLevel,
   diaryConsentedAt,
+  geminiKey,
+  photoConsentedAt,
 }: AccountOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
@@ -53,6 +61,17 @@ export function AccountOverview({
       </AccountSection>
 
       <AccountSection
+        title="Foto med AI"
+        description="Fota maten i matdagboken och få en grov uppskattning av kcal. Det kräver din egen nyckel till Googles Gemini API."
+      >
+        <GeminiKeySettings
+          lastFour={geminiKey.lastFour}
+          validatedAt={geminiKey.validatedAt}
+          photoConsentedAt={photoConsentedAt}
+        />
+      </AccountSection>
+
+      <AccountSection
         title="Byt lösenord"
         description="Du loggas ut på alla andra enheter när lösenordet är bytt."
       >
@@ -68,14 +87,14 @@ export function AccountOverview({
 
       <AccountSection
         title="Ladda ner mina uppgifter"
-        description="En fil med allt vi har sparat om dig: kontot, inloggningarna, veckomenyn, portionsstorleken, dina val i inköpslistan och matdagboken."
+        description="En fil med allt vi har sparat om dig: kontot, inloggningarna, veckomenyn, portionsstorleken, dina val i inköpslistan, matdagboken och att du har en Gemini-nyckel (aldrig själva nyckeln)."
       >
         <DownloadDataLink />
       </AccountSection>
 
       <AccountSection
         title="Radera konto"
-        description="Allt vi har sparat om dig raderas: kontot, veckomenyn, portionsstorleken, dina val i inköpslistan och matdagboken."
+        description="Allt vi har sparat om dig raderas: kontot, veckomenyn, portionsstorleken, dina val i inköpslistan, matdagboken och din Gemini-nyckel."
         tone="danger"
       >
         <DeleteAccountDialog />
