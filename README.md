@@ -23,6 +23,7 @@ Inköpslistan räknas fram från menyn varje gång (en rad per ingrediens, grupp
 ```bash
 pnpm install
 cp .env.example .env    # fyll i värdena (se nedan)
+openssl rand -base64 32 # → GEMINI_ENCRYPTION_KEY i .env (tom i exemplet, servern startar inte utan den)
 pnpm db:migrate
 pnpm db:seed            # recept och ingredienser (skapar bara det som saknas)
 pnpm db:import-livsmedel # Livsmedelsverkets livsmedel till matdagboken (ca 2 600, tar några minuter)
@@ -31,19 +32,19 @@ pnpm dev                # http://localhost:3000
 
 ## Miljövariabler
 
-| Variabel                                                                   | Vad                                                                                                                                                              |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                             | Neon, pooled-anslutning (`-pooler` i värdnamnet), används av appen                                                                                               |
-| `DIRECT_URL`                                                               | Neon, direkt anslutning, används av Prisma CLI (migreringar och seed)                                                                                            |
-| `BETTER_AUTH_SECRET`                                                       | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö                                                                                     |
-| `BETTER_AUTH_URL`                                                          | better-auth: appens adress, `http://localhost:3000` lokalt och `https://www.workeatout.se` i produktion. SEO använder alltid `SITE_URL` i `src/lib/rules/seo.ts` |
-| `RESEND_API_KEY`                                                           | Resend: API-nyckel med bara "Sending access" för domänen                                                                                                         |
-| `EMAIL_FROM`                                                               | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                                                                                                            |
-| `UPLOADTHING_TOKEN`                                                        | UploadThing (receptbilder): token från dashboarden under API Keys                                                                                                |
-| `GEMINI_ENCRYPTION_KEY`                                                    | Krypterar medlemmarnas egna Gemini-nycklar (foto i matdagboken). `openssl rand -base64 32`, en egen per miljö                                                    |
-| `GEMINI_ENCRYPTION_KEY_VERSION`                                            | Versionen av nyckeln ovan, `1` från början. Höjs vid rotation                                                                                                    |
-| `GEMINI_PREVIOUS_ENCRYPTION_KEY`, `GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION` | Bara under en rotation: den gamla nyckeln och dess version                                                                                                       |
-| `GEMINI_MODEL`                                                             | Valfri. Modellen som uppskattar maten, `gemini-3.6-flash` om den saknas                                                                                          |
+| Variabel                                                                   | Vad                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                             | Neon, pooled-anslutning (`-pooler` i värdnamnet), används av appen                                                                                                                                                                  |
+| `DIRECT_URL`                                                               | Neon, direkt anslutning, används av Prisma CLI (migreringar och seed)                                                                                                                                                               |
+| `BETTER_AUTH_SECRET`                                                       | better-auth: signerar sessionskakor. `openssl rand -base64 32`, en per miljö                                                                                                                                                        |
+| `BETTER_AUTH_URL`                                                          | better-auth: appens adress, `http://localhost:3000` lokalt och `https://www.workeatout.se` i produktion. SEO använder alltid `SITE_URL` i `src/lib/rules/seo.ts`                                                                    |
+| `RESEND_API_KEY`                                                           | Resend: API-nyckel med bara "Sending access" för domänen                                                                                                                                                                            |
+| `EMAIL_FROM`                                                               | Avsändare, t.ex. `Workeatout <noreply@workeatout.se>`                                                                                                                                                                               |
+| `UPLOADTHING_TOKEN`                                                        | UploadThing (receptbilder): token från dashboarden under API Keys                                                                                                                                                                   |
+| `GEMINI_ENCRYPTION_KEY`                                                    | Krypterar medlemmarnas egna Gemini-nycklar (foto i matdagboken). `openssl rand -base64 32`, en egen per miljö och aldrig samma som i ett annat projekt. Tom i `.env.example`. Servern vägrar starta med fel längd eller bara nollor |
+| `GEMINI_ENCRYPTION_KEY_VERSION`                                            | Versionen av nyckeln ovan, `1` från början. Höjs vid rotation                                                                                                                                                                       |
+| `GEMINI_PREVIOUS_ENCRYPTION_KEY`, `GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION` | Bara under en rotation: den gamla nyckeln och dess version                                                                                                                                                                          |
+| `GEMINI_MODEL`                                                             | Valfri. Modellen som uppskattar maten, `gemini-3.6-flash` om den saknas                                                                                                                                                             |
 
 Nya variabler läggs till här, i `.env.example`, i `src/lib/env.ts` och som platshållare i `.github/workflows/ci.yml`.
 
@@ -52,7 +53,7 @@ Nya variabler läggs till här, i `.env.example`, i `src/lib/env.ts` och som pla
 Medlemmarnas Gemini-nycklar är krypterade med `GEMINI_ENCRYPTION_KEY`. Byt så här, så att ingen nyckel blir oläslig:
 
 1. Flytta den nuvarande nyckeln och versionen till `GEMINI_PREVIOUS_ENCRYPTION_KEY` och `GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION`.
-2. Sätt en ny `GEMINI_ENCRYPTION_KEY` och höj `GEMINI_ENCRYPTION_KEY_VERSION`.
+2. Sätt en ny `GEMINI_ENCRYPTION_KEY` (`openssl rand -base64 32`) och höj `GEMINI_ENCRYPTION_KEY_VERSION`. Gör det i varje miljö: lokalt och i Vercel (Production och Preview).
 3. Varje sparad nyckel krypteras om med den nya nästa gång medlemmen använder fotot. Ta bort de gamla variablerna när inga rader i `GeminiCredential` har den gamla versionen kvar.
 
 ## Första admin

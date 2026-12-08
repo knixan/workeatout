@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   decryptSecret,
+  isValidEncryptionKey,
   encryptSecret,
   lastFour,
   needsReencryption,
@@ -79,5 +80,25 @@ describe("parseEncryptionKey", () => {
 describe("lastFour", () => {
   it("ger de fyra sista tecknen", () => {
     expect(lastFour(nyckel)).toBe("1234");
+  });
+});
+
+describe("isValidEncryptionKey", () => {
+  it("godtar base64 av 32 slumpade byte", () => {
+    expect(isValidEncryptionKey(randomBytes(32).toString("base64"))).toBe(true);
+  });
+
+  it("avvisar en nyckel med bara nollor (platshållaren som alla känner till)", () => {
+    expect(isValidEncryptionKey(Buffer.alloc(32).toString("base64"))).toBe(
+      false,
+    );
+  });
+
+  it("avvisar fel längd, tomt och sådant som inte är base64", () => {
+    expect(isValidEncryptionKey(randomBytes(31).toString("base64"))).toBe(
+      false,
+    );
+    expect(isValidEncryptionKey("")).toBe(false);
+    expect(isValidEncryptionKey("inte en nyckel!")).toBe(false);
   });
 });

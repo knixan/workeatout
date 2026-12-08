@@ -22,13 +22,27 @@ const ALGORITHM = "aes-256-gcm";
 /** 12 byte är den rekommenderade IV-längden för GCM. */
 const IV_BYTES = 12;
 
-/** Base64-strängen från env → nyckeln. Fel längd ger ett fel. */
-export function parseEncryptionKey(value: string): Buffer {
-  const key = Buffer.from(value, "base64");
-  if (key.length !== 32) {
-    throw new Error("Krypteringsnyckeln måste vara base64 av 32 byte.");
+/**
+ * Om värdet går att använda som krypteringsnyckel: base64 som blir exakt
+ * 32 byte, och inte bara nollor (platshållaren som stod i .env.example och
+ * som alla kan läsa på GitHub).
+ */
+export function isValidEncryptionKey(value: string): boolean {
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    return false;
   }
-  return key;
+  const key = Buffer.from(value, "base64");
+  return key.length === 32 && key.some((byte) => byte !== 0);
+}
+
+/** Base64-strängen från env → nyckeln. En ogiltig nyckel ger ett fel. */
+export function parseEncryptionKey(value: string): Buffer {
+  if (!isValidEncryptionKey(value)) {
+    throw new Error(
+      "Krypteringsnyckeln måste vara base64 av 32 slumpade byte.",
+    );
+  }
+  return Buffer.from(value, "base64");
 }
 
 export function encryptSecret(

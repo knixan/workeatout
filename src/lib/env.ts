@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
 
+import { isValidEncryptionKey } from "@/lib/rules/secret-encryption";
+
 // Appens miljövariabler, kontrollerade en gång när servern startar.
 // Ny variabel: lägg till den här, i .env.example och i README.
 // Bara variabler med NEXT_PUBLIC_ når klienten – lägg aldrig hemligheter där.
@@ -31,12 +33,12 @@ const schema = z.object({
   // Krypterar medlemmarnas egna Gemini-nycklar (#61). Base64 av 32 byte:
   // `openssl rand -base64 32`. En egen för Workeatout – aldrig samma som i ett
   // annat projekt. Byt nyckel: se README (Rotera krypteringsnyckeln).
-  GEMINI_ENCRYPTION_KEY: z.string().refine(isAes256Key),
+  GEMINI_ENCRYPTION_KEY: z.string().refine(isValidEncryptionKey),
   GEMINI_ENCRYPTION_KEY_VERSION: z.coerce.number().int().positive().default(1),
   // Bara under en rotation: den gamla nyckeln och dess version.
   GEMINI_PREVIOUS_ENCRYPTION_KEY: z
     .string()
-    .refine(isAes256Key)
+    .refine(isValidEncryptionKey)
     .optional()
     .or(z.literal("").transform(() => undefined)),
   GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION: z.coerce
@@ -54,14 +56,6 @@ const schema = z.object({
     .default("gemini-3.6-flash")
     .or(z.literal("").transform(() => "gemini-3.6-flash")),
 });
-
-/** Base64 som blir exakt 32 byte, nyckeln till AES-256. */
-function isAes256Key(value: string): boolean {
-  return (
-    /^[A-Za-z0-9+/]+={0,2}$/.test(value) &&
-    Buffer.from(value, "base64").length === 32
-  );
-}
 
 function isUploadThingToken(value: string): boolean {
   try {
