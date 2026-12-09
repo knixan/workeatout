@@ -1,5 +1,8 @@
 allowBuilds:
   "@prisma/engines": true
+  # Följer med Serwist (@serwist/turbopack, #35). Skriptet kontrollerar bara
+  # den färdiga binären, som kommer som optional dependency, så bygget fungerar utan det.
+  "@swc/core": false
   # Följer med tsx (seed-skriptet). Byggskriptet behövs inte – tsx fungerar utan.
   esbuild: false
   # Följer med UploadThing (@effect/platform → msgpackr). Valfritt native-tillägg –
