@@ -18,6 +18,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Android-appen (#87): installeras i stället för att visas som text.
+        source: "/app/:file*.apk",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/vnd.android.package-archive",
+          },
+          { key: "Content-Disposition", value: "attachment" },
+        ],
+      },
+      {
         // Service workern (#35) får aldrig cachas, annars dröjer det innan en
         // ny version når telefonerna.
         source: "/serwist/sw.js",

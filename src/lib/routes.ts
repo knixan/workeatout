@@ -43,6 +43,10 @@ export const ROUTES = {
   /** Träningssidorna (#34). */
   training: "/traning",
   terms: "/villkor",
+  /** Ladda ner appen (#87): Android-appen och instruktionen för iPhone. */
+  app: "/appen",
+  /** Android-appen från PWABuilder (public/app/). Ny version: byt filen. */
+  androidApk: "/app/workeatout.apk",
   /** Visas av service workern när en sida inte går att hämta utan nät (#35). */
   offline: "/offline",
   privacy: "/integritet",

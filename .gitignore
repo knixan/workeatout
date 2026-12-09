@@ -51,3 +51,13 @@ next-env.d.ts
 .claude/skills/quiz/
 .agents/skills/quiz/
 .claude/settings.local.json
+
+# Android-appen (#35): signeringsnyckeln och paketen från PWABuilder hör inte
+# hemma i repot. Nyckeln och lösenorden sparas utanför (lösenordshanterare).
+*.keystore
+*.jks
+signing-key-info.txt
+*.aab
+*.apk
+# Undantag: Android-appen som laddas ner från /appen (#87).
+!public/app/workeatout.apk

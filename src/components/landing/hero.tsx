@@ -31,7 +31,7 @@ type HeroProps = {
  */
 export function Hero({ signedIn }: HeroProps) {
   return (
-    <section className="relative flex flex-col overflow-hidden bg-nav text-nav-foreground xl:block xl:aspect-1920/964">
+    <section className="relative flex flex-col overflow-x-clip bg-nav text-nav-foreground xl:block xl:aspect-1920/964">
       <div className="relative z-10 w-full px-4 pt-10 pb-10 sm:px-6 lg:px-12 lg:pt-16 2xl:px-24 2xl:pt-28">
         <div className="xl:max-w-120 2xl:max-w-[36vw]">
           <h1 className="font-heading text-4xl leading-tight font-semibold md:text-5xl 2xl:text-6xl">
@@ -119,13 +119,12 @@ export function Hero({ signedIn }: HeroProps) {
         <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-nav to-transparent xl:hidden" />
       </div>
 
-      {/* Vågig nederkant: en kurva i sidans bakgrundsfärg som "skär" bilden,
-          så att heron flyter över i nästa sektion. */}
+      {/* Vågen överlappar nästa sektion så att ingen skarv syns vid nederkanten. */}
       <svg
         aria-hidden
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 -bottom-px z-20 h-10 w-full fill-background sm:h-16 xl:h-24"
+        className="pointer-events-none absolute inset-x-0 -bottom-0.5 z-20 h-10 w-full fill-background sm:h-16 xl:h-24"
       >
         <path d="M0,40 C320,115 720,125 1080,70 C1260,43 1380,18 1440,0 L1440,120 L0,120 Z" />
       </svg>

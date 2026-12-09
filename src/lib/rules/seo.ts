@@ -38,6 +38,7 @@ export const SITEMAP_PATHS = [
     changeFrequency: "yearly",
   },
   { path: ROUTES.signUp, priority: 0.5, changeFrequency: "yearly" },
+  { path: ROUTES.app, priority: 0.4, changeFrequency: "monthly" },
   { path: ROUTES.privacy, priority: 0.2, changeFrequency: "yearly" },
   { path: ROUTES.terms, priority: 0.2, changeFrequency: "yearly" },
 ] as const;

@@ -1,3 +1,6 @@
+import { Smartphone } from "lucide-react";
+import Link from "next/link";
+
 import { AccountSection } from "@/components/account/account-section";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
@@ -8,8 +11,12 @@ import { PortionLevelForm } from "@/components/account/portion-level-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { SignOutEverywhereButton } from "@/components/account/sign-out-everywhere-button";
+import { HideInInstalledApp } from "@/components/pwa/hide-in-installed-app";
+import { buttonVariants } from "@/components/ui/button";
+import { ROUTES } from "@/lib/routes";
 import type { PortionLevel } from "@/lib/schemas/portion";
 import type { GeminiKeyStatus } from "@/lib/services/gemini-credentials";
+import { cn } from "@/lib/utils";
 
 type AccountOverviewProps = {
   name: string;
@@ -70,6 +77,25 @@ export function AccountOverview({
           photoConsentedAt={photoConsentedAt}
         />
       </AccountSection>
+
+      {/* Inte i appen: där har man den redan (#87). */}
+      <HideInInstalledApp>
+        <AccountSection
+          title="Appen"
+          description="Ha Workeatout i telefonen som en app, med egen ikon och utan webbläsarens adressfält."
+        >
+          <Link
+            href={ROUTES.app}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-11 w-full text-sm font-semibold",
+            )}
+          >
+            <Smartphone aria-hidden />
+            Ladda ner appen
+          </Link>
+        </AccountSection>
+      </HideInInstalledApp>
 
       <AccountSection
         title="Byt lösenord"

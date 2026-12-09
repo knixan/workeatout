@@ -1,15 +1,22 @@
-import { Check } from "lucide-react";
+import { Check, Smartphone } from "lucide-react";
 import Link from "next/link";
 
+import { HideInInstalledApp } from "@/components/pwa/hide-in-installed-app";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
 // Håll punkterna i linje med Vanliga frågor (faq-section.tsx).
 const BENEFITS = [
   "Planera veckan med uträknade recept.",
   "Välj portionsstorlek, så räknas mängder och kcal om efter dig.",
   "Få en färdig inköpslista att bocka av i butiken.",
+  "Skapa ditt eget träningsschema.",
+  "Logga mat i matdagboken. Bildanalys med AI kräver en egen Gemini-nyckel.",
   "Gratis just nu, utan kortuppgifter.",
 ];
+
+const memberLink =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-heading text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none";
 
 /** "Bli medlem" på startsidan, före Vanliga frågor. Visas bara för utloggade. */
 export function MemberSection() {
@@ -39,12 +46,29 @@ export function MemberSection() {
             </li>
           ))}
         </ul>
-        <Link
-          href={ROUTES.signUp}
-          className="mt-8 inline-flex h-12 w-full items-center justify-center rounded-lg bg-highlight px-6 font-heading text-sm font-semibold text-highlight-foreground transition-colors hover:bg-highlight-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:w-auto"
-        >
-          Bli medlem
-        </Link>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Link
+            href={ROUTES.signUp}
+            className={cn(
+              memberLink,
+              "bg-primary text-primary-foreground hover:bg-primary-hover",
+            )}
+          >
+            Bli medlem
+          </Link>
+          <HideInInstalledApp>
+            <Link
+              href={ROUTES.app}
+              className={cn(
+                memberLink,
+                "bg-highlight text-highlight-foreground hover:bg-highlight-hover",
+              )}
+            >
+              <Smartphone aria-hidden className="size-4 shrink-0" />
+              Ladda ner appen
+            </Link>
+          </HideInInstalledApp>
+        </div>
       </div>
     </section>
   );

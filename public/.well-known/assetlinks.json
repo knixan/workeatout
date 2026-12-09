@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "se.workeatout.app",
+      "sha256_cert_fingerprints": [
+        "3A:E7:DB:43:BA:86:A1:B7:AA:2D:A9:9A:AB:B0:0B:1A:6B:DD:0C:D0:EB:51:0A:CB:1D:24:31:ED:60:04:D6:D7"
+      ]
+    }
+  }
+]
