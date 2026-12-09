@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Poppins } from "next/font/google";
-import { SerwistProvider } from "@serwist/turbopack/react";
+import Script from "next/script";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { APP_THEME_COLOR } from "@/lib/pwa/manifest";
+import { SERVICE_WORKER_REGISTRATION } from "@/lib/pwa/service-worker";
 import { SITE_URL } from "@/lib/rules/seo";
 import { cn } from "@/lib/utils";
 
@@ -63,21 +64,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col">
-        {/* Registrerar service workern (#35). Av i dev, så att inget cachas
-            medan man utvecklar. cacheOnNavigation av: annars sparas varje
-            besökt sida, även de med användarens data. */}
-        <SerwistProvider
-          swUrl="/serwist/sw.js"
-          disable={process.env.NODE_ENV === "development"}
-          cacheOnNavigation={false}
-        >
-          <ThemeProvider>
-            <SiteHeader />
-            {children}
-            <SiteFooter />
-            <Toaster />
-          </ThemeProvider>
-        </SerwistProvider>
+        <ThemeProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+          <Toaster />
+        </ThemeProvider>
+        {/* Registrerar service workern (#35) direkt när sidan laddas, före
+            React. Inte i dev, så att inget cachas medan man utvecklar. */}
+        {process.env.NODE_ENV === "production" && (
+          <Script id="service-worker" strategy="beforeInteractive">
+            {SERVICE_WORKER_REGISTRATION}
+          </Script>
+        )}
       </body>
     </html>
   );
