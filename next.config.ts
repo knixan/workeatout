@@ -1,3 +1,4 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -14,6 +15,21 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        // Service workern (#35) får aldrig cachas, annars dröjer det innan en
+        // ny version når telefonerna.
+        source: "/serwist/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
   },
@@ -27,4 +43,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withSerwist lägger till esbuild i serverExternalPackages (bygger sw.js).
+export default withSerwist(nextConfig);

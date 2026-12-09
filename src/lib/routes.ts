@@ -43,6 +43,8 @@ export const ROUTES = {
   /** Träningssidorna (#34). */
   training: "/traning",
   terms: "/villkor",
+  /** Visas av service workern när en sida inte går att hämta utan nät (#35). */
+  offline: "/offline",
   privacy: "/integritet",
   /** Artiklarna. Sammanfattningarna ligger på startsidan. */
   kcalArticle: "/artiklar/vad-ar-en-kcal",
