@@ -1,31 +1,41 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { searchRecipes } from "@/lib/rules/recipe-search";
 import type { WeekTarget } from "@/lib/schemas/meal-plan";
 import type { RecipeListItem } from "@/lib/services/recipes";
+import { cn } from "@/lib/utils";
 
 type RecipeSearchListProps = {
   recipes: RecipeListItem[];
   /** Platsen i veckan man väljer ett recept till, från Lägg till/Byt. */
   target?: WeekTarget;
+  filters: ReactNode;
+  mobileHelp?: ReactNode;
 };
 
 /**
  * Sökrutan och receptkorten. Sökningen sker i webbläsaren bland recepten som
  * redan är hämtade (med måltidsfiltret), så träffarna kommer medan man skriver.
  */
-export function RecipeSearchList({ recipes, target }: RecipeSearchListProps) {
+export function RecipeSearchList({
+  recipes,
+  target,
+  filters,
+  mobileHelp,
+}: RecipeSearchListProps) {
   const [query, setQuery] = useState("");
   const hits = searchRecipes(recipes, query);
   const searching = query.trim() !== "";
 
   return (
     <>
-      <div role="search" className="mt-6">
+      {/* Ett sökfält med samma tillstånd. Filtret följer läsordningen i båda lägen. */}
+      <div className="hidden sm:block">{filters}</div>
+      <div role="search" className="sm:mt-6">
         <label htmlFor="recipe-search" className="sr-only">
           Sök recept
         </label>
@@ -42,7 +52,10 @@ export function RecipeSearchList({ recipes, target }: RecipeSearchListProps) {
             placeholder="Sök på recept eller ingrediens"
             autoComplete="off"
             enterKeyHint="search"
-            className="h-12 w-full rounded-full border border-border-strong bg-card pr-12 pl-10 text-base outline-none placeholder:text-hint focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
+            className={cn(
+              "h-11 w-full rounded-full border border-border-strong bg-card pl-10 text-base outline-none placeholder:text-hint focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-12 sm:pr-12 [&::-webkit-search-cancel-button]:hidden",
+              searching ? "pr-12" : "pr-3",
+            )}
           />
           {searching && (
             <button
@@ -56,16 +69,23 @@ export function RecipeSearchList({ recipes, target }: RecipeSearchListProps) {
           )}
         </div>
       </div>
+      <div className="mt-2 space-y-3 sm:hidden">
+        {filters}
+        {mobileHelp}
+      </div>
 
       {/* aria-live: skärmläsare får höra antalet träffar när man skriver. */}
-      <p aria-live="polite" className="mt-4 text-sm text-muted-foreground">
+      <p
+        aria-live="polite"
+        className="mt-3 text-sm text-muted-foreground sm:mt-4"
+      >
         {searching
           ? `${hits.length} av ${recipes.length} recept`
           : `${recipes.length} recept`}
       </p>
 
       {hits.length > 0 ? (
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-2 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {hits.map((recipe) => (
             <li key={recipe.id}>
               <RecipeCard recipe={recipe} target={target} />

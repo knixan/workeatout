@@ -8,6 +8,7 @@ type FilterChipProps = {
   href: string;
   active: boolean;
   children: ReactNode;
+  className?: string;
 };
 
 /**
@@ -15,7 +16,12 @@ type FilterChipProps = {
  * knapp: valet hamnar i adressen, fungerar utan JavaScript och kan delas.
  * `scroll={false}` – sidan står kvar när man byter val.
  */
-export function FilterChip({ href, active, children }: FilterChipProps) {
+export function FilterChip({
+  href,
+  active,
+  children,
+  className,
+}: FilterChipProps) {
   return (
     <Link
       href={href}
@@ -26,9 +32,10 @@ export function FilterChip({ href, active, children }: FilterChipProps) {
         active
           ? "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary-hover"
           : "border-border-strong bg-card text-secondary hover:border-secondary",
+        className,
       )}
     >
-      {active && <Check aria-hidden className="size-4" />}
+      {active && <Check aria-hidden className="size-4 shrink-0" />}
       {children}
     </Link>
   );

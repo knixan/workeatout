@@ -30,14 +30,14 @@ export function RecipeCard({ recipe, target }: RecipeCardProps) {
       // Från sm: bilden överst.
       className="group flex h-full overflow-hidden rounded-2xl bg-card text-card-foreground shadow-md transition-shadow hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:flex-col"
     >
-      <div className="relative w-28 shrink-0 overflow-hidden sm:aspect-4/3 sm:w-full">
+      <div className="relative w-24 shrink-0 overflow-hidden sm:aspect-4/3 sm:w-full">
         <Image
           src={imageSrc}
           // Bilden illustrerar titeln, som står bredvid – ingen alt-text behövs.
           alt=""
           fill
           unoptimized={skipImageOptimization(imageSrc)}
-          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 112px"
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 96px"
           // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
           className="scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
         />
@@ -46,12 +46,12 @@ export function RecipeCard({ recipe, target }: RecipeCardProps) {
           ca {recipe.kcal} kcal
         </p>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 sm:gap-3 sm:p-4">
         <RecipeTags
           meal={recipe.meal}
           prepTimeMinutes={recipe.prepTimeMinutes}
         />
-        <h2 className="font-heading text-base leading-snug font-semibold sm:text-lg">
+        <h2 className="font-heading text-base leading-snug font-semibold wrap-anywhere sm:text-lg">
           {recipe.title}
         </h2>
         {/* Mobil: bilden är för smal för fliken, så kcal står under titeln. */}

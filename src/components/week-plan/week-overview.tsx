@@ -30,8 +30,8 @@ export function WeekOverview({ plan, diaryToday }: WeekOverviewProps) {
   const days = buildWeekDays(entries, dayCount);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-4 py-4 sm:gap-6 sm:py-8">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
           <CalendarDays aria-hidden className="size-9 shrink-0 text-primary" />
           Min vecka
@@ -50,46 +50,48 @@ export function WeekOverview({ plan, diaryToday }: WeekOverviewProps) {
 
       <WeekTabs active="kost" />
 
-      <DayCountPicker dayCount={dayCount} entries={entries} />
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:contents">
+        <DayCountPicker dayCount={dayCount} entries={entries} />
 
-      <p className="-mt-3 text-sm text-muted-foreground">
-        Portionsstorlek: {PORTION_LEVEL_LABELS[portionLevel]}.{" "}
-        <Link
-          href={ROUTES.account}
-          className="font-medium text-foreground underline underline-offset-4"
-        >
-          Ändra på Mitt konto
-        </Link>
-      </p>
-
-      {entries.length === 0 && (
-        <p className="text-muted-foreground">
-          Menyn är tom. Tryck på <strong>Lägg till</strong> på en måltid, eller
-          välj <strong>Lägg i veckan</strong> på ett recept.
+        <p className="text-sm text-muted-foreground sm:-mt-3">
+          Portionsstorlek: {PORTION_LEVEL_LABELS[portionLevel]}.{" "}
+          <Link
+            href={ROUTES.account}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Ändra på Mitt konto
+          </Link>
         </p>
-      )}
 
-      {days.length > 1 && (
-        <nav aria-label="Menyns dagar">
-          <ul className="grid grid-cols-7 gap-1.5">
-            {days.map(({ day }) => (
-              <li key={day}>
-                <a
-                  href={`#dag-${day}`}
-                  className="flex h-11 items-center justify-center rounded-lg border border-border-strong bg-card font-heading text-sm font-medium transition-colors hover:border-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <span aria-hidden>{day}</span>
-                  <span className="sr-only">{dayLabel(day)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+        {entries.length === 0 && (
+          <p className="text-sm text-muted-foreground sm:text-base">
+            Menyn är tom. Tryck på <strong>Lägg till</strong> på en måltid,
+            eller välj <strong>Lägg i veckan</strong> på ett recept.
+          </p>
+        )}
+
+        {days.length > 1 && (
+          <nav aria-label="Menyns dagar">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 sm:grid-cols-7 sm:gap-1.5">
+              {days.map(({ day }) => (
+                <li key={day}>
+                  <a
+                    href={`#dag-${day}`}
+                    className="flex h-11 items-center justify-center rounded-lg border border-border-strong bg-card font-heading text-sm font-medium transition-colors hover:border-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <span aria-hidden>{day}</span>
+                    <span className="sr-only">{dayLabel(day)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
 
       {/* Här kommer kcal-sammanställningen (#33). */}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:gap-4">
         {days.map((day) => (
           <WeekDayCard key={day.day} day={day} diaryToday={diaryToday} />
         ))}

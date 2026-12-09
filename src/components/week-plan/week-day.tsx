@@ -46,7 +46,7 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
     <section
       id={`dag-${day.day}`}
       aria-labelledby={headingId}
-      className="scroll-mt-24 rounded-2xl bg-card p-4 text-card-foreground shadow-md sm:p-5"
+      className="scroll-mt-24 rounded-2xl bg-card p-3 text-card-foreground shadow-md sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id={headingId} className="font-heading text-lg font-semibold">
@@ -66,7 +66,7 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
       </div>
       {/* Här kommer dagens kcal (#33). */}
 
-      <ul className="mt-2 divide-y divide-divider">
+      <ul className="mt-1 divide-y divide-divider sm:mt-2">
         {day.slots.map(({ slot, entry }) => {
           const slotLabel = MEAL_SLOT_LABELS[slot];
           const place = `${name.toLowerCase()}, ${slotLabel.toLowerCase()}`;
@@ -80,8 +80,8 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
                   aria-label={`Lägg till ${place}`}
                   // Ingen hoverbakgrund: secondary som text är bara kontrollerad mot card.
                   className={cn(
-                    "group flex items-center justify-between gap-3 rounded-md py-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    sauce ? "min-h-11 pl-4" : "min-h-14",
+                    "group flex items-center justify-between gap-3 rounded-md py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:py-2",
+                    sauce ? "min-h-11 pl-4" : "min-h-11 sm:min-h-14",
                   )}
                 >
                   <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -102,15 +102,15 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
             <li
               key={slot}
               className={cn(
-                "flex items-center gap-1 py-2",
+                "flex items-center gap-1 py-1 sm:py-2",
                 sauce ? "min-h-11 pl-4" : "min-h-14",
               )}
             >
               {/* Bilden illustrerar titeln bredvid – ingen alt-text behövs. */}
               <div
                 className={cn(
-                  "relative mr-2 shrink-0 overflow-hidden rounded-lg bg-muted",
-                  sauce ? "size-10" : "size-14",
+                  "relative mr-1 shrink-0 overflow-hidden rounded-lg bg-muted sm:mr-2",
+                  sauce ? "size-8 sm:size-10" : "size-11 sm:size-14",
                 )}
               >
                 <Image
@@ -118,7 +118,11 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
                   alt=""
                   fill
                   unoptimized={skipImageOptimization(imageSrc)}
-                  sizes="56px"
+                  sizes={
+                    sauce
+                      ? "(min-width: 640px) 40px, 32px"
+                      : "(min-width: 640px) 56px, 44px"
+                  }
                   // Förstorad lite: måltidsbilderna har rundade hörn och en kant.
                   className="scale-105 object-cover"
                 />
@@ -130,12 +134,14 @@ export function WeekDayCard({ day, diaryToday }: WeekDayCardProps) {
                 {recipe.published ? (
                   <Link
                     href={recipePath(recipe.slug)}
-                    className="font-medium underline-offset-4 hover:underline"
+                    className="font-medium underline-offset-4 hover:underline max-sm:text-sm max-sm:wrap-anywhere"
                   >
                     {recipe.title}
                   </Link>
                 ) : (
-                  <p className="font-medium">{recipe.title}</p>
+                  <p className="font-medium max-sm:text-sm max-sm:wrap-anywhere">
+                    {recipe.title}
+                  </p>
                 )}
                 <p className="text-sm text-muted-foreground">
                   {recipe.published
