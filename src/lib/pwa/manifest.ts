@@ -26,6 +26,62 @@ export const APP_MANIFEST = {
   theme_color: APP_THEME_COLOR,
   background_color: APP_THEME_COLOR,
   categories: ["health", "food", "fitness", "lifestyle"],
+  // Visas i Chromes installationsruta på Android och i PWABuilder. Tagna i
+  // mobilvy (390 px, 3x) med ett testkonto, utan riktiga uppgifter.
+  screenshots: [
+    {
+      src: "/screenshots/dagbok.webp",
+      sizes: "1170x2532",
+      type: "image/webp",
+      form_factor: "narrow",
+      label:
+        "Matdagboken: dagens måltider och ungefär hur mycket kcal det blev",
+    },
+    {
+      src: "/screenshots/vecka.webp",
+      sizes: "1170x2532",
+      type: "image/webp",
+      form_factor: "narrow",
+      label: "Veckomenyn: välj recept till de dagar du handlar för",
+    },
+    {
+      src: "/screenshots/inkopslista.webp",
+      sizes: "1170x2532",
+      type: "image/webp",
+      form_factor: "narrow",
+      label: "Inköpslistan: en rad per vara, att bocka av i affären",
+    },
+    {
+      src: "/screenshots/recept.webp",
+      sizes: "1170x2532",
+      type: "image/webp",
+      form_factor: "narrow",
+      label: "Recept med ungefärliga näringsvärden per portion",
+    },
+  ],
+  // Visas när man håller fingret på app-ikonen (Android). Matdagboken saknas,
+  // eftersom appen redan startar där.
+  shortcuts: [
+    {
+      name: "Logga mat",
+      description: "Lägg till något i dagens matdagbok",
+      // Utan ?datum=&maltid= väljer sidan idag och en måltid efter klockan.
+      url: ROUTES.diaryAdd,
+      icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+    },
+    {
+      name: "Inköpslista",
+      description: "Det du behöver handla till veckomenyn",
+      url: ROUTES.shoppingList,
+      icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+    },
+    {
+      name: "Veckomeny",
+      description: "Dina recept för dagarna du handlar för",
+      url: ROUTES.week,
+      icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+    },
+  ],
   icons: [
     {
       src: "/icons/icon-192.png",

@@ -29,8 +29,21 @@ describe("APP_MANIFEST", () => {
     );
   });
 
-  it("pekar bara på ikonfiler som finns i public/", () => {
-    for (const icon of APP_MANIFEST.icons) {
+  it("har genvägar till appens inloggade sidor, inom scope", () => {
+    const urls = APP_MANIFEST.shortcuts.map((shortcut) => shortcut.url);
+    expect(urls).toEqual([ROUTES.diaryAdd, ROUTES.shoppingList, ROUTES.week]);
+    for (const url of urls) {
+      expect(url.startsWith(APP_MANIFEST.scope)).toBe(true);
+    }
+  });
+
+  it("pekar bara på ikoner och skärmbilder som finns i public/", () => {
+    const shortcutIcons = APP_MANIFEST.shortcuts.flatMap((s) => s.icons);
+    for (const icon of [
+      ...APP_MANIFEST.icons,
+      ...shortcutIcons,
+      ...APP_MANIFEST.screenshots,
+    ]) {
       expect(existsSync(path.join("public", icon.src))).toBe(true);
     }
   });
