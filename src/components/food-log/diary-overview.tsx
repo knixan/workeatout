@@ -10,6 +10,7 @@ import Link from "next/link";
 import { FoodLogEntryRow } from "@/components/food-log/food-log-entry-row";
 import { KcalGoalForm } from "@/components/food-log/kcal-goal-form";
 import { MacroBar } from "@/components/food-log/macro-bar";
+import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { diaryAddPath, diaryPath, ROUTES } from "@/lib/routes";
 import {
   addDays,
@@ -51,10 +52,11 @@ export function DiaryOverview({
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
-        <NotebookPen aria-hidden className="size-9 shrink-0 text-primary" />
-        Matdagbok
-      </h1>
+      <MemberPageHeader
+        title="Matdagbok"
+        icon={NotebookPen}
+        illustration="diary"
+      />
 
       <nav
         aria-label="Välj dag"

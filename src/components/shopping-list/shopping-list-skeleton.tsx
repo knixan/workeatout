@@ -1,6 +1,7 @@
 import { ShoppingCart } from "lucide-react";
 
 import { LoadingStatus } from "@/components/layout/loading-status";
+import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Avdelningar och rader per avdelning som skelettet visar. */
@@ -17,10 +18,11 @@ export function ShoppingListSkeleton() {
       className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8"
     >
       <LoadingStatus label="Laddar inköpslistan" />
-      <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
-        <ShoppingCart aria-hidden className="size-9 shrink-0 text-primary" />
-        Inköpslista
-      </h1>
+      <MemberPageHeader
+        title="Inköpslista"
+        icon={ShoppingCart}
+        illustration="shopping"
+      />
 
       {CATEGORIES.map((rows, category) => (
         <div key={category} className="flex flex-col gap-2">

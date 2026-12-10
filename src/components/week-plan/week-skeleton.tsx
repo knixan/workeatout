@@ -1,6 +1,7 @@
 import { CalendarDays } from "lucide-react";
 
 import { LoadingStatus } from "@/components/layout/loading-status";
+import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Hur många dagar och måltider skelettet visar: ungefär en vanlig meny. */
@@ -18,13 +19,12 @@ export function WeekSkeleton() {
       className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-4 py-4 sm:gap-6 sm:py-8"
     >
       <LoadingStatus label="Laddar din vecka" />
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
-          <CalendarDays aria-hidden className="size-9 shrink-0 text-primary" />
-          Min vecka
-        </h1>
-        <Skeleton className="h-11 w-full sm:w-36" />
-      </header>
+      <MemberPageHeader
+        title="Min vecka"
+        icon={CalendarDays}
+        illustration={null}
+        actions={<Skeleton className="h-11 w-full sm:w-36" />}
+      />
 
       <Skeleton className="h-13 w-full rounded-xl sm:hidden" />
       <Skeleton className="h-45 w-full rounded-2xl sm:h-20" />

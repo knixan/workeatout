@@ -1,6 +1,7 @@
 import { CalendarDays, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
+import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { ShoppingListBoard } from "@/components/shopping-list/shopping-list-board";
 import { ROUTES } from "@/lib/routes";
 import type { ShoppingList } from "@/lib/rules/shopping-list";
@@ -23,10 +24,11 @@ function unavailableText(count: number): string {
 export function ShoppingListOverview({ list }: ShoppingListOverviewProps) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
-        <ShoppingCart aria-hidden className="size-9 shrink-0 text-primary" />
-        Inköpslista
-      </h1>
+      <MemberPageHeader
+        title="Inköpslista"
+        icon={ShoppingCart}
+        illustration="shopping"
+      />
 
       {list.unavailableRecipeCount > 0 && (
         <p className="rounded-lg border border-border-strong bg-card p-3 text-sm text-muted-foreground">
