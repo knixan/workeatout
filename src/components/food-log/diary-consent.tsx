@@ -2,7 +2,6 @@ import { NotebookPen } from "lucide-react";
 import Link from "next/link";
 
 import { DiaryConsentForm } from "@/components/food-log/diary-consent-form";
-import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { ROUTES } from "@/lib/routes";
 
 type DiaryConsentProps = {
@@ -14,11 +13,10 @@ type DiaryConsentProps = {
 export function DiaryConsent({ renewal }: DiaryConsentProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
-      <MemberPageHeader
-        title="Matdagbok"
-        icon={NotebookPen}
-        illustration="diary"
-      />
+      <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+        <NotebookPen aria-hidden className="size-9 shrink-0 text-primary" />
+        Matdagbok
+      </h1>
 
       <section className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground shadow-md sm:p-5">
         {renewal ? (

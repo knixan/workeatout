@@ -1,7 +1,6 @@
 import { CalendarDays, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
-import { MemberPageHeader } from "@/components/layout/member-page-header";
 import { DayCountPicker } from "@/components/week-plan/day-count-picker";
 import { StartOverButton } from "@/components/week-plan/start-over-button";
 import { WeekDayCard } from "@/components/week-plan/week-day";
@@ -32,23 +31,22 @@ export function WeekOverview({ plan, diaryToday }: WeekOverviewProps) {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-4 py-4 sm:gap-6 sm:py-8">
-      <MemberPageHeader
-        title="Min vecka"
-        icon={CalendarDays}
-        illustration="nutrition"
-        actions={
-          <>
-            <Link
-              href={ROUTES.shoppingList}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:flex-none"
-            >
-              <ShoppingCart aria-hidden className="size-4" />
-              Inköpslista
-            </Link>
-            {plan && <StartOverButton hasEntries={entries.length > 0} />}
-          </>
-        }
-      />
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <h1 className="flex items-center gap-3 font-heading text-2xl font-semibold tracking-tight">
+          <CalendarDays aria-hidden className="size-9 shrink-0 text-primary" />
+          Min vecka
+        </h1>
+        <div className="flex gap-2">
+          <Link
+            href={ROUTES.shoppingList}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:flex-none"
+          >
+            <ShoppingCart aria-hidden className="size-4" />
+            Inköpslista
+          </Link>
+          {plan && <StartOverButton hasEntries={entries.length > 0} />}
+        </div>
+      </header>
 
       <WeekTabs active="kost" />
 
