@@ -96,8 +96,8 @@ function withGrams(row: Row, grams: string): Row {
  */
 export function FoodPhotoForm({ date, today, meal }: FoodPhotoFormProps) {
   const router = useRouter();
-  const fileInputId = useId();
-  const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
   const [description, setDescription] = useState("");
   const [descriptionError, setDescriptionError] = useState<string>();
   const [image, setImage] = useState<Blob | null>(null);
@@ -225,12 +225,22 @@ export function FoodPhotoForm({ date, today, meal }: FoodPhotoFormProps) {
         />
 
         <div className="flex flex-col gap-2">
+          {/* Två fält: med capture öppnar telefonen kameran direkt, men då går
+              galleriet inte att välja. Utan capture visar nyare Android bara
+              galleriet. */}
           <input
-            ref={fileInput}
-            id={fileInputId}
+            ref={cameraInput}
             type="file"
             accept="image/*"
-            className="sr-only"
+            capture="environment"
+            className="hidden"
+            onChange={handleFile}
+          />
+          <input
+            ref={galleryInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
             onChange={handleFile}
           />
           {preview ? (
@@ -241,24 +251,35 @@ export function FoodPhotoForm({ date, today, meal }: FoodPhotoFormProps) {
               className="aspect-4/3 w-full rounded-lg object-cover"
             />
           ) : null}
-          <Button
-            type="button"
-            variant="outline"
-            disabled={preparing || estimating}
-            className="h-11 w-full gap-2 text-sm font-semibold"
-            onClick={() => fileInput.current?.click()}
-          >
-            {preview ? (
-              <ImageUp aria-hidden className="size-4" />
-            ) : (
+          {/* Datorer bryr sig inte om capture, så kameraknappen visas bara på
+              pekskärm (telefon och surfplatta). */}
+          <div className="grid gap-2 pointer-coarse:grid-cols-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={preparing || estimating}
+              className="hidden h-11 w-full gap-2 text-sm font-semibold pointer-coarse:inline-flex"
+              onClick={() => cameraInput.current?.click()}
+            >
               <Camera aria-hidden className="size-4" />
-            )}
-            {preparing
-              ? "Förbereder bilden …"
-              : preview
-                ? "Byt bild"
-                : "Ta en bild eller välj en"}
-          </Button>
+              Ta foto
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={preparing || estimating}
+              className="h-11 w-full gap-2 text-sm font-semibold"
+              onClick={() => galleryInput.current?.click()}
+            >
+              <ImageUp aria-hidden className="size-4" />
+              Välj bild
+            </Button>
+          </div>
+          {preparing && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Förbereder bilden …
+            </p>
+          )}
         </div>
 
         <SubmitButton pending={estimating} pendingText="AI tittar på bilden …">
