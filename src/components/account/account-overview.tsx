@@ -11,6 +11,7 @@ import { PortionLevelForm } from "@/components/account/portion-level-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { SignOutEverywhereButton } from "@/components/account/sign-out-everywhere-button";
+import { UnderweightNotice } from "@/components/account/underweight-notice";
 import { HideInInstalledApp } from "@/components/pwa/hide-in-installed-app";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
@@ -57,7 +58,10 @@ export function AccountOverview({
         title="Portionsstorlek"
         description="Recepten är gjorda för ca 1 650 kcal om dagen. Väljer du större portioner blir det mer kolhydrater och lite mer protein i recepten, veckan och inköpslistan. Kcal-värdena är ungefärliga, och vi sparar bara storleken, inte kön, vikt eller mål."
       >
-        <PortionLevelForm portionLevel={portionLevel} />
+        <div className="flex flex-col gap-5">
+          <UnderweightNotice />
+          <PortionLevelForm portionLevel={portionLevel} />
+        </div>
       </AccountSection>
 
       <AccountSection
