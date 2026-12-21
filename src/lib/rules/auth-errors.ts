@@ -36,6 +36,7 @@ export const WRONG_PASSWORD = "Fel lösenord";
 export type AuthForm =
   | "sign-in"
   | "sign-up"
+  | "social-sign-in"
   | "resend-verification"
   | "forgot-password"
   | "reset-password"
@@ -78,6 +79,37 @@ export function authErrorMessage(
   // Allt annat (400, 422, 500 …) är inget användaren kan åtgärda. Registreringen
   // svarar 200 även när e-posten redan finns (requireEmailVerification i auth.ts).
   return GENERIC_ERROR;
+}
+
+/** better-auths felkoder (`?error=`) efter inloggning med Google eller Facebook. */
+const SOCIAL_ERROR_MESSAGES: Record<string, string> = {
+  access_denied: "Inloggningen avbröts. Försök igen när du vill.",
+  // Facebook: kontot skapades men e-posten är inte bekräftad (requireEmailVerification).
+  email_not_verified:
+    "Bekräfta din e-postadress först. Vi har skickat en länk till dig.",
+  email_not_found:
+    "Vi fick ingen e-postadress från tjänsten. Bli medlem med e-post i stället.",
+  // Det finns ett konto med e-posten som inte kopplas ihop automatiskt (Facebook,
+  // eller ett konto som inte är bekräftat). Säger inte mer än nödvändigt.
+  account_not_linked:
+    "Vi kunde inte logga in dig på det sättet. Logga in med e-post och lösenord i stället.",
+  [BANNED_USER_CODE]: ACCOUNT_BANNED,
+};
+
+/**
+ * Texten på /logga-in när Google- eller Facebook-inloggningen misslyckades
+ * (`?error=…` från better-auth). Koden kommer från URL:en och visas aldrig
+ * själv: okända koder ger det allmänna felet. `null` = inget fel.
+ */
+export function socialSignInErrorMessage(
+  code: string | undefined,
+): string | null {
+  if (!code) {
+    return null;
+  }
+  return Object.hasOwn(SOCIAL_ERROR_MESSAGES, code)
+    ? SOCIAL_ERROR_MESSAGES[code]
+    : GENERIC_ERROR;
 }
 
 /**

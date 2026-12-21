@@ -8,6 +8,21 @@ describe("isPublicAuthRoute", () => {
     expect(isPublicAuthRoute("GET", "/reset-password/abc123")).toBe(true);
   });
 
+  it("släpper igenom Googles och Facebooks callback, bara med GET", () => {
+    expect(isPublicAuthRoute("GET", "/callback/google")).toBe(true);
+    expect(isPublicAuthRoute("GET", "/callback/facebook")).toBe(true);
+    expect(isPublicAuthRoute("POST", "/callback/google")).toBe(false);
+    expect(isPublicAuthRoute("GET", "/callback/apple")).toBe(false);
+    expect(isPublicAuthRoute("GET", "/callback/github")).toBe(false);
+    expect(isPublicAuthRoute("GET", "/callback/google/extra")).toBe(false);
+  });
+
+  it("inloggningen startar bara via vår action", () => {
+    expect(isPublicAuthRoute("POST", "/sign-in/social")).toBe(false);
+    expect(isPublicAuthRoute("POST", "/link-social")).toBe(false);
+    expect(isPublicAuthRoute("POST", "/unlink-account")).toBe(false);
+  });
+
   it("bara med GET", () => {
     expect(isPublicAuthRoute("POST", "/verify-email")).toBe(false);
     expect(isPublicAuthRoute("POST", "/reset-password/abc123")).toBe(false);

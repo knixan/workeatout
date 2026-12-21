@@ -24,6 +24,11 @@ import {
 } from "@/lib/schemas/training-plan";
 import { PORTION_LEVEL_LABELS, type PortionLevel } from "@/lib/schemas/portion";
 import {
+  SOCIAL_PROVIDER_LABELS,
+  SOCIAL_PROVIDERS,
+  type SocialProvider,
+} from "@/lib/schemas/social-providers";
+import {
   MEAL_SLOTS,
   MEAL_SLOT_LABELS,
   dayLabel,
@@ -31,7 +36,7 @@ import {
 } from "@/lib/schemas/meal-plan";
 
 /** Höjs när filens format ändras, så att den som läser filen vet vad den får. */
-export const ACCOUNT_EXPORT_VERSION = 5;
+export const ACCOUNT_EXPORT_VERSION = 6;
 
 /** Det servicen läser ur databasen. */
 export type AccountExportSource = {
@@ -41,6 +46,8 @@ export type AccountExportSource = {
     emailVerified: boolean;
     createdAt: Date;
   };
+  /** Inloggningssätten (#89): bara vilken tjänst och när, aldrig hash eller tokens. */
+  accounts: { providerId: string; createdAt: Date }[];
   sessions: {
     createdAt: Date;
     updatedAt: Date;
@@ -124,6 +131,7 @@ export type AccountExport = {
     epostBekraftad: boolean;
     registrerad: string;
   };
+  inloggningssatt: { satt: string; tillagt: string }[];
   inloggningar: {
     inloggad: string;
     senastAnvand: string;
@@ -194,6 +202,16 @@ export type AccountExport = {
   } | null;
 };
 
+/** "E-post och lösenord", "Google" eller "Facebook". */
+function signInMethodLabel(providerId: string): string {
+  if (providerId === "credential") {
+    return "E-post och lösenord";
+  }
+  return (SOCIAL_PROVIDERS as readonly string[]).includes(providerId)
+    ? SOCIAL_PROVIDER_LABELS[providerId as SocialProvider]
+    : providerId;
+}
+
 /** Filens innehåll, med dagarna och måltiderna i samma ordning som i appen. */
 export function buildAccountExport(
   source: AccountExportSource,
@@ -201,6 +219,7 @@ export function buildAccountExport(
 ): AccountExport {
   const {
     user,
+    accounts,
     sessions,
     mealPlan,
     foodDiary,
@@ -218,6 +237,12 @@ export function buildAccountExport(
       epostBekraftad: user.emailVerified,
       registrerad: user.createdAt.toISOString(),
     },
+    inloggningssatt: [...accounts]
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((account) => ({
+        satt: signInMethodLabel(account.providerId),
+        tillagt: account.createdAt.toISOString(),
+      })),
     inloggningar: [...sessions]
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
       .map((session) => ({

@@ -7,6 +7,10 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { authErrorMessage, type AuthForm } from "@/lib/rules/auth-errors";
 import { clientIp, type RateLimitedAction } from "@/lib/rules/rate-limit";
+import {
+  isRecentSignIn,
+  SIGN_IN_AGAIN_TO_DELETE,
+} from "@/lib/rules/session-freshness";
 import { ROUTES } from "@/lib/routes";
 import {
   failure,
@@ -18,6 +22,7 @@ import {
   deleteAccountSchema,
   updateNameSchema,
 } from "@/lib/schemas/auth";
+import { getSignInMethods } from "@/lib/services/account";
 import { checkRateLimit } from "@/lib/services/rate-limit";
 import { requireUser } from "@/lib/session";
 
@@ -115,9 +120,22 @@ export async function signOutEverywhere(): Promise<ActionResult> {
 export async function deleteAccount(input: unknown): Promise<ActionResult> {
   const session = await requireUser();
 
-  const parsed = deleteAccountSchema.safeParse(input);
-  if (!parsed.success) {
-    return failure(parsed.error.issues[0].message);
+  // Från databasen, aldrig från klienten: ett konto med lösenord kan inte
+  // raderas utan lösenordet, hur formuläret än ser ut.
+  const { hasPassword } = await getSignInMethods(session.user.id);
+
+  let password: string | undefined;
+  if (hasPassword) {
+    const parsed = deleteAccountSchema.safeParse(input);
+    if (!parsed.success) {
+      return failure(parsed.error.issues[0].message);
+    }
+    password = parsed.data.password;
+  } else if (!isRecentSignIn(new Date(session.session.createdAt))) {
+    // Bara Google/Facebook (#89): inget lösenord att bekräfta med, så
+    // inloggningen måste vara ny. En telefon som varit inloggad länge räcker
+    // inte. (better-auth själv godtar sessioner upp till ett dygn gamla.)
+    return failure(SIGN_IN_AGAIN_TO_DELETE);
   }
 
   const limited = await rateLimited("delete-account", session.user.email);
@@ -126,11 +144,11 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   }
 
   try {
-    // Med lösenordet raderar better-auth direkt: sessioner, inloggningar och
-    // användaren. Veckomenyn och inköpslistans val följer med (Cascade), och
+    // better-auth raderar direkt: sessioner, inloggningar och användaren.
+    // Veckomenyn och inköpslistans val följer med (Cascade), och
     // databaseHooks i auth.ts tar bort resten. Kakan tas bort.
     await auth.api.deleteUser({
-      body: { password: parsed.data.password },
+      body: password ? { password } : {},
       headers: await headers(),
     });
   } catch (error) {

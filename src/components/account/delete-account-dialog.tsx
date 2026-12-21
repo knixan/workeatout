@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { TextField } from "@/components/forms/text-field";
+import { SocialSignInButtons } from "@/components/auth/social-sign-in";
+import { PasswordField } from "@/components/forms/password-field";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -18,17 +19,39 @@ import { Button } from "@/components/ui/button";
 import { deleteAccount } from "@/lib/actions/account";
 import { notifyResult } from "@/lib/notify";
 import { ROUTES } from "@/lib/routes";
+import { SIGN_IN_AGAIN_TO_DELETE } from "@/lib/rules/session-freshness";
 import {
   deleteAccountSchema,
   type DeleteAccountInput,
 } from "@/lib/schemas/auth";
 import { firstFieldErrors, type FieldErrors } from "@/lib/schemas/field-errors";
+import {
+  SOCIAL_PROVIDER_LABELS,
+  type SocialProvider,
+} from "@/lib/schemas/social-providers";
 
 /**
- * Radera kontot: en knapp som öppnar en bekräftelse. Lösenordet krävs, så att
- * en upplåst telefon inte räcker. Går inte att ångra.
+ * Hur ägaren bekräftar raderingen, bestämt på servern (sidan /konto):
+ * - "password": kontot har ett lösenord, som måste skrivas in,
+ * - "recent": bara Google/Facebook och inloggad de senaste 10 minuterna,
+ * - "reauth": bara Google/Facebook, men inloggningen är äldre. Logga in igen först.
+ * Servern kontrollerar samma sak igen i deleteAccount.
  */
-export function DeleteAccountDialog() {
+export type DeleteConfirmation =
+  | { mode: "password" }
+  | { mode: "recent" }
+  | { mode: "reauth"; providers: SocialProvider[] };
+
+type DeleteAccountDialogProps = { confirmation: DeleteConfirmation };
+
+/**
+ * Radera kontot: en knapp som öppnar en bekräftelse. Lösenordet (eller en ny
+ * inloggning för konton utan lösenord) krävs, så att en upplåst telefon inte
+ * räcker. Går inte att ångra.
+ */
+export function DeleteAccountDialog({
+  confirmation,
+}: DeleteAccountDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -47,21 +70,28 @@ export function DeleteAccountDialog() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = deleteAccountSchema.safeParse(
-      Object.fromEntries(new FormData(event.currentTarget)),
-    );
-    if (!parsed.success) {
-      setErrors(firstFieldErrors(parsed.error));
-      return;
+    let input: DeleteAccountInput | Record<string, never> = {};
+    if (confirmation.mode === "password") {
+      const parsed = deleteAccountSchema.safeParse(
+        Object.fromEntries(new FormData(event.currentTarget)),
+      );
+      if (!parsed.success) {
+        setErrors(firstFieldErrors(parsed.error));
+        return;
+      }
+      input = parsed.data;
     }
     setErrors({});
 
     startTransition(async () => {
-      const result = await deleteAccount(parsed.data);
+      const result = await deleteAccount(input);
       notifyResult(result);
       if (result.ok) {
         setOpen(false);
         router.replace(ROUTES.home);
+      } else if (result.error === SIGN_IN_AGAIN_TO_DELETE) {
+        // Inloggningen hann bli för gammal: sidan räknar om och visar knapparna.
+        router.refresh();
       }
     });
   }
@@ -88,38 +118,61 @@ export function DeleteAccountDialog() {
             alltid. Det går inte att ångra.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="flex flex-col gap-5"
-        >
-          <TextField
-            name="password"
-            type="password"
-            label="Ditt lösenord"
-            description="Skriv ditt lösenord för att bekräfta."
-            autoComplete="current-password"
-            required
-            error={errors.password}
-          />
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              disabled={pending}
-              className="h-11 text-sm font-semibold"
-            >
-              Avbryt
-            </AlertDialogCancel>
-            <Button
-              type="submit"
-              variant="destructive"
-              disabled={pending}
-              aria-busy={pending || undefined}
-              className="h-11 text-sm font-semibold"
-            >
-              {pending ? "Raderar …" : "Radera kontot"}
-            </Button>
-          </AlertDialogFooter>
-        </form>
+        {confirmation.mode === "reauth" ? (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">
+              Logga in igen med{" "}
+              {confirmation.providers
+                .map((p) => SOCIAL_PROVIDER_LABELS[p])
+                .join(" eller ")}{" "}
+              för att bekräfta att det är du. Sedan kan du radera kontot här.
+            </p>
+            <SocialSignInButtons
+              providers={confirmation.providers}
+              returnTo={ROUTES.account}
+              verb="Logga in igen med"
+            />
+            <AlertDialogFooter>
+              <AlertDialogCancel className="h-11 text-sm font-semibold">
+                Avbryt
+              </AlertDialogCancel>
+            </AlertDialogFooter>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="flex flex-col gap-5"
+          >
+            {confirmation.mode === "password" && (
+              <PasswordField
+                name="password"
+                label="Ditt lösenord"
+                description="Skriv ditt lösenord för att bekräfta."
+                autoComplete="current-password"
+                required
+                error={errors.password}
+              />
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel
+                disabled={pending}
+                className="h-11 text-sm font-semibold"
+              >
+                Avbryt
+              </AlertDialogCancel>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={pending}
+                aria-busy={pending || undefined}
+                className="h-11 text-sm font-semibold"
+              >
+                {pending ? "Raderar …" : "Radera kontot"}
+              </Button>
+            </AlertDialogFooter>
+          </form>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { SubmitButton } from "@/components/forms/submit-button";
-import { TextField } from "@/components/forms/text-field";
+import { PasswordField } from "@/components/forms/password-field";
 import { resetPassword } from "@/lib/actions/auth";
 import { notifyResult } from "@/lib/notify";
 import { ROUTES } from "@/lib/routes";
@@ -49,18 +49,16 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <TextField
+      <PasswordField
         name="password"
-        type="password"
         label="Nytt lösenord"
         description={`Minst ${PASSWORD_MIN_LENGTH} tecken. Ett långt lösenord är säkrast.`}
         autoComplete="new-password"
         required
         error={errors.password}
       />
-      <TextField
+      <PasswordField
         name="confirmPassword"
-        type="password"
         label="Nytt lösenord igen"
         autoComplete="new-password"
         required

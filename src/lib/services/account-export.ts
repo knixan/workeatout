@@ -23,6 +23,8 @@ export async function getAccountExport(
       email: true,
       emailVerified: true,
       createdAt: true,
+      // Bara vilken tjänst och när, aldrig lösenordshash eller tokens.
+      accounts: { select: { providerId: true, createdAt: true } },
       sessions: {
         select: {
           createdAt: true,
@@ -116,6 +118,7 @@ export async function getAccountExport(
   }
 
   const {
+    accounts,
     sessions,
     mealPlan,
     foodDiary,
@@ -126,6 +129,7 @@ export async function getAccountExport(
   return buildAccountExport(
     {
       user: account,
+      accounts,
       sessions,
       mealPlan: mealPlan && {
         ...mealPlan,

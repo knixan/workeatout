@@ -2,11 +2,14 @@
 
 import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { authErrorMessage, type AuthForm } from "@/lib/rules/auth-errors";
 import { clientIp, type RateLimitedAction } from "@/lib/rules/rate-limit";
 import { safeReturnTo, withReturnTo } from "@/lib/rules/return-to";
+import { configuredSocialProviders } from "@/lib/rules/social-providers";
 import { withMinimumDuration } from "@/lib/rules/timing";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -21,9 +24,11 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/schemas/auth";
+import { socialSignInSchema } from "@/lib/schemas/social-providers";
 import { checkRateLimit } from "@/lib/services/rate-limit";
 
-// Registrering, inloggning, utloggning, bekräftelselänkar och lösenord.
+// Registrering, inloggning (även med Google och Facebook), utloggning,
+// bekräftelselänkar och lösenord.
 // better-auth är "servicen" här – den skriver till user/account/session och
 // sätter sessionskakan (nextCookies). Bara utloggningen kräver en session.
 // Indata är `unknown`: allt från klienten valideras med zod innan det används.
@@ -128,6 +133,60 @@ export async function signIn(
   }
 
   return success("Välkommen!");
+}
+
+/**
+ * "Fortsätt med Google/Facebook" (#89): startar inloggningen och skickar
+ * webbläsaren till tjänsten. better-auth sätter en signerad state-kaka
+ * (nextCookies), som callbacken kontrollerar, så ingen annan sajt kan avsluta
+ * flödet åt användaren. Efteråt kommer man till `returnTo`, eller till
+ * /logga-in?error=… om något gick fel. Används också på /konto för att logga
+ * in igen innan ett konto utan lösenord raderas.
+ */
+export async function signInWithProvider(
+  input: unknown,
+  returnTo?: unknown,
+): Promise<ActionResult> {
+  const parsed = socialSignInSchema.safeParse(input);
+  if (!parsed.success) {
+    return failure(parsed.error.issues[0].message);
+  }
+  const { provider } = parsed.data;
+  // Bara tjänster med nycklar, annars är knappen inte heller synlig.
+  if (!configuredSocialProviders(env).includes(provider)) {
+    return failure();
+  }
+
+  const limited = await rateLimited("social-sign-in");
+  if (limited) {
+    return failure(limited);
+  }
+
+  const target = safeReturnTo(returnTo);
+  let url: string | undefined;
+  try {
+    const result = await auth.api.signInSocial({
+      body: {
+        provider,
+        // Relativa adresser till vår egen sajt (safeReturnTo). better-auth
+        // kontrollerar dem också mot trustedOrigins.
+        callbackURL: target,
+        errorCallbackURL: withReturnTo(ROUTES.signIn, target),
+        // Vi skickar vidare själva, med redirect() nedanför.
+        disableRedirect: true,
+      },
+      headers: await headers(),
+    });
+    url = result.url;
+  } catch (error) {
+    return authFailure("social-sign-in", error);
+  }
+  if (!url) {
+    return failure();
+  }
+
+  // Utanför try: redirect() kastar ett eget fel som Next fångar.
+  redirect(url);
 }
 
 export async function resendVerification(

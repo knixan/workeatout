@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { SubmitButton } from "@/components/forms/submit-button";
+import { PasswordField } from "@/components/forms/password-field";
 import { TextField } from "@/components/forms/text-field";
 import { signIn } from "@/lib/actions/auth";
 import { notifyResult } from "@/lib/notify";
@@ -59,9 +60,8 @@ export function SignInForm({ returnTo }: SignInFormProps) {
         required
         error={errors.email}
       />
-      <TextField
+      <PasswordField
         name="password"
-        type="password"
         label="Lösenord"
         autoComplete="current-password"
         required

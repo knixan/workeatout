@@ -20,6 +20,7 @@ export type RateLimitRule = {
 export type RateLimitedAction =
   | "sign-in"
   | "sign-up"
+  | "social-sign-in"
   | "forgot-password"
   | "resend-verification"
   | "reset-password"
@@ -44,6 +45,11 @@ export const RATE_LIMITS: Record<
     ip: { max: 5, windowSeconds: 60 * MINUTE },
     // Varje registrering skickar ett mejl till adressen.
     email: { max: 3, windowSeconds: 60 * MINUTE },
+  },
+  // "Fortsätt med Google/Facebook" (#89): lösenordet prövas hos tjänsten,
+  // inte hos oss. Gränsen stoppar bara den som skriptar starten av flödet.
+  "social-sign-in": {
+    ip: { max: 20, windowSeconds: 15 * MINUTE },
   },
   "forgot-password": {
     ip: { max: 5, windowSeconds: 15 * MINUTE },

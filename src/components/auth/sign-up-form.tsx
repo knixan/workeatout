@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
 import { SubmitButton } from "@/components/forms/submit-button";
+import { PasswordField } from "@/components/forms/password-field";
 import { TextField } from "@/components/forms/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
@@ -69,9 +70,8 @@ export function SignUpForm({ returnTo }: SignUpFormProps) {
         required
         error={errors.email}
       />
-      <TextField
+      <PasswordField
         name="password"
-        type="password"
         label="Lösenord"
         description={`Minst ${PASSWORD_MIN_LENGTH} tecken. Ett långt lösenord är säkrast.`}
         autoComplete="new-password"

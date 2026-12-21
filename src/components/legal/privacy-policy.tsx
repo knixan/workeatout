@@ -38,7 +38,8 @@ const LEGITIMATE_INTEREST_SECURITY =
 const PERSONAL_DATA = [
   {
     title: "Ditt konto",
-    description: "Namn, e-postadress, lösenord och när kontot skapades.",
+    description:
+      "Namn, e-postadress, lösenord (om du har ett) och när kontot skapades. Loggar du in med Google eller Facebook sparar vi också vilken tjänst det är, ett id för ditt konto där och när du lade till den.",
     facts: [
       {
         label: "Varför",
@@ -51,7 +52,7 @@ const PERSONAL_DATA = [
         value: `Tills du raderar kontot. Har du inte loggat in på ${INACTIVE_ACCOUNT_MONTHS} månader raderar vi kontot – vi mejlar dig ${INACTIVE_ACCOUNT_WARNING_DAYS} dagar innan.`,
       },
     ],
-    note: "Lösenordet sparas bara hashat – ingen, inte heller vi, kan läsa det.",
+    note: "Lösenordet sparas bara hashat – ingen, inte heller vi, kan läsa det. Från Google och Facebook sparar vi varken profilbild eller nycklar (tokens) till ditt konto där.",
   },
   {
     title: "Din veckomeny och inköpslista",
@@ -314,6 +315,20 @@ export function PrivacyPolicy() {
           När uppgifter förs över till USA skyddas de av EU–US Data Privacy
           Framework eller EU:s standardavtalsklausuler – avtal som
           EU-kommissionen har godkänt och som kräver samma skydd som inom EU.
+        </p>
+        <h3 className="font-heading text-base font-semibold">
+          Logga in med Google eller Facebook
+        </h3>
+        <p>
+          Väljer du att logga in med <strong>Google</strong> eller{" "}
+          <strong>Facebook</strong> (Meta) skickas du till deras inloggning. Vi
+          får då ditt namn, din e-postadress och ett id för ditt konto hos dem,
+          och de får veta att du loggar in hos Workeatout. Vi skickar inget
+          annat om dig till dem. Google och Meta är inte våra
+          personuppgiftsbiträden: de ansvarar själva för det som händer hos dem,
+          och deras egna integritetspolicyer gäller där. Båda kan behandla
+          uppgifter utanför EU, bland annat i USA. Vill du inte det: bli medlem
+          med e-post och lösenord i stället.
         </p>
         <h3 className="font-heading text-base font-semibold">
           Var näringsvärdena kommer ifrån

@@ -9,6 +9,7 @@ import {
   TOO_MANY_ATTEMPTS,
   WRONG_PASSWORD,
   authErrorMessage,
+  socialSignInErrorMessage,
   verificationLinkError,
 } from "@/lib/rules/auth-errors";
 import { GENERIC_ERROR } from "@/lib/schemas/action-result";
@@ -105,5 +106,36 @@ describe("authErrorMessage – mitt konto", () => {
     expect(authErrorMessage("change-password", 500)).toBe(GENERIC_ERROR);
     expect(authErrorMessage("delete-account", undefined)).toBe(GENERIC_ERROR);
     expect(authErrorMessage("update-name", 400)).toBe(GENERIC_ERROR);
+  });
+});
+
+describe("socialSignInErrorMessage", () => {
+  it("inget fel utan kod", () => {
+    expect(socialSignInErrorMessage(undefined)).toBeNull();
+    expect(socialSignInErrorMessage("")).toBeNull();
+  });
+
+  it("säger vad som hände när det går att åtgärda", () => {
+    expect(socialSignInErrorMessage("access_denied")).toMatch(/avbröts/);
+    expect(socialSignInErrorMessage("email_not_verified")).toMatch(
+      /Bekräfta din e-postadress/,
+    );
+    expect(socialSignInErrorMessage("BANNED_USER")).toBe(ACCOUNT_BANNED);
+  });
+
+  it("avslöjar inte att e-posten redan har ett konto", () => {
+    const text = socialSignInErrorMessage("account_not_linked");
+    expect(text).not.toMatch(/finns redan|redan ett konto/i);
+  });
+
+  it("visar aldrig koden från URL:en", () => {
+    for (const code of [
+      "state_mismatch",
+      "<script>alert(1)</script>",
+      "toString",
+      "__proto__",
+    ]) {
+      expect(socialSignInErrorMessage(code)).toBe(GENERIC_ERROR);
+    }
   });
 });

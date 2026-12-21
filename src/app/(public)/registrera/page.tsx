@@ -3,13 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/auth-card";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { SignUpForm } from "@/components/auth/sign-up-form";
+import { env } from "@/lib/env";
 import { ROUTES } from "@/lib/routes";
 import {
   RETURN_TO_PARAM,
   safeReturnTo,
   withReturnTo,
 } from "@/lib/rules/return-to";
+import { configuredSocialProviders } from "@/lib/rules/social-providers";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -47,6 +50,10 @@ export default async function SignUpPage({
         </>
       }
     >
+      <SocialSignIn
+        providers={configuredSocialProviders(env)}
+        returnTo={returnTo}
+      />
       <SignUpForm returnTo={returnTo} />
     </AuthCard>
   );

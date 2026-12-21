@@ -8,6 +8,7 @@ import { admin } from "better-auth/plugins";
 
 import { accountDeletionHooks } from "@/lib/rules/account-deletion";
 import { publicAuthRoutesOnly } from "@/lib/rules/auth-http";
+import { oauthTokenHooks } from "@/lib/rules/oauth-tokens";
 import { adminPluginOptions } from "@/lib/rules/permissions";
 import { sessionOptions } from "@/lib/rules/retention";
 
@@ -33,9 +34,12 @@ export function createTestAuth() {
     emailAndPassword: { enabled: true },
     session: sessionOptions,
     user: { deleteUser: { enabled: true } },
-    databaseHooks: accountDeletionHooks(async (userId) => {
-      cleanedUp.push(userId);
-    }),
+    databaseHooks: {
+      ...accountDeletionHooks(async (userId) => {
+        cleanedUp.push(userId);
+      }),
+      ...oauthTokenHooks(),
+    },
     rateLimit: { enabled: false },
     logger: { disabled: true },
     telemetry: { enabled: false },

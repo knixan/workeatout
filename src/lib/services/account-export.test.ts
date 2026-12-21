@@ -45,9 +45,12 @@ describe("getAccountExport", () => {
     const keys = selectedKeys(findUnique.mock.calls[0][0].select ?? {});
     for (const forbidden of [
       "id",
-      "accounts",
       "password",
       "token",
+      "accessToken",
+      "refreshToken",
+      "idToken",
+      "accountId",
       "role",
       "banned",
       "banReason",
@@ -55,6 +58,16 @@ describe("getAccountExport", () => {
     ]) {
       expect(keys).not.toContain(forbidden);
     }
+  });
+
+  it("läser bara vilken tjänst och när ur inloggningssätten (account)", async () => {
+    findUnique.mockResolvedValue(null);
+
+    await getAccountExport("anna-id", exportedAt);
+
+    expect(findUnique.mock.calls[0][0].select?.accounts).toEqual({
+      select: { providerId: true, createdAt: true },
+    });
   });
 
   it("tar med portionsstorleken (GDPR: all användardata ska med)", async () => {
@@ -100,6 +113,7 @@ describe("getAccountExport", () => {
       email: "anna@example.se",
       emailVerified: true,
       createdAt: exportedAt,
+      accounts: [],
       sessions: [],
       mealPlan: {
         dayCount: 1,

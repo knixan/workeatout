@@ -18,6 +18,7 @@ function source(
       emailVerified: true,
       createdAt: new Date("2026-10-01T10:00:00Z"),
     },
+    accounts: [],
     sessions: [],
     mealPlan: null,
     foodDiary: null,
@@ -33,7 +34,7 @@ describe("buildAccountExport", () => {
 
     expect(result).toEqual({
       tjanst: "Workeatout",
-      version: 5,
+      version: 6,
       exporterad: "2026-11-12T08:30:00.000Z",
       konto: {
         namn: "Anna Andersson",
@@ -41,6 +42,7 @@ describe("buildAccountExport", () => {
         epostBekraftad: true,
         registrerad: "2026-10-01T10:00:00.000Z",
       },
+      inloggningssatt: [],
       inloggningar: [],
       veckomeny: null,
       inkopslistansVal: [],
@@ -48,6 +50,29 @@ describe("buildAccountExport", () => {
       geminiNyckel: null,
       traningsschema: null,
     });
+  });
+
+  it("tar med inloggningssätten, äldst först, utan hash eller tokens", () => {
+    const result = buildAccountExport(
+      source({
+        accounts: [
+          {
+            providerId: "google",
+            createdAt: new Date("2026-12-01T10:00:00Z"),
+          },
+          {
+            providerId: "credential",
+            createdAt: new Date("2026-10-01T10:00:00Z"),
+          },
+        ],
+      }),
+      exportedAt,
+    );
+
+    expect(result.inloggningssatt).toEqual([
+      { satt: "E-post och lösenord", tillagt: "2026-10-01T10:00:00.000Z" },
+      { satt: "Google", tillagt: "2026-12-01T10:00:00.000Z" },
+    ]);
   });
 
   it("tar med inloggningarna, äldst först, utan token eller id", () => {
@@ -363,6 +388,14 @@ describe("buildAccountExport", () => {
         role: "admin",
         password: "hemlig-hash",
       },
+      accounts: [
+        {
+          providerId: "google",
+          createdAt: exportedAt,
+          accessToken: "hemlig-access-token",
+          password: "hemlig-hash",
+        },
+      ],
       sessions: [
         {
           createdAt: exportedAt,

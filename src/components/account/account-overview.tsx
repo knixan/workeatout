@@ -3,7 +3,10 @@ import Link from "next/link";
 
 import { AccountSection } from "@/components/account/account-section";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
-import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
+import {
+  DeleteAccountDialog,
+  type DeleteConfirmation,
+} from "@/components/account/delete-account-dialog";
 import { DownloadDataLink } from "@/components/account/download-data-link";
 import { FoodDiarySettings } from "@/components/account/food-diary-settings";
 import { GeminiKeySettings } from "@/components/account/gemini-key-settings";
@@ -16,6 +19,10 @@ import { HideInInstalledApp } from "@/components/pwa/hide-in-installed-app";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import type { PortionLevel } from "@/lib/schemas/portion";
+import {
+  SOCIAL_PROVIDER_LABELS,
+  type SocialProvider,
+} from "@/lib/schemas/social-providers";
 import type { GeminiKeyStatus } from "@/lib/services/gemini-credentials";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +36,12 @@ type AccountOverviewProps = {
   geminiKey: GeminiKeyStatus;
   /** När samtycket till foto gavs, eller null. */
   photoConsentedAt: Date | null;
+  /** Har kontot ett lösenord? Annars loggar man in med Google/Facebook. */
+  hasPassword: boolean;
+  /** Google och Facebook som kontot är kopplat till. */
+  providers: SocialProvider[];
+  /** Hur raderingen bekräftas (lösenord eller ny inloggning). */
+  deleteConfirmation: DeleteConfirmation;
 };
 
 /** /konto: logga ut, uppgifter, portioner, matdagbok, lösenord, inloggningar och radering. */
@@ -39,7 +52,14 @@ export function AccountOverview({
   diaryConsentedAt,
   geminiKey,
   photoConsentedAt,
+  hasPassword,
+  providers,
+  deleteConfirmation,
 }: AccountOverviewProps) {
+  const providerNames = providers
+    .map((p) => SOCIAL_PROVIDER_LABELS[p])
+    .join(" och ");
+
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
       {/* Logga ut överst, där man letar – menyn har ingen egen knapp. */}
@@ -101,12 +121,19 @@ export function AccountOverview({
         </AccountSection>
       </HideInInstalledApp>
 
-      <AccountSection
-        title="Byt lösenord"
-        description="Du loggas ut på alla andra enheter när lösenordet är bytt."
-      >
-        <ChangePasswordForm />
-      </AccountSection>
+      {hasPassword ? (
+        <AccountSection
+          title="Byt lösenord"
+          description="Du loggas ut på alla andra enheter när lösenordet är bytt."
+        >
+          <ChangePasswordForm />
+        </AccountSection>
+      ) : (
+        <AccountSection
+          title="Lösenord"
+          description={`Du loggar in med ${providerNames} och har inget lösenord här. Vill du kunna logga in med e-post också: logga ut och välj "Glömt lösenordet?" på inloggningen.`}
+        />
+      )}
 
       <AccountSection
         title="Inloggningar"
@@ -127,7 +154,7 @@ export function AccountOverview({
         description="Allt vi har sparat om dig raderas: kontot, veckomenyn, portionsstorleken, dina val i inköpslistan, matdagboken och din Gemini-nyckel."
         tone="danger"
       >
-        <DeleteAccountDialog />
+        <DeleteAccountDialog confirmation={deleteConfirmation} />
       </AccountSection>
     </main>
   );

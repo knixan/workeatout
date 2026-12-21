@@ -18,8 +18,10 @@ import {
   VERIFICATION_LINK_HOURS,
 } from "@/lib/rules/email-content";
 import { publicAuthRoutesOnly } from "@/lib/rules/auth-http";
+import { oauthTokenHooks } from "@/lib/rules/oauth-tokens";
 import { adminPluginOptions } from "@/lib/rules/permissions";
 import { sessionOptions } from "@/lib/rules/retention";
+import { socialProviderOptions } from "@/lib/rules/social-providers";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/schemas/auth";
 import { deleteAccountLeftovers } from "@/lib/services/account";
 
@@ -89,20 +91,45 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
   },
 
+  // Logga in med Google och Facebook (#89), bara de som har nycklar i .env.
+  // Starten går via vår action (signInWithProvider), bara callbacken är
+  // öppen över HTTP (auth-http.ts). Facebook kräver bekräftad e-post.
+  socialProviders: socialProviderOptions(env),
+
+  account: {
+    // Tjänstens tokens används aldrig och sparas inte (oauthTokenHooks), så
+    // det finns inget att uppdatera vid nästa inloggning.
+    updateAccountOnSignIn: false,
+    accountLinking: {
+      enabled: true,
+      // Google-inloggning med samma e-post som ett befintligt konto kopplas
+      // ihop, men bara om Google har bekräftat e-posten och vårt konto också är
+      // bekräftat (requireLocalEmailVerified, standard i better-auth).
+      // Facebook bekräftar inte e-posten och kopplas aldrig ihop automatiskt:
+      // annars kunde någon ta över ett konto med en påhittad Facebook-e-post.
+      trustedProviders: ["google"],
+    },
+  },
+
   // Hur länge en inloggning gäller. Står i integritetspolicyn – ändra i
   // src/lib/rules/retention.ts, inte här.
   session: sessionOptions,
 
   user: {
     // Mitt konto: radera kontot (GDPR). Går bara via deleteAccount i
-    // src/lib/actions/account.ts, som alltid skickar lösenordet – en upplåst
-    // inloggad telefon räcker inte för att radera kontot.
+    // src/lib/actions/account.ts, som skickar lösenordet, eller för ett konto
+    // utan lösenord (Google, Facebook) kräver en inloggning de senaste 10
+    // minuterna. En upplåst inloggad telefon räcker inte för att radera kontot.
     deleteUser: { enabled: true },
   },
 
   // Städar efter varje raderat konto – både när användaren raderar sig själv
   // och när en admin gör det (removeUser). Resten följer med via Cascade.
-  databaseHooks: accountDeletionHooks(deleteAccountLeftovers),
+  // oauthTokenHooks: Googles och Facebooks tokens sparas aldrig i `account`.
+  databaseHooks: {
+    ...accountDeletionHooks(deleteAccountLeftovers),
+    ...oauthTokenHooks(),
+  },
 
   emailVerification: {
     // Skickas utan att svaret väntar på mejlet: annars tar en ny e-post
@@ -132,7 +159,8 @@ export const auth = betterAuth({
     // eller via updateUser – bara av en admin (setRole) eller med CLI:t
     // (create-admin, se README).
     admin(adminPluginOptions),
-    // Över HTTP (/api/auth/*) går bara länkarna i mejlen att öppna. Allt annat
+    // Över HTTP (/api/auth/*) går bara länkarna i mejlen och Googles och
+    // Facebooks callback att öppna. Allt annat
     // (registrering, inloggning, /delete-user, /update-user, /admin/* …) går
     // bara via våra server actions, med zod, rate limiting och lösenord.
     publicAuthRoutesOnly(),

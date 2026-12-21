@@ -45,8 +45,20 @@ pnpm dev                # http://localhost:3000
 | `GEMINI_ENCRYPTION_KEY_VERSION`                                            | Versionen av nyckeln ovan, `1` från början. Höjs vid rotation                                                                                                                                                                       |
 | `GEMINI_PREVIOUS_ENCRYPTION_KEY`, `GEMINI_PREVIOUS_ENCRYPTION_KEY_VERSION` | Bara under en rotation: den gamla nyckeln och dess version                                                                                                                                                                          |
 | `GEMINI_MODEL`                                                             | Valfri. Modellen som uppskattar maten, `gemini-3.6-flash` om den saknas                                                                                                                                                             |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                 | Valfria. Logga in med Google, se nedan. Båda eller ingen                                                                                                                                                                            |
+| `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                             | Valfria. Logga in med Facebook, se nedan. Båda eller ingen                                                                                                                                                                          |
 
 Nya variabler läggs till här, i `.env.example`, i `src/lib/env.ts` och som platshållare i `.github/workflows/ci.yml`.
+
+### Logga in med Google och Facebook
+
+Knapparna visas bara för tjänster som har både id och hemlighet. Redirect-URI:n är `<BETTER_AUTH_URL>/api/auth/callback/<tjänst>`, alltså `http://localhost:3000/api/auth/callback/google` lokalt och `https://www.workeatout.se/api/auth/callback/google` i produktion (likadant med `facebook`). Lägg in båda hos tjänsten.
+
+- **Google:** [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → Create credentials → OAuth client ID → Web application. Lägg in redirect-URI:erna under "Authorized redirect URIs". Under "OAuth consent screen": appens namn, länkar till `/integritet` och `/villkor`, och scopes `email`, `profile`, `openid`. Publicera appen (annars kan bara testanvändare logga in).
+- **Facebook:** [Meta for Developers](https://developers.facebook.com/apps) → Create app → "Authenticate and request data from users with Facebook Login". Under Facebook Login → Settings: redirect-URI:erna under "Valid OAuth Redirect URIs". App ID och App Secret finns under App settings → Basic, där också länken till integritetspolicyn och en URL för radering av data (`/integritet`) ska stå. Byt appen till Live.
+- Lägg variablerna i `.env` och i Vercel (Production och Preview). Preview-adresser byts för varje deploy, så inloggning med Google och Facebook fungerar bara på adresser som står hos tjänsten.
+
+Apple kommer senare: det kräver ett betalt utvecklarkonto och en https-adress (fungerar inte på localhost).
 
 ### Rotera krypteringsnyckeln för Gemini
 

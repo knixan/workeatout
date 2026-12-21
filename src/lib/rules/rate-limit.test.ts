@@ -88,6 +88,11 @@ describe("RATE_LIMITS", () => {
       expect(RATE_LIMITS[action].email?.max).toBeLessThanOrEqual(3);
     }
   });
+
+  it("begränsar starten av inloggning med Google och Facebook per IP", () => {
+    expect(RATE_LIMITS["social-sign-in"].ip.max).toBeGreaterThan(0);
+    expect(RATE_LIMITS["social-sign-in"].ip.max).toBeLessThanOrEqual(20);
+  });
 });
 
 describe("RATE_LIMITS – mitt konto", () => {

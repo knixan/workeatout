@@ -18,6 +18,8 @@ type TextFieldProps = Omit<React.ComponentProps<"input">, "id"> & {
   description?: string;
   /** Felet från zod för fältet, visas under fältet. */
   error?: string;
+  /** En knapp inne i fältet, längst till höger (t.ex. ögat i PasswordField). */
+  endAdornment?: React.ReactNode;
 };
 
 /**
@@ -28,6 +30,7 @@ export function TextField({
   label,
   description,
   error,
+  endAdornment,
   className,
   ...props
 }: TextFieldProps) {
@@ -40,18 +43,35 @@ export function TextField({
       .filter(Boolean)
       .join(" ") || undefined;
 
+  const input = (
+    <Input
+      id={id}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy}
+      className={cn(
+        "h-11 px-3 text-base md:text-base",
+        endAdornment && "pr-12",
+        className,
+      )}
+      {...props}
+    />
+  );
+
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id} className="text-sm">
         {label}
       </FieldLabel>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn("h-11 px-3 text-base md:text-base", className)}
-        {...props}
-      />
+      {endAdornment ? (
+        <div className="relative">
+          {input}
+          <div className="absolute inset-y-0 right-0 flex items-center">
+            {endAdornment}
+          </div>
+        </div>
+      ) : (
+        input
+      )}
       {description && (
         <FieldDescription id={descriptionId} className="text-sm">
           {description}

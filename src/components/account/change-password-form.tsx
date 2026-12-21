@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { SubmitButton } from "@/components/forms/submit-button";
-import { TextField } from "@/components/forms/text-field";
+import { PasswordField } from "@/components/forms/password-field";
 import { changePassword } from "@/lib/actions/account";
 import { notifyResult } from "@/lib/notify";
 import {
@@ -16,6 +16,8 @@ import { firstFieldErrors, type FieldErrors } from "@/lib/schemas/field-errors";
 export function ChangePasswordForm() {
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<ChangePasswordInput>>({});
+  // Byts efter ett bytt lösenord: fälten ritas om, tomma och med ögat stängt.
+  const [formKey, setFormKey] = useState(0);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,34 +35,37 @@ export function ChangePasswordForm() {
       const result = await changePassword(parsed.data);
       notifyResult(result);
       if (result.ok) {
-        // Lösenorden ska inte ligga kvar i fälten.
+        // Lösenorden ska inte ligga kvar i fälten, och inte heller synas.
         form.reset();
+        setFormKey((k) => k + 1);
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <TextField
+    <form
+      key={formKey}
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-5"
+    >
+      <PasswordField
         name="currentPassword"
-        type="password"
         label="Nuvarande lösenord"
         autoComplete="current-password"
         required
         error={errors.currentPassword}
       />
-      <TextField
+      <PasswordField
         name="newPassword"
-        type="password"
         label="Nytt lösenord"
         description={`Minst ${PASSWORD_MIN_LENGTH} tecken. Ett långt lösenord är säkrast.`}
         autoComplete="new-password"
         required
         error={errors.newPassword}
       />
-      <TextField
+      <PasswordField
         name="confirmPassword"
-        type="password"
         label="Nytt lösenord igen"
         autoComplete="new-password"
         required

@@ -7,7 +7,8 @@ type AccountSectionProps = {
   description?: string;
   /** "danger" för det som inte går att ångra (radera kontot). */
   tone?: "default" | "danger";
-  children: React.ReactNode;
+  /** Innehållet under texten. Utan det är delen bara rubrik och förklaring. */
+  children?: React.ReactNode;
 };
 
 /** En del av /konto: rubrik, förklaring och innehåll i en ram. */
@@ -36,7 +37,7 @@ export function AccountSection({
       {description && (
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       )}
-      <div className="mt-5">{children}</div>
+      {children && <div className="mt-5">{children}</div>}
     </section>
   );
 }
